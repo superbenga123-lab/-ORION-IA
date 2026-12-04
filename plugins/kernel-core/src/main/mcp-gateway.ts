@@ -102,7 +102,7 @@ export class MCPGateway {
               // ignore parse errors
             }
           }
-        });
+        }
       });
 
       process.stderr.on('data', (data: Buffer) => {
@@ -205,10 +205,11 @@ export class MCPGateway {
             } else {
               resolve(response.result);
             }
-          } catch (e) {
-            // ignore parse errors
           }
-        });
+        } catch (e) {
+          // ignore parse errors
+        }
+      };
 
       connection.process.stdout.on('data', handler);
       connection.process.stdin.write(JSON.stringify(message) + '\n');
