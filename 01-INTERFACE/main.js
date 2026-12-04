@@ -1247,13 +1247,7 @@ function safeProviderError(error) {
 
 async function selectProviderModelTransactional(selection) {
   const { modelId, consent } = selection;
-  if (consent) cloudProviderService.grantRemoteConsent('nvidia', '1');
-  else if (!cloudProviderService.hasRemoteConsent('nvidia')) {
-    const error = new Error('É necessário confirmar o aviso de privacidade antes da primeira ativação do NVIDIA NIM.');
-    error.code = 'REMOTE_CONSENT_REQUIRED';
-    throw error;
-  }
-  cloudProviderService.selectProviderModel('nvidia', modelId);
+  cloudProviderService.selectProviderModel('nvidia', modelId, { consent });
   try {
     await localRuntimeController.enterCloudMode();
   } catch (error) {
@@ -1973,7 +1967,7 @@ ipcMain.handle('orion:cloud:select', async (event, providerId, modelId) => {
   return localRuntimeController.runExclusive(async () => {
     assertNoActiveChat();
     return selectProviderModelTransactional(validateProviderModelInput({
-      providerId, modelId, consent: cloudProviderService.hasRemoteConsent('nvidia')
+      providerId, modelId, consent: false
     }));
   });
 });
@@ -2284,7 +2278,7 @@ ipcMain.handle('orion:get-settings', async (event) => {
   let activeCloud = null;
   try { activeCloud = cloudProviderService.getActiveSummary(); } catch { activeCloud = null; }
   const runtimeCloud = typeof isCloudModeActive === 'function' ? isCloudModeActive() : Boolean(activeCloud);
-  const activeProviderId = runtimeCloud || activeCloud ? 'nvidia'
+  const activeProviderId = runtimeCloud ? 'nvidia'
     : (['local', 'nvidia'].includes(current.activeProviderId) ? current.activeProviderId : 'local');
   const nvidiaModelId = typeof current.nvidiaModelId === 'string' && current.nvidiaModelId
     ? current.nvidiaModelId
@@ -2347,9 +2341,9 @@ ipcMain.handle('orion:save-settings', async (event, settings) => {
   if (allowedNvidia && !allowedNvidia.has(nvidiaModelId)) {
     throw new Error('Modelo NIM informado não está no catálogo oficial.');
   }
-  const activeProviderId = ['local', 'nvidia'].includes(settings?.activeProviderId)
-    ? settings.activeProviderId
-    : (typeof isCloudModeActive === 'function' && isCloudModeActive() ? 'nvidia' : 'local');
+  const activeProviderId = typeof isCloudModeActive === 'function' && isCloudModeActive()
+    ? 'nvidia'
+    : 'local';
   const localModelId = typeof settings?.localModelId === 'string' ? settings.localModelId : settings?.selectedModelId;
   const updated = updatePreferences({
     fontScale: settings?.fontScale,

@@ -66,8 +66,9 @@ class LocalRuntimeController {
 
   async startAtLaunch() {
     return this.runExclusive(() => {
-      if (this.isCloudActive()) return this.enterCloudMode();
-      return this.enterLocalMode({ start: true });
+      // O boot e deliberadamente local-first: mesmo com um estado remoto
+      // historico carregado, a inicializacao nunca entra em nuvem automaticamente.
+      return this.enterLocalMode({ start: true, fromLaunch: true });
     });
   }
 
@@ -121,13 +122,13 @@ class LocalRuntimeController {
     return this.cloudTransition;
   }
 
-  async enterLocalMode({ start = true } = {}) {
+  async enterLocalMode({ start = true, fromLaunch = false } = {}) {
     this._assertRunning();
     if (this.cloudTransition) {
       try { await this.cloudTransition; } catch {}
     }
     this._assertRunning();
-    if (this.isCloudActive()) {
+    if (this.isCloudActive() && !fromLaunch) {
       this.mode = 'cloud';
       this.cloudStopping = false;
       this._emitChange();
