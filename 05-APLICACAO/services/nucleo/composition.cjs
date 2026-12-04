@@ -518,6 +518,7 @@ function createCompositionRoot(options = {}) {
     multiagentEnabled,
     dispose() {
       if (multiagentCoordinator) multiagentCoordinator.dispose();
+      cloudProviderService.dispose();
       filesystemTree.close();
       folderAccessManager.close().catch(() => {});
       workspaceSession.clearAll();

@@ -4125,7 +4125,11 @@ globalThis.__ORION_PRO_SHELL_ACTIVE__ = true;
         syncControlSelections();
         return false;
       }
-      consent = !(panel && panel.remoteConsent);
+      const sessionAuthorization = panel && panel.sessionAuthorization;
+      const remoteAuthorized = Boolean(sessionAuthorization && sessionAuthorization.valid === true &&
+        String(sessionAuthorization.providerId || '') === 'nvidia' &&
+        String(sessionAuthorization.modelId || '') === String(modelId || ''));
+      consent = !remoteAuthorized;
       if (consent) {
         const ok = await openConfirm({
           title: 'Ativar NVIDIA NIM',
@@ -4224,6 +4228,15 @@ globalThis.__ORION_PRO_SHELL_ACTIVE__ = true;
       // Pré-seleção sem rede: o modelo só será ativado quando o usuário trocar
       // explicitamente para NIM no seletor de provedor.
       return persistComposerSetting({ nvidiaModelId: modelId }, 'Modelo NIM selecionado para a próxima ativação.');
+    }
+    const sessionAuthorization = providerPanel() && providerPanel().sessionAuthorization;
+    const authorizedForModel = Boolean(sessionAuthorization && sessionAuthorization.valid === true &&
+      String(sessionAuthorization.providerId || '') === 'nvidia' &&
+      String(sessionAuthorization.modelId || '') === String(modelId || ''));
+    if (!authorizedForModel) {
+      providerSetMessage('A autorização desta sessão não cobre o modelo ' + modelId + '. Confirme o aviso de privacidade antes de ativá-lo.', 'warn');
+      syncControlSelections();
+      return false;
     }
     if (!bridge || typeof bridge.providerSelect !== 'function') return false;
     const previous = state.settings.nvidiaModelId || activeId;
@@ -5711,7 +5724,12 @@ globalThis.__ORION_PRO_SHELL_ACTIVE__ = true;
     if (bridge && typeof bridge.getSettings === 'function') {
       try { backend = await bridge.getSettings(); } catch { backend = {}; }
     }
-    state.settings = normalizeSettings({ ...DEFAULTS, ...local, ...backend });
+    state.settings = normalizeSettings({
+      ...DEFAULTS,
+      ...local,
+      ...backend,
+      activeProviderId: 'local'
+    });
     state.settingsSnapshot = { ...state.settings };
     state.settingsDraft = { ...state.settings };
     applySettings(state.settings);

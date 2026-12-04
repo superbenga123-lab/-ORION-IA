@@ -1,5 +1,6 @@
 'use strict';
 
+const crypto = require('node:crypto');
 const net = require('node:net');
 const path = require('node:path');
 const dns = require('node:dns/promises');
@@ -369,6 +370,12 @@ class CloudProviderService {
       ? options.userAgent
       : 'ORION-IA/0.2.4';
     this.sessionKeys = new Map();
+    // Autorizacao operacional remota: existe somente neste processo e vale para
+    // um par provedor/modelo. O arquivo pode lembrar selecao e consentimento
+    // historico, mas nenhum dos dois entra nesta fonte de verdade da sessao.
+    this.sessionId = crypto.randomUUID();
+    this.remoteAuthorizations = new Map();
+    this.disposed = false;
     // Estado de autenticacao em memoria: nunca persistido e nunca derivado da
     // simples presenca da credencial. Uma chave salva nao prova que o provedor
     // a aceitou; somente uma resposta HTTP 2xx/401/403 define este estado.
@@ -577,41 +584,101 @@ class CloudProviderService {
         models: cards.length ? cards.map(card => card.id) : publicProvider.models
       };
     });
-    const activeProvider = state.active ? PROVIDER_BY_ID.get(state.active.providerId) : null;
-    const active = state.active && activeProvider
+    const operationalActive = this._operationalActive(state);
+    const activeProvider = operationalActive ? PROVIDER_BY_ID.get(operationalActive.providerId) : null;
+    const active = operationalActive && activeProvider
       ? {
-          providerId: state.active.providerId,
+          providerId: operationalActive.providerId,
           providerName: activeProvider.name,
-          modelId: state.active.modelId,
-          ready: this._isReady(state.active.providerId),
-          updatedAt: state.active.updatedAt
+          modelId: operationalActive.modelId,
+          ready: this._isReady(operationalActive.providerId),
+          updatedAt: operationalActive.updatedAt
         }
       : null;
     return {
       ...panel,
       active,
-      selectedProvider: state.active ? state.active.providerId : 'local',
+      savedSelection: state.active ? {
+        providerId: state.active.providerId,
+        modelId: state.active.modelId,
+        updatedAt: state.active.updatedAt
+      } : null,
+      selectedProvider: active ? active.providerId : 'local',
       providers
     };
   }
 
-  hasRemoteConsent(providerId = 'nvidia') {
-    const state = this._readState();
-    return Boolean(state.remoteConsent[providerId]?.grantedAt);
+  _authorizationKey(providerId, modelId) {
+    return providerId + '\u0000' + modelId;
   }
 
-  grantRemoteConsent(providerId = 'nvidia', noticeVersion = '1') {
+  getSessionAuthorization(providerId, modelId) {
+    if (this.disposed || typeof providerId !== 'string' || typeof modelId !== 'string') return null;
+    const authorization = this.remoteAuthorizations.get(this._authorizationKey(providerId, modelId));
+    if (!authorization || authorization.valid !== true || authorization.sessionId !== this.sessionId) return null;
+    return { ...authorization };
+  }
+
+  hasRemoteConsent(providerId = 'nvidia', modelId = null) {
+    if (this.disposed) return false;
+    if (typeof modelId === 'string' && modelId) {
+      return Boolean(this.getSessionAuthorization(providerId, modelId));
+    }
+    for (const authorization of this.remoteAuthorizations.values()) {
+      if (authorization.providerId === providerId && authorization.valid === true &&
+          authorization.sessionId === this.sessionId) return true;
+    }
+    return false;
+  }
+
+  authorizeRemoteModel(providerId, modelId) {
     const provider = PROVIDER_BY_ID.get(providerId);
     if (!provider) throw new CloudProviderError('Provedor de nuvem desconhecido.');
-    const state = this._readState();
-    state.remoteConsent[providerId] = {
-      grantedAt: typeof state.remoteConsent[providerId]?.grantedAt === 'string'
-        ? state.remoteConsent[providerId].grantedAt
-        : new Date(this.now()).toISOString(),
-      noticeVersion: String(noticeVersion || '1').slice(0, 40)
-    };
-    this._writeState(state);
-    return true;
+    if (this.disposed) throw new CloudProviderError('A sessao do ORION foi encerrada.');
+    const selectedModelId = normalizeModelId(modelId);
+    const authorization = Object.freeze({
+      providerId: provider.id,
+      modelId: selectedModelId,
+      sessionId: this.sessionId,
+      grantedAt: new Date(this.now()).toISOString(),
+      valid: true
+    });
+    this.remoteAuthorizations.set(this._authorizationKey(provider.id, selectedModelId), authorization);
+    return { ...authorization };
+  }
+
+  revokeRemoteAuthorization(providerId = null, modelId = null) {
+    for (const [key, authorization] of this.remoteAuthorizations) {
+      if (providerId && authorization.providerId !== providerId) continue;
+      if (modelId && authorization.modelId !== modelId) continue;
+      if (!authorization.valid) continue;
+      this.remoteAuthorizations.set(key, Object.freeze({
+        ...authorization,
+        valid: false,
+        revokedAt: new Date(this.now()).toISOString()
+      }));
+    }
+  }
+
+  _remoteConsentRequired() {
+    const error = new CloudProviderError(
+      'Confirme o aviso de privacidade para autorizar este provedor e modelo nesta sessao do ORION.'
+    );
+    error.code = 'REMOTE_CONSENT_REQUIRED';
+    return error;
+  }
+
+  _operationalActive(state) {
+    if (!state.active || this.disposed) return null;
+    return this.hasRemoteConsent(state.active.providerId, state.active.modelId) ? state.active : null;
+  }
+
+  dispose() {
+    if (this.disposed) return;
+    this.revokeRemoteAuthorization();
+    this.disposed = true;
+    this.sessionKeys.clear();
+    this.authState.clear();
   }
 
   getPanelState() {
@@ -620,13 +687,14 @@ class CloudProviderService {
     const entry = state.providers.nvidia || { models: [], modelCards: [] };
     const hasKey = Boolean(this._getStoredKey(provider.id));
     const auth = this._authSnapshot(provider.id);
-    const active = state.active && state.active.providerId === provider.id
+    const operationalActive = this._operationalActive(state);
+    const active = operationalActive && operationalActive.providerId === provider.id
       ? {
           providerId: provider.id,
           providerName: provider.name,
-          modelId: state.active.modelId,
+          modelId: operationalActive.modelId,
           ready: this._isReady(provider.id),
-          updatedAt: state.active.updatedAt || null
+          updatedAt: operationalActive.updatedAt || null
         }
       : null;
     const cards = Array.isArray(entry.modelCards) && entry.modelCards.length
@@ -664,8 +732,16 @@ class CloudProviderService {
         authHttpStatus: auth.httpStatus,
         authMessage: auth.message
       },
-      remoteConsent: this.hasRemoteConsent(provider.id),
+      // Compatibilidade de nome com a shell: agora significa somente uma
+      // concessao valida para o modelo ativo nesta sessao, nunca o arquivo.
+      remoteConsent: Boolean(active && this.hasRemoteConsent(provider.id, active.modelId)),
+      sessionAuthorization: active ? this.getSessionAuthorization(provider.id, active.modelId) : null,
       active,
+      savedSelection: state.active && state.active.providerId === provider.id ? {
+        providerId: provider.id,
+        modelId: state.active.modelId,
+        updatedAt: state.active.updatedAt || null
+      } : null,
       provider: {
         id: provider.id,
         name: provider.name,
@@ -685,17 +761,17 @@ class CloudProviderService {
 
   getActiveSummary() {
     const state = this._readState();
-    if (!state.active) return null;
-    const provider = PROVIDER_BY_ID.get(state.active.providerId);
+    const active = this._operationalActive(state);
+    if (!active) return null;
+    const provider = PROVIDER_BY_ID.get(active.providerId);
     if (!provider) return null;
     const auth = this._authSnapshot(provider.id);
     return {
       providerId: provider.id,
       providerName: provider.name,
-      modelId: state.active.modelId,
+      modelId: active.modelId,
       // "ready" continua significando "ha credencial e nao houve recusa". O
-      // roteamento de conversa permanece preso ao modelo ativo (state.active),
-      // sem fallback automatico para o modelo local apos um 403.
+      // roteamento exige tambem a concessao volatil do provedor/modelo ativo.
       ready: this._isReady(provider.id),
       configured: Boolean(this._getStoredKey(provider.id)),
       authenticated: auth.authenticated,
@@ -708,8 +784,9 @@ class CloudProviderService {
 
   getActiveRuntime() {
     const state = this._readState();
-    if (!state.active) return null;
-    const provider = PROVIDER_BY_ID.get(state.active.providerId);
+    const active = this._operationalActive(state);
+    if (!active) return null;
+    const provider = PROVIDER_BY_ID.get(active.providerId);
     const entry = state.providers[provider.id];
     if (!provider || !entry) throw new CloudProviderError('O provedor ativo nao esta mais configurado.');
     const apiKey = this._getStoredKey(provider.id);
@@ -720,7 +797,7 @@ class CloudProviderService {
     return {
       providerId: provider.id,
       providerName: provider.name,
-      modelId: state.active.modelId,
+      modelId: active.modelId,
       baseUrl,
       apiKey
     };
@@ -1219,16 +1296,19 @@ class CloudProviderService {
     entry.models = models;
     entry.modelCards = cards;
     entry.lastValidatedAt = new Date(this.now()).toISOString();
+    const removedModelId = state.active?.modelId || null;
     if (state.active?.providerId === provider.id && !models.includes(state.active.modelId)) {
       state.active = null;
+      this.revokeRemoteAuthorization(provider.id, removedModelId);
     }
     this._writeState(state);
     return this.getPublicState();
   }
 
-  selectProviderModel(providerId, modelId) {
+  selectProviderModel(providerId, modelId, { consent = false } = {}) {
     const provider = PROVIDER_BY_ID.get(providerId);
     if (!provider) throw new CloudProviderError('Provedor de nuvem desconhecido.');
+    if (this.disposed) throw new CloudProviderError('A sessao do ORION foi encerrada.');
     const selectedModelId = normalizeModelId(modelId);
     const state = this._readState();
     const entry = state.providers[provider.id];
@@ -1239,11 +1319,15 @@ class CloudProviderService {
     if (!entry.models.includes(selectedModelId)) {
       throw new CloudProviderError('O modelo selecionado nao esta na lista validada deste provedor.');
     }
+    if (consent === true) this.authorizeRemoteModel(provider.id, selectedModelId);
+    if (!this.hasRemoteConsent(provider.id, selectedModelId)) throw this._remoteConsentRequired();
     state.active = {
       providerId: provider.id,
       modelId: selectedModelId,
       updatedAt: new Date(this.now()).toISOString()
     };
+    // Somente a selecao lembrada e persistida. A concessao criada acima fica
+    // exclusivamente no Map da sessao e nao entra no objeto gravado.
     this._writeState(state);
     this.logger('Modelo na nuvem ativado: ' + provider.name + ' / ' + selectedModelId);
     return this.getPublicState();
@@ -1262,6 +1346,7 @@ class CloudProviderService {
     if (!state.providers[provider.id]) {
       throw new CloudProviderError('O provedor de nuvem nao esta mais configurado.');
     }
+    if (!this.hasRemoteConsent(provider.id, modelId)) throw this._remoteConsentRequired();
     state.active = {
       providerId: provider.id,
       modelId,
@@ -1273,6 +1358,7 @@ class CloudProviderService {
   }
 
   useLocalModel() {
+    this.revokeRemoteAuthorization();
     const state = this._readState();
     if (!state.active) return this.getPublicState();
     state.active = null;
@@ -1287,6 +1373,7 @@ class CloudProviderService {
     const state = this._readState();
     if (!state.providers[provider.id]) throw new CloudProviderError('Este provedor ainda nao foi configurado.');
     delete state.providers[provider.id];
+    this.revokeRemoteAuthorization(providerId);
     this.sessionKeys.delete(provider.id);
     this._clearAuthStatus(provider.id);
     if (state.active?.providerId === provider.id) state.active = null;
