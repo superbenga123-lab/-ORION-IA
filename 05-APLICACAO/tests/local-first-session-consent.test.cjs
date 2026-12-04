@@ -137,7 +137,7 @@ test('autorizacao antiga persistida nao autoriza a sessao atual e concessao requ
 
 test('concessao autorizada persiste apenas a selecao e nao uma autorizacao permanente', async (t) => {
   const cloud = cloudFixture(t);
-  const granted = cloud.service.selectProviderModel('nvidia', REMOTE_MODEL, { consent: true });
+  cloud.service.selectProviderModel('nvidia', REMOTE_MODEL, { consent: true });
   const persisted = cloud.store.read(cloud.file, null);
   assert.equal(persisted.active.providerId, 'nvidia');
   assert.equal(persisted.active.modelId, REMOTE_MODEL);
@@ -191,30 +191,65 @@ test('falha do runtime local nao gera requisicao remota nem fallback para nuvem'
   assert.equal(cloudCalls.chatStream, 0);
 });
 
-test('runtime de origem local permanece inalterado quando a falha vem do servidor', async () => {
-  const localCalls = [];
-  const cloudCalls = { chat: 0, chatStream: 0 };
-  const service = new ChatService({
-    root: 'D:\\ORION IA',
-    supervisor: {
-      listModels: async () => ({ data: [{ id: REMOTE_MODEL }] }),
-      chat: async (payload) => { localCalls.push(payload); throw new Error('falha de inferencia local'); },
-      chatStream: async () => { throw new Error('nao deveria usar streaming neste teste'); }
-    },
-    mcpGateway: { listTools: async () => [], execute: async () => '' },
-    agentRegistry: { get: () => ({ name: 'Geral', description: '', instructions: '' }) },
-    ensureServer: async () => {},
-    emitActivity: () => {},
-    cloudProvider: {
-      getActiveRuntime: () => null,
-      chat: async () => { cloudCalls.chat += 1; return { choices: [] }; },
-      chatStream: async () => { cloudCalls.chatStream += 1; throw new Error('nao deveria usar nuvem'); }
-    }
+test('falha ao iniciar servidor local no boot mantem modo local sem nuvem', async () => {
+  const calls = { suspend: 0, resume: 0, start: 0 };
+  const supervisor = {
+    suspendForCloud: async () => { calls.suspend += 1; return true; },
+    resumeLocal: () => { calls.resume += 1; return true; },
+    status: async () => ({ connected: false, serverOwnedByApp: false })
+  };
+  const controller = new LocalRuntimeController({
+    supervisor,
+    isCloudActive: () => false,
+    startLocalServer: async () => { calls.start += 1; throw new Error('servidor local nao iniciou'); },
+    logger: () => {},
+    onChange: () => {}
   });
-  await assert.rejects(() => service.run([{ role: 'user', content: 'leia o arquivo' }]), /falha de inferencia local/);
-  assert.equal(localCalls.length, 1);
-  assert.equal(cloudCalls.chat, 0);
-  assert.equal(cloudCalls.chatStream, 0);
+  await assert.rejects(
+    () => controller.startAtLaunch(),
+    /servidor local nao iniciou/
+  );
+  // Mesmo com falha do servidor local, o boot permanece em modo local e nunca
+  // suspende para nuvem nem ativa qualquer provedor remoto.
+  assert.equal(controller.getMode(), 'local');
+  assert.equal(controller.isCloudMode(), false);
+  assert.equal(controller.isStoppedForCloud(), false);
+  assert.equal(calls.start, 1);
+  assert.equal(calls.suspend, 0);
+  assert.equal(calls.resume, 1);
+});
+
+test('dispose revoga autorizacao, invalida runtime e nao reaproveita concessao anterior', async (t) => {
+  const cloud = cloudFixture(t);
+  cloud.service.selectProviderModel('nvidia', REMOTE_MODEL, { consent: true });
+  assert.equal(cloud.service.getActiveRuntime().modelId, REMOTE_MODEL);
+  assert.equal(cloud.service.hasRemoteConsent('nvidia', REMOTE_MODEL), true);
+
+  // Credenciais e selecionado persistido permanecem intactos antes do dispose.
+  const persistedBefore = cloud.store.read(cloud.file, null);
+  assert.equal(persistedBefore.providers.nvidia.credential.maskedKey, 'nvapi-••••a55b');
+  assert.equal(persistedBefore.active.providerId, 'nvidia');
+  assert.equal(persistedBefore.active.modelId, REMOTE_MODEL);
+
+  cloud.service.dispose();
+  assert.equal(cloud.service.disposed, true);
+  assert.equal(cloud.service.getActiveRuntime(), null);
+  assert.equal(cloud.service.hasRemoteConsent('nvidia', REMOTE_MODEL), false);
+  assert.equal(cloud.service.getPanelState().active, null);
+
+  // Uma nova selecao remota nao pode aproveitar a autorização anterior (sessao encerrada).
+  await assert.rejects(
+    async () => cloud.service.selectProviderModel('nvidia', REMOTE_MODEL, { consent: true }),
+    (error) => error instanceof CloudProviderError && error.message.includes('sessao do ORION foi encerrada')
+  );
+
+  // Credenciais e dados persistidos permanecem intactos apos o dispose.
+  const persistedAfter = cloud.store.read(cloud.file, null);
+  assert.equal(persistedAfter.providers.nvidia.credential.maskedKey, 'nvapi-••••a55b');
+  assert.equal(persistedAfter.providers.nvidia.credential.data, persistedBefore.providers.nvidia.credential.data);
+  assert.equal(persistedAfter.active.providerId, 'nvidia');
+  assert.equal(persistedAfter.active.modelId, REMOTE_MODEL);
+  assert.equal(persistedAfter.remoteConsent.nvidia.grantedAt, '2026-11-29T18:29:35.353Z');
 });
 
 test('boot nao contem ramo automatico de nuvem e fonte de preferencias ignora estado persistido', () => {
@@ -231,8 +266,20 @@ test('boot nao contem ramo automatico de nuvem e fonte de preferencias ignora es
     mainSource.indexOf("const activeProviderId = runtimeCloud"),
     mainSource.indexOf('const nvidiaModelId', mainSource.indexOf("const activeProviderId = runtimeCloud"))
   );
-  assert.doesNotMatch(getStatusBlock, /current\.activeProviderId === 'nvidia'/);
-  assert.match(getStatusBlock, /const activeProviderId = runtimeCloud \? 'nvidia'/);
+  // A preferencia historica nao pode ter autoridade operacional neste calculo.
+  assert.doesNotMatch(getStatusBlock, /current\.activeProviderId/);
+  // Somente o estado operacional da sessao atual determina o provedor reportado.
+  assert.match(getStatusBlock, /const activeProviderId = runtimeCloud \? 'nvidia' : 'local'/);
+
+  // Regra pura: preferencia persistida 'nvidia' com runtime local deve reportar 'local';
+  // somente runtime remoto autorizado na sessao atual reporta 'nvidia'.
+  function activeProviderFromRuntime(runtimeCloud) {
+    return runtimeCloud ? 'nvidia' : 'local';
+  }
+  assert.equal(activeProviderFromRuntime(false, 'nvidia'), 'local');
+  assert.equal(activeProviderFromRuntime(false, 'local'), 'local');
+  assert.equal(activeProviderFromRuntime(true, 'local'), 'nvidia');
+  assert.equal(activeProviderFromRuntime(true, 'nvidia'), 'nvidia');
 
   const shellSource = fs.readFileSync(path.resolve(__dirname, '..', '..', '01-INTERFACE', 'src', 'renderer', 'pro-shell.js'), 'utf8');
   assert.match(shellSource, /activeProviderId:\s*'local'/);

@@ -2278,8 +2278,9 @@ ipcMain.handle('orion:get-settings', async (event) => {
   let activeCloud = null;
   try { activeCloud = cloudProviderService.getActiveSummary(); } catch { activeCloud = null; }
   const runtimeCloud = typeof isCloudModeActive === 'function' ? isCloudModeActive() : Boolean(activeCloud);
-  const activeProviderId = runtimeCloud ? 'nvidia'
-    : (['local', 'nvidia'].includes(current.activeProviderId) ? current.activeProviderId : 'local');
+  // A preferencia historica activeProviderId nao determina o runtime ativo.
+  // Somente o estado operacional da sessao atual pode reportar o provedor remoto.
+  const activeProviderId = runtimeCloud ? 'nvidia' : 'local';
   const nvidiaModelId = typeof current.nvidiaModelId === 'string' && current.nvidiaModelId
     ? current.nvidiaModelId
     : (activeCloud && typeof activeCloud.modelId === 'string' ? activeCloud.modelId : '');
