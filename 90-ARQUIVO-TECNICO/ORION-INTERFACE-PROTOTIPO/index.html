@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ORION IA — Interface no padrão GitHub Copilot</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell" role="application">
+
+    <!-- ==================== BARRA SUPERIOR ==================== -->
+    <header class="topbar" role="banner">
+      <div class="brand" aria-label="Marca ORION IA">
+        <div class="mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 6 20 12 12 18 4 12Z M12 9 17 12 12 15 7 12Z"/><path d="M12 14l4 4l-4 4l-4-4Z"/></svg>
+        </div>
+        <h1>ORION IA</h1>
+      </div>
+
+      <nav class="top-nav" aria-label="Módulos principais">
+        <button class="tab top-tab active" data-panel="conversa" title="Conversa">Conversa</button>
+        <button class="tab top-tab" data-panel="plano" title="Plano">Plano</button>
+        <button class="tab top-tab" data-panel="arquivos" title="Arquivos">Arquivos</button>
+        <button class="tab top-tab" data-panel="editor" title="Editor de código">Editor</button>
+        <button class="tab top-tab" data-panel="terminal" title="Terminal">Terminal</button>
+        <button class="tab top-tab" data-panel="biblioteca" title="Biblioteca">Biblioteca</button>
+        <button class="tab top-tab" data-panel="musica" title="Gerar música">Gerar música</button>
+        <button class="tab top-tab" data-panel="video" title="Gerar vídeo">Gerar vídeo</button>
+      </nav>
+
+      <div class="top-spacer" aria-hidden="true"></div>
+
+      <div class="top-status" aria-label="Status da sessão">
+        <span class="status-dot ok" aria-hidden="true"></span>
+        <span class="status-text">Sessão local · ORION Geral</span>
+      </div>
+
+      <div class="top-actions" aria-label="Ações da janela">
+        <button class="icon-btn" title="Notificações" aria-label="Notificações">&#128227;</button>
+        <button class="icon-btn avatar" title="Perfil" aria-label="Perfil do usuário">EU</button>
+        <button class="icon-btn menu" title="Mais opções" aria-label="Mais opções">&#8801;</button>
+      </div>
+    </header>
+
+    <!-- ==================== CORPO PRINCIPAL ==================== -->
+    <div class="app-body" role="main">
+
+      <!-- ==================== BARRA LATERAL ESQUERDA ==================== -->
+      <aside class="sidebar" aria-label="Navegação principal">
+        <div class="sidebar-section">
+          <div class="sidebar-label">Navegação</div>
+          <button class="nav-item active" data-view="inicio"><span class="nav-icon">&#128196;</span><span>Início</span></button>
+          <button class="nav-item" data-view="projetos"><span class="nav-icon">&#128221;</span><span>Projetos</span></button>
+          <button class="nav-item" data-view="repositorios"><span class="nav-icon">&#128274;</span><span>Repositórios</span></button>
+          <button class="nav-item" data-view="agentes"><span class="nav-icon">&#128187;</span><span>Agentes</span></button>
+          <button class="nav-item" data-view="historico"><span class="nav-icon">&#128199;</span><span>Histórico</span></button>
+          <button class="nav-item" data-view="automacoes"><span class="nav-icon">&#128189;</span><span>Automações</span></button>
+        </div>
+
+        <div class="sidebar-divider"></div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-label">Sessões recentes</div>
+          <div class="session-list">
+            <button class="session-item active" data-session="studio">
+              <span class="session-dot ok"></span>
+              <div class="session-info">
+                <div class="session-name">Estúdio de criação</div>
+                <div class="session-meta">Música e vídeo · agora</div>
+              </div>
+            </button>
+            <button class="session-item" data-session="review">
+              <span class="session-dot"></span>
+              <div class="session-info">
+                <div class="session-name">Revisar interface ORION</div>
+                <div class="session-meta">Projeto ORION IA · ontem</div>
+              </div>
+            </button>
+            <button class="session-item" data-session="plan">
+              <span class="session-dot"></span>
+              <div class="session-info">
+                <div class="session-name">Planejar apresentação</div>
+                <div class="session-meta">Conversa · segunda-feira</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div class="sidebar-divider"></div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-label">Agente ativo</div>
+          <div class="agent-card">
+            <div class="agent-icon">&#128187;</div>
+            <div class="agent-info">
+              <div class="agent-name">ORION Geral</div>
+              <div class="agent-status">Pronto para ajudar</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-footer">
+          <button class="nav-item settings" title="Configurações"><span class="nav-icon">&#128100;</span><span>Configurar ORION</span></button>
+        </div>
+      </aside>
+
+      <!-- ==================== ÁREA DE CONTEÚDO ==================== -->
+      <section class="content" role="tabpanel" aria-label="Área de trabalho">
+
+        <!-- Cabeçalho de conteúdo (dinâmico) -->
+        <header class="content-header" id="content-header">
+          <h2 id="content-title">Conversa</h2>
+          <div class="content-meta" id="content-meta">Projeto ORION IA · Sessão com histórico salvo</div>
+        </header>
+
+        <!-- Abas secundárias dentro do módulo (quando aplicável) -->
+        <nav class="content-tabs" id="content-tabs"></nav>
+
+        <!-- Painel principal -->
+        <div class="content-main" id="content-main"></div>
+
+        <!-- Painel lateral opcional (direita) -->
+        <aside class="side-panel" id="side-panel" aria-hidden="true">
+          <div class="side-panel-header">
+            <h3 id="side-title">Painel lateral</h3>
+            <span id="side-sub">Conteúdo adicional</span>
+          </div>
+          <div id="side-content"></div>
+        </aside>
+
+      </section>
+
+    </div>
+
+    <!-- ==================== RODAPÉ / STATUS ==================== -->
+    <footer class="app-footer" role="contentinfo">
+      <div class="footer-left">ORION pronto · Ambiente: Este computador</div>
+      <div class="footer-center">Kimi K3.1 Pro · Português (Brasil)</div>
+      <div class="footer-right">Sessão local · Histórico salvo</div>
+    </footer>
+
+  </div>
+
+  <!-- ==================== MODAL DE CONFIGURAÇÕES ==================== -->
+  <div class="modal-backdrop" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="settings-title">Configurações ORION</h3>
+        <button class="modal-close" id="settings-close" aria-label="Fechar configurações">&#215;</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-group">
+          <label>Idioma da interface</label>
+          <select class="field">
+            <option selected>Português (Brasil)</option>
+            <option>English</option>
+            <option>Español</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Tema</label>
+          <select class="field">
+            <option selected>Escuro ORION</option>
+            <option>Claro ORION</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Motor de áudio (demonstração)</label>
+          <select class="field">
+            <option>Não configurado</option>
+            <option>NVIDIA NIM</option>
+            <option>Outro provedor</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Motor de vídeo (demonstração)</label>
+          <select class="field">
+            <option>Não configurado</option>
+            <option>Provedor externo</option>
+            <option>Simulação local</option>
+          </select>
+        </div>
+        <p class="hint">Configurações salvas localmente no protótipo. Nenhuma credência é armazenada.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="settings-cancel">Cancelar</button>
+        <button class="btn primary" id="settings-save">Salvar configurações</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

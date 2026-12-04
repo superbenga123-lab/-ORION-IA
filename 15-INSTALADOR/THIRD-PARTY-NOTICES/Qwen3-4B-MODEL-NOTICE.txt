@@ -1,0 +1,14 @@
+Qwen3-4B model notice
+
+Included file: Qwen3-4B/Qwen3-4B-Q4_K_M.gguf
+GGUF metadata name: Qwen3 4B Instruct Awq
+Upstream model: Qwen/Qwen3-4B
+Upstream license: Apache License 2.0
+Upstream license text: Qwen3-4B-LICENSE.txt
+Upstream project: https://huggingface.co/Qwen/Qwen3-4B
+
+Copyright 2024 Alibaba Cloud.
+
+The GGUF file is an existing quantized model asset from the ORION IA model
+repository. The included file metadata does not identify a quantization
+publisher or source URL. ORION IA does not claim authorship of the model.

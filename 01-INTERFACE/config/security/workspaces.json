@@ -1,0 +1,16 @@
+{
+    "schemaVersion":  1,
+    "workspaces":  [
+                       {
+                           "id":  "orion-desktop",
+                           "label":  "Codigo-fonte ORION Desktop",
+                           "path":  "D:\\ORION IA\\01-INTERFACE",
+                           "enabled":  true,
+                           "permissions":  {
+                                               "read":  true,
+                                               "write":  false,
+                                               "execute":  false
+                                           }
+                       }
+                   ]
+}

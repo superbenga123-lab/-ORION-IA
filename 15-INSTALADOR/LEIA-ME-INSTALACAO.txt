@@ -1,0 +1,73 @@
+ORION IA - INSTALADOR
+Versao oficial em RELEASES: 0.2.8
+Versao da fonte/candidata: 0.2.9
+
+Acesso rapido na pasta 15-INSTALADOR:
+- ORION-IA-Setup-0.2.8.exe: copia de conveniencia do instalador oficial,
+  verificada com o mesmo SHA-256 da copia arquivada.
+- ORION IA - Instalador Oficial 0.2.8.lnk: atalho para esse instalador.
+  O atalho abre o assistente de instalacao; nao abre um aplicativo ja instalado.
+  Ele usa a pasta 15-INSTALADOR como diretorio de trabalho e o icone oficial.
+
+A release oficial 0.2.8 permanece em RELEASES\0.2.8, sem modelos GGUF.
+A candidata offline 0.2.9 contem tres arquivos em CANDIDATAS\0.2.9:
+- ORION-IA-Setup-0.2.9.exe
+- Qwen3-4B-Q4_K_M.gguf
+- SHA256SUMS.txt (hashes dos artefatos)
+O arquivo .blockmap gerado e auxiliar e nao e necessario para instalar.
+
+Mantenha os tres arquivos na mesma pasta. O instalador verifica a presenca do
+modelo e copia-o para os recursos da aplicacao no disco escolhido. Depois da
+instalacao, o ORION nao depende do D:. A licenca e o aviso do modelo ficam nos
+recursos instalados em resources\licenses.
+
+O instalador NSIS foi gerado com o aplicativo sem o GGUF embutido, pois o modelo
+tem mais de 2 GB. O arquivo .gguf e um payload offline separado. A release 0.2.8
+continua oficial.
+
+Validacao isolada da candidata 0.2.9:
+- APROVADO: instalacao silenciosa do pacote armazenado em D: para
+  E:\ORION-IA-Teste-0.2.9, sem substituir a instalacao de desenvolvimento.
+- APROVADO: copia do GGUF de 2.497.280.256 bytes para os recursos instalados;
+  o SHA-256 corresponde ao manifesto.
+- APROVADO: aplicativo instalado abriu com perfil temporario isolado; o
+  llama-server veio dos recursos instalados, carregou o GGUF instalado e
+  respondeu HTTP 200 em /health.
+- APROVADO: atalhos temporarios de Desktop e Menu Iniciar apontaram para o
+  executavel instalado e usaram a pasta instalada como diretorio de trabalho.
+- APROVADO: desinstalacao removeu o aplicativo, os atalhos gerados e o registro
+  por usuario; um arquivo-prova no perfil sobreviveu. O perfil temporario foi
+  removido depois da verificacao.
+- NAO EXECUTADO: fluxo visual do assistente, conversa ponta a ponta na janela
+  instalada, atualizacao sobre uma versao anterior, reinstalacao e reinicializacao
+  do Windows.
+
+A origem especifica da quantizacao GGUF nao consta nos metadados locais.
+Confirme seus termos antes de distribuir publicamente este modelo.
+
+O aplicativo guarda configuracoes, historico e logs no perfil do usuario, em
+%LOCALAPPDATA%\ORION IA\Installed. Esses dados ficam separados do disco e da
+pasta escolhidos para instalar o aplicativo. O modelo fornecido pela aplicacao
+fica na pasta de recursos da instalacao e sera reposto nas atualizacoes.
+
+O provedor NVIDIA NIM esta incluido, mas a chave pessoal nao e distribuida pelo
+instalador; configure-a dentro do aplicativo. O agente local inicial e ORION
+Geral.
+
+O instalador e x64, NSIS por usuario e nao possui assinatura digital. SHA-256
+verifica integridade, mas nao comprova autoria. A release 0.2.7 permanece em
+RELEASES\0.2.7 para recuperacao; nao foi removida.
+
+O atalho antigo "ORION IA - Desenvolvimento" foi removido do Menu Iniciar para
+evitar confusao. Os scripts de desenvolvimento (.vbs e .cmd) foram preservados;
+o atalho pode ser recriado por Install-DevelopmentShortcut.ps1. O instalador do
+aplicativo cria atalhos "ORION IA" apontando para a pasta escolhida na instalacao.
+No momento nao ha uma instalacao permanente nem um atalho de aplicativo ativo;
+os atalhos criados no teste foram removidos pela desinstalacao. O unico atalho
+criado agora e o atalho do instalador oficial 0.2.8 na pasta 15-INSTALADOR.
+
+Para usar o projeto de desenvolvimento, inicie a interface em:
+D:\ORION IA\01-INTERFACE
+
+Para reconstruir o pacote offline, execute "npm run dist" em 01-INTERFACE.
+Verifique SHA256SUMS.txt e mantenha o instalador e o modelo juntos.

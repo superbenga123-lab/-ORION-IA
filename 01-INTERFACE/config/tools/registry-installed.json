@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "name": "ORION Tool Registry (installed profile)",
+  "policy": {
+    "allowArbitraryArguments": false,
+    "allowShell": false,
+    "allowExecutablesOutsideD": false,
+    "maxTimeoutMs": 15000,
+    "maxOutputBytes": 32768
+  },
+  "tools": {
+    "node": { "label": "Node.js portátil", "executable": "", "enabled": false },
+    "python": { "label": "Python portátil", "executable": "", "enabled": false },
+    "clang": { "label": "LLVM-MinGW Clang", "executable": "", "enabled": false },
+    "clangxx": { "label": "LLVM-MinGW Clang++", "executable": "", "enabled": false },
+    "cmake": { "label": "CMake", "executable": "", "enabled": false },
+    "ninja": { "label": "Ninja", "executable": "", "enabled": false },
+    "ffmpeg": { "label": "FFmpeg", "executable": "", "enabled": false },
+    "ffprobe": { "label": "FFprobe", "executable": "", "enabled": false },
+    "pdftotext": { "label": "Poppler PDF to Text", "executable": "", "enabled": false },
+    "sevenzip": { "label": "7-Zip", "executable": "", "enabled": false },
+    "git": { "label": "Git", "executable": "", "enabled": false },
+    "rustc": { "label": "Rust compiler", "executable": "", "enabled": false },
+    "cargo": { "label": "Cargo", "executable": "", "enabled": false }
+  }
+}

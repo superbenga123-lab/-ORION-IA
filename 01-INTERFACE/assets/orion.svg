@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <style>
+      <![CDATA[
+        .bg { fill: rgb(40,204,148); }
+        .stroke-white { fill: none; stroke: rgb(255,255,255); stroke-width: 11.52; stroke-linejoin: round; }
+        .fill-bg { fill: rgb(40,204,148); }
+      ]]>
+    </style>
+  </defs>
+  
+    <rect x="0" y="0" width="256" height="256" 
+          rx="61.44" ry="61.44" 
+          fill="rgb(40,204,148)" />
+  
+  
+    <path d="M 128,51.2 L 204.8,128 L 128,204.8 L 51.2,128 Z" 
+          fill="none" 
+          stroke="rgb(255,255,255)" 
+          stroke-width="11.52" 
+          stroke-linejoin="round" />
+  
+  
+    <path d="M 128,79.36 L 176.64,128 L 128,176.64 L 79.36,128 Z" 
+          fill="none" 
+          stroke="rgb(255,255,255)" 
+          stroke-width="11.52" 
+          stroke-linejoin="round" />
+  
+  
+    <path d="M 128,104.96000000000001 L 151.04,128 L 128,151.04 L 104.96000000000001,128 Z" 
+          fill="rgb(40,204,148)" />
+  
+</svg>

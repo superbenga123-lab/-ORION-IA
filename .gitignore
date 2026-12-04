@@ -1,0 +1,102 @@
+# Dependencies
+node_modules
+.pnpm-store
+
+# Build outputs
+dist
+build
+out
+release
+*.vsix
+
+# Vite / Vitest caches
+.vite
+.vitest
+coverage
+
+# Turbo
+.turbo
+
+# TypeScript
+*.tsbuildinfo
+
+# IDE
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/tasks.json
+.idea
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Test
+.nyc_output
+
+# Misc
+*.tsbuildinfo
+.eslintcache
+.stylelintcache
+
+# ---------------------------------------------------------------------------
+# ORION IA - dados locais, binarios grandes e artefatos de execucao
+# (permanecem no disco; nao fazem parte do codigo-fonte versionado)
+# ---------------------------------------------------------------------------
+
+# Estado, dados de uso e artefatos de teste locais
+.orion/
+.orion-tools/
+.json-store/
+.kilo/
+.turbo/
+code-indexes/
+write-audit/
+write-recovery/
+playwright-report/
+test-results/
+13-LOGS/
+09-HISTORICO/
+
+# Modelos de IA locais (.gguf)
+02-MODELOS/
+
+# Toolchains portateis e runtimes vendorizados
+12-FERRAMENTAS/
+03-MOTOR-IA/llama.cpp/
+03-MOTOR-IA/NODE-PORTABLE/
+03-MOTOR-IA/mcp-filesystem/node_modules/
+
+# Instaladores e releases
+15-INSTALADOR/CANDIDATAS/
+15-INSTALADOR/RELEASES/
+15-INSTALADOR/*.exe
+15-INSTALADOR/*.lnk
+
+# Arquivo tecnico com evidencias binarias
+90-ARQUIVO-TECNICO/LIMPEZA-*/
+
+# Credenciais locais de provedores
+07-CONFIGURACOES/provedores-nuvem.json
+
+# Dependencias e build da interface legada
+01-INTERFACE/node_modules/
+01-INTERFACE/build/
+
+# Atalhos do Windows com caminhos absolutos
+*.lnk

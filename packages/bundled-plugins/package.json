@@ -1,0 +1,24 @@
+{
+  "name": "@orion-ia/bundled-plugins",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "ORION IA Bundled Plugins — single list of plugins that ship with the app",
+  "main": "./index.ts",
+  "types": "./index.ts",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "oxlint",
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check ."
+  },
+  "dependencies": {
+    "@orion-ia/kernel": "workspace:*",
+    "@orion-ia/plugin-kernel-core": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

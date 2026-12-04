@@ -1,0 +1,127 @@
+{
+  "name": "orion-ia-desktop",
+  "version": "0.2.7",
+  "description": "ORION IA - assistente de inteligência local para Windows",
+  "main": "main.js",
+  "author": "ORION IA",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/unit/*.test.cjs",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "45.4.1",
+    "electron-builder": "26.18.1"
+  },
+  "build": {
+    "appId": "local.orion.ia",
+    "productName": "ORION IA",
+    "asar": true,
+    "directories": {
+      "output": "../15-INSTALADOR/CANDIDATAS/0.2.7"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer.js",
+      "index.html",
+      "styles.css",
+      "p0.css",
+      "assets/**/*",
+      "package.json",
+      "src/main/services/*.cjs",
+      "src/main/services/tool-manager/**/*",
+      "src/renderer/*.js",
+      "src/renderer/*.css",
+      "config/tools/**/*",
+      "config/security/**/*",
+      "!config/tools/registry.json",
+      "!config/security/workspaces.json",
+      "!**/*.pid",
+      "!**/*.bak",
+      "!**/*.log",
+      "!**/*.dmp",
+      "!**/*.tmp",
+      "!**/debug.log",
+      "!**/cache/**",
+      "!**/Crashpad/**",
+      "!**/Session Data/**"
+    ],
+    "extraResources": [
+      {
+        "from": "../05-APLICACAO/services",
+        "to": "05-APLICACAO/services",
+        "filter": [
+          "**/*",
+          "!**/*.pid",
+          "!**/*.bak",
+          "!**/*.log",
+          "!**/*.dmp",
+          "!**/*.tmp",
+          "!**/cache/**"
+        ]
+      },
+      {
+        "from": "../06-SERVIDOR-LOCAL",
+        "to": "06-SERVIDOR-LOCAL",
+        "filter": [
+          "*.cjs",
+          "!*.pid",
+          "!*.bak",
+          "!*.log",
+          "!*.dmp",
+          "!*.tmp"
+        ]
+      },
+      {
+        "from": "../03-MOTOR-IA/mcp-filesystem",
+        "to": "03-MOTOR-IA/mcp-filesystem",
+        "filter": [
+          "package.json"
+        ]
+      },
+      {
+        "from": "../03-MOTOR-IA/mcp-filesystem/node_modules",
+        "to": "03-MOTOR-IA/mcp-filesystem/node_modules",
+        "filter": [
+          "**/*",
+          "!**/*.pid",
+          "!**/*.bak",
+          "!**/*.log",
+          "!**/*.dmp",
+          "!**/*.tmp",
+          "!**/cache/**",
+          "!**/Crashpad/**",
+          "!**/Session Data/**"
+        ]
+      },
+      {
+        "from": "../03-MOTOR-IA/llama.cpp/llama-b12681-bin-win-cpu-x64",
+        "to": "llama.cpp",
+        "filter": ["llama-server.exe", "*.dll", "LICENSE*"]
+      },
+      {
+        "from": "../15-INSTALADOR/THIRD-PARTY-NOTICES/llama.cpp-LICENSE.txt",
+        "to": "licenses/llama.cpp-LICENSE.txt"
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "assets/orion.ico",
+      "artifactName": "ORION-IA-Setup-${version}.${ext}",
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "ORION IA",
+      "perMachine": false
+    }
+  }
+}

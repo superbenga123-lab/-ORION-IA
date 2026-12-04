@@ -1,0 +1,80 @@
+{
+  "name": "orion-ia",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "ORION IA - Intelligent Coding Agent",
+  "author": "ORION IA Team",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "packageManager": "pnpm@12.16.1",
+  "engines": {
+    "node": ">=24.2"
+  },
+  "scripts": {
+    "check": "turbo run check",
+    "check:fast": "oxlint --type-aware --type-check",
+    "check:plugin-isolation": "node scripts/check-plugin-isolation.mjs",
+    "dev": "pnpm dev:desktop",
+    "docs:schema": "node scripts/plugin-schema.mjs --write",
+    "docs:plugin-graph": "node scripts/plugin-dependency-graph.mjs",
+    "dev:web": "pnpm --filter @orion-ia/web dev",
+    "dev:desktop": "concurrently --kill-others --success first \"pnpm dev:web\" \"wait-on http://127.0.0.1:5173 && cross-env ORION_WEB_DEV_SERVER_URL=http://127.0.0.1:5173 pnpm --filter @orion-ia/desktop start\"",
+    "format": "oxfmt --no-error-on-unmatched-pattern",
+    "format:check": "oxfmt --check",
+    "react-doctor": "react-doctor --yes --no-score --blocking warning",
+    "lint": "oxlint && node scripts/check-boundaries.mjs && node scripts/plugin-schema.mjs --check && node scripts/check-react-compiler.mjs",
+    "lint:react-compiler": "node scripts/check-react-compiler.mjs",
+    "lint:fix": "oxlint --fix",
+    "make": "pnpm --filter @orion-ia/desktop run make",
+    "package": "pnpm --filter @orion-ia/desktop run package",
+    "package:e2e": "pnpm --filter @orion-ia/desktop run package:e2e",
+    "postinstall": "node -e \"try { if (process.platform !== 'win32') require('node:fs').chmodSync('node_modules/@electron-forge/cli/dist/electron-forge.js', 0o755) } catch (error) { if (error.code !== 'ENOENT') throw error }\"",
+    "prepare-assets": "pnpm --filter \"@orion-ia/plugin-*\" -r --if-present run prepare-assets",
+    "publish": "pnpm --filter @orion-ia/desktop run publish",
+    "start": "pnpm dev:desktop",
+    "prepare": "husky",
+    "test": "turbo run test",
+    "test:changed": "node scripts/test-changed.mjs",
+    "test:scripts": "node --test \"scripts/*.test.mjs\" \"e2e/scripts/*.test.ts\"",
+    "test:web": "pnpm --filter @orion-ia/web test",
+    "test:desktop": "pnpm --filter @orion-ia/desktop test",
+    "test:e2e": "pnpm --filter @orion-ia/e2e run test:e2e",
+    "test:e2e:smoke": "pnpm --filter @orion-ia/e2e run test:e2e:smoke",
+    "coverage": "turbo run coverage"
+  },
+  "lint-staged": {
+    "*.{js,mjs,cjs,ts,tsx}": [
+      "oxlint --fix --deny-warnings",
+      "oxfmt --no-error-on-unmatched-pattern"
+    ],
+    "*.{json,md,yaml,yml,css}": [
+      "oxfmt --no-error-on-unmatched-pattern"
+    ]
+  },
+  "devDependencies": {
+    "@interfere/landmines": "^0.4.0",
+    "@oxlint/plugins": "^1.96.0",
+    "@playwright/test": "catalog:",
+    "@types/node": "^26.0.0",
+    "@vitest/coverage-v8": "catalog:",
+    "concurrently": "^10.0.7",
+    "cross-env": "^10.1.0",
+    "globals": "^17.14.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.2.0",
+    "oxc-parser": "^0.161.0",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
+    "react-doctor": "0.9.23",
+    "tsrs": "0.25.0-ts7.1.0-beta",
+    "tsx": "^4.23.15",
+    "turbo": "^2.11.13",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "wait-on": "^9.5.1"
+  },
+  "dependencies": {
+    "@assistant-ui/react-opencode": "0.2.17",
+    "zod": "^4.6.7"
+  }
+}

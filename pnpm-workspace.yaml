@@ -1,0 +1,66 @@
+packages:
+  - apps/*
+  - packages/*
+  - plugins/*
+  # Example plugins for authors (docs/plugins): workspace packages, never bundled.
+  - examples/*
+  - e2e
+
+catalog:
+  "@pierre/diffs": 1.7.2
+  "@pierre/trees": 1.0.0
+  "@playwright/test": 1.65.1
+  "@sentry/electron": 8.5.0
+  "@sentry/react": 11.16.0
+  "@sentry/vite-plugin": 11.16.0
+  "@vitest/coverage-v8": 5.1.2
+  atomically: ^2.1.1
+  electron: ^45.4.1
+  electron-log: ^5.4.3
+  execa: ^10.2.1
+  lodash: ^4.17.21
+  lucide-react: ^1.84.0
+  playwright: 1.65.1
+  react-use: ^17.6.1
+  semver: ^7.8.6
+  type-fest: ^6.0.3
+  typescript: ^7.0.2
+  vite: ^8.4.0
+  vitest: 5.1.2
+  "@tanstack/react-query": ^5.108.4
+  react: ^19.0.0
+  react-dom: ^19.0.0
+  zod: ^4.6.6
+
+overrides:
+  "@assistant-ui/react-opencode>@opencode-ai/sdk": "link:plugins/chat/opencode-sdk-compat"
+  "@assistant-ui/core": 0.3.35
+  "@assistant-ui/store": 0.3.23
+  "@assistant-ui/tap": 0.9.25
+  zod: ^4.6.6
+  "friendly-words>express": "-"
+  "friendly-words>ava": "-"
+  "friendly-words>lodash.samplesize": "-"
+  "@sentry/node>@sentry/bundler-plugins": "-"
+
+allowBuilds:
+  electron: true
+  electron-winstaller: true
+  esbuild: true
+  better-sqlite3: true
+  node-pty: true
+  koffi: true
+  fs-xattr: true
+  macos-alias: true
+  "@github/keytar": true
+  unrs-resolver: false
+  "@vscode/windows-ca-certs": false
+  protobufjs: false
+  "@parcel/watcher": true
+
+minimumReleaseAge: 0
+
+registries:
+  default: https://registry.npmjs.org/
+  "@anaconda": https://npm.pkg.github.com/
+

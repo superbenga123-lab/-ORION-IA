@@ -1,0 +1,296 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-labelledby="title desc">
+  <title id="title">GitHub Copilot — interface do aplicativo em 1920 por 1080</title>
+  <desc id="desc">Representação visual da janela do GitHub Copilot com navegação, sessão de agente, conversa, plano, campo de comando e painel de alterações.</desc>
+  <defs>
+    <linearGradient id="composer" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1f6feb" stop-opacity=".65"/>
+      <stop offset=".55" stop-color="#30363d"/>
+      <stop offset="1" stop-color="#8957e5" stop-opacity=".55"/>
+    </linearGradient>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#000" flood-opacity=".22"/>
+    </filter>
+    <style>
+      text{font-family:"Segoe UI","Noto Sans",Arial,sans-serif}.t{fill:#e6edf3;font-size:14px}.ts{fill:#e6edf3;font-size:14px;font-weight:600}.title{fill:#f0f6fc;font-size:21px;font-weight:600}.muted{fill:#8b949e;font-size:13px}.small{fill:#8b949e;font-size:12px}.light{fill:#b1bac4;font-size:13px}.label{fill:#8b949e;font-size:11px;font-weight:600;letter-spacing:1.1px}.mono{font-family:Consolas,"Courier New",monospace;font-size:12px}.icon{fill:none;stroke:#8b949e;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.line{stroke:#30363d;stroke-width:1}.card{fill:#161b22;stroke:#30363d;stroke-width:1}.chip{fill:#c9d1d9;font-size:12px;font-weight:500}.tab{fill:#8b949e;font-size:13px;font-weight:500}.blue{fill:#79c0ff}.green{fill:#7ee787}.purple{fill:#d2a8ff}.red{fill:#ffa198}
+    </style>
+    <g id="home" class="icon"><path d="M3 10.5 12 3l9 7.5M5.5 9v11h13V9M9.5 20v-7h5v7"/></g>
+    <g id="folder" class="icon"><path d="M3 6.5h6l2 2H21v10.5H3z"/><path d="M3 6.5V4h6l2 2"/></g>
+    <g id="repo" class="icon"><path d="M6 3h13v17H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z"/><path d="M6 16h13M9 3v9l3-2 3 2V3"/></g>
+    <g id="chat" class="icon"><path d="M4 4h16v12H9l-5 4z"/><path d="M8 9h8M8 12h5"/></g>
+    <g id="clock" class="icon"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g>
+    <g id="search" class="icon"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></g>
+    <g id="plus" class="icon"><path d="M12 5v14M5 12h14"/></g>
+    <g id="settings" class="icon"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></g>
+    <g id="branch" class="icon"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="19" r="2"/><path d="M6 7v10M8 9h5a5 5 0 0 0 5-1"/></g>
+    <g id="file" class="icon"><path d="M6 2h8l4 4v16H6zM14 2v5h4M9 12h6M9 16h6"/></g>
+    <g id="check" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></g>
+    <g id="chevron" class="icon"><path d="m8 10 4 4 4-4"/></g>
+  </defs>
+
+  <rect width="1920" height="1080" fill="#0d1117"/>
+  <rect width="1920" height="42" fill="#161b22"/>
+  <line x1="0" y1="42" x2="1920" y2="42" class="line"/>
+
+  <!-- Barra de título do Windows -->
+  <g transform="translate(17 10)">
+    <path d="M2 9c0-4 3-7 8-7h4c5 0 8 3 8 7v5c0 4-3 7-8 7h-4c-5 0-8-3-8-7z" fill="#f0f6fc"/>
+    <path d="M7 8v6M17 8v6" stroke="#0d1117" stroke-width="3" stroke-linecap="round"/>
+    <path d="M4 16c4 2 12 2 16 0" fill="none" stroke="#0d1117" stroke-width="1.5"/>
+  </g>
+  <text x="51" y="28" class="ts">GitHub Copilot</text>
+  <line x1="178" y1="12" x2="178" y2="30" class="line"/>
+  <text x="195" y="27" class="muted">Meu trabalho</text>
+  <rect x="1648" y="8" width="92" height="26" rx="13" fill="#1f6feb" opacity=".16"/>
+  <circle cx="1664" cy="21" r="4" fill="#58a6ff"/>
+  <text x="1675" y="25" class="small blue">Local</text>
+  <circle cx="1770" cy="21" r="13" fill="#21262d"/>
+  <circle cx="1770" cy="18" r="4" fill="#8b949e"/>
+  <path d="M1763 28c1-5 13-5 14 0" fill="#8b949e"/>
+  <path d="M1819 20h14M1819 20h14" stroke="#c9d1d9" stroke-width="1.4"/>
+  <rect x="1862" y="14" width="12" height="12" rx="1" fill="none" stroke="#c9d1d9" stroke-width="1.3"/>
+  <path d="m1898 15 12 12m0-12-12 12" stroke="#c9d1d9" stroke-width="1.3"/>
+
+  <!-- Navegação lateral -->
+  <rect x="0" y="43" width="300" height="1009" fill="#0d1117"/>
+  <line x1="300" y1="43" x2="300" y2="1052" class="line"/>
+  <text x="20" y="77" class="title" font-size="18">Meu trabalho</text>
+  <rect x="256" y="57" width="28" height="28" rx="6" fill="#21262d" stroke="#30363d"/>
+  <use href="#plus" x="262" y="63" width="16" height="16"/>
+  <rect x="18" y="98" width="264" height="36" rx="7" fill="#161b22" stroke="#30363d"/>
+  <use href="#search" x="30" y="108" width="16" height="16"/>
+  <text x="55" y="121" class="muted">Buscar sessões e conversas</text>
+
+  <rect x="12" y="150" width="276" height="38" rx="7" fill="#1f6feb" opacity=".17"/>
+  <rect x="12" y="150" width="3" height="38" rx="1.5" fill="#58a6ff"/>
+  <use href="#home" x="28" y="160" width="18" height="18" style="stroke:#79c0ff"/>
+  <text x="59" y="175" class="ts blue">Início</text>
+  <use href="#folder" x="28" y="204" width="18" height="18"/>
+  <text x="59" y="219" class="t">Projetos</text>
+  <use href="#repo" x="28" y="248" width="18" height="18"/>
+  <text x="59" y="263" class="t">Repositórios</text>
+  <use href="#chat" x="28" y="292" width="18" height="18"/>
+  <text x="59" y="307" class="t">Chats</text>
+  <use href="#clock" x="28" y="336" width="18" height="18"/>
+  <text x="59" y="351" class="t">Automações</text>
+
+  <text x="20" y="402" class="label">SESSÕES RECENTES</text>
+  <text x="263" y="402" class="small">4</text>
+  <rect x="12" y="418" width="276" height="75" rx="8" fill="#161b22" stroke="#34557a"/>
+  <circle cx="31" cy="440" r="5" fill="#3fb950"/>
+  <text x="44" y="444" class="ts">Correção de autenticação</text>
+  <text x="28" y="468" class="small">portal-web · há 2 minutos</text>
+  <rect x="226" y="428" width="48" height="20" rx="10" fill="#238636" opacity=".17"/>
+  <text x="235" y="442" class="small green" font-size="10">ATIVA</text>
+
+  <circle cx="31" cy="521" r="5" fill="#8b949e"/>
+  <text x="44" y="525" class="t">Revisão da tela inicial</text>
+  <text x="28" y="547" class="small">orion-interface · ontem</text>
+  <circle cx="31" cy="584" r="5" fill="#d29922"/>
+  <text x="44" y="588" class="t">Atualizar dependências</text>
+  <text x="28" y="610" class="small">portal-web · ontem</text>
+  <circle cx="31" cy="647" r="5" fill="#8957e5"/>
+  <text x="44" y="651" class="t">Planejar área de relatórios</text>
+  <text x="28" y="673" class="small">Chat · segunda-feira</text>
+
+  <rect x="18" y="714" width="264" height="104" rx="9" fill="#11161d" stroke="#30363d"/>
+  <text x="32" y="741" class="ts">Continuar de onde parei</text>
+  <text x="32" y="766" class="muted">3 sessões com alterações para revisar</text>
+  <text x="32" y="795" class="ts blue">Ver Meu trabalho  →</text>
+
+  <line x1="18" y1="982" x2="282" y2="982" class="line"/>
+  <use href="#settings" x="27" y="1004" width="18" height="18"/>
+  <text x="58" y="1019" class="t">Personalizar e configurar</text>
+
+  <!-- Cabeçalho da sessão -->
+  <rect x="301" y="43" width="1009" height="119" fill="#0d1117"/>
+  <text x="326" y="77" class="title">Correção de autenticação</text>
+  <rect x="1143" y="58" width="141" height="28" rx="14" fill="#238636" opacity=".15"/>
+  <circle cx="1161" cy="72" r="4" fill="#3fb950"/>
+  <text x="1173" y="76" class="small green">EM EXECUÇÃO</text>
+  <use href="#branch" x="326" y="91" width="15" height="15"/>
+  <text x="350" y="104" class="muted">portal-web</text>
+  <text x="421" y="104" class="small">/</text>
+  <text x="432" y="104" class="muted mono">fix/session-validation</text>
+  <text x="584" y="104" class="small">·</text>
+  <text x="596" y="104" class="muted">Worktree isolada</text>
+  <rect x="326" y="128" width="74" height="25" rx="5" fill="#161b22"/>
+  <text x="342" y="146" class="ts">Conversa</text>
+  <line x1="326" y1="161" x2="400" y2="161" stroke="#58a6ff" stroke-width="2"/>
+  <text x="425" y="146" class="tab">Plano</text>
+  <text x="484" y="146" class="tab">Arquivos</text>
+  <text x="560" y="146" class="tab">Terminal</text>
+  <text x="650" y="146" class="tab">Biblioteca</text>
+  <text x="1220" y="146" class="muted">⋯</text>
+  <line x1="301" y1="162" x2="1310" y2="162" class="line"/>
+
+  <!-- Conversa -->
+  <text x="763" y="190" class="small" text-anchor="middle">HOJE, 06:24</text>
+  <rect x="752" y="207" width="516" height="76" rx="12" fill="#1f6feb" opacity=".18"/>
+  <rect x="752" y="207" width="516" height="76" rx="12" fill="none" stroke="#34557a"/>
+  <text x="774" y="236" class="t">Investigue o erro de autenticação e corrija</text>
+  <text x="774" y="259" class="t">sem alterar o contrato da API.</text>
+
+  <circle cx="342" cy="321" r="15" fill="#8957e5" opacity=".24"/>
+  <path d="M335 320c0-5 3-8 7-8s7 3 7 8v4c0 5-3 8-7 8s-7-3-7-8z" fill="#d2a8ff"/>
+  <path d="M339 319v4M345 319v4" stroke="#301b47" stroke-width="2" stroke-linecap="round"/>
+  <text x="370" y="318" class="ts">GitHub Copilot</text>
+  <text x="481" y="318" class="small">06:25</text>
+  <text x="370" y="346" class="t">Encontrei a causa: a renovação acontecia antes da validação</text>
+  <text x="370" y="369" class="t">da expiração. Vou manter a API e cobrir o cancelamento.</text>
+
+  <rect x="326" y="392" width="958" height="198" rx="11" class="card"/>
+  <text x="347" y="420" class="ts">Plano de execução</text>
+  <rect x="1168" y="403" width="94" height="25" rx="12" fill="#8957e5" opacity=".15"/>
+  <text x="1185" y="420" class="small purple">ETAPA 2 DE 4</text>
+  <line x1="347" y1="437" x2="1263" y2="437" class="line"/>
+  <circle cx="357" cy="461" r="9" fill="#238636"/>
+  <use href="#check" x="351" y="455" width="12" height="12" style="color:#fff"/>
+  <text x="380" y="466" class="t">Inspecionar o fluxo de autenticação e os testes existentes</text>
+  <text x="1242" y="466" class="small green" text-anchor="end">Concluído</text>
+  <circle cx="357" cy="495" r="9" fill="#1f6feb"/>
+  <circle cx="357" cy="495" r="3" fill="#fff"/>
+  <text x="380" y="500" class="ts blue">Corrigir a validação da expiração</text>
+  <text x="1242" y="500" class="small blue" text-anchor="end">Em andamento</text>
+  <circle cx="357" cy="529" r="9" fill="#30363d"/>
+  <text x="380" y="534" class="muted">Executar testes de autenticação e regressão</text>
+  <circle cx="357" cy="563" r="9" fill="#30363d"/>
+  <text x="380" y="568" class="muted">Revisar as alterações e preparar a entrega</text>
+
+  <rect x="326" y="608" width="958" height="70" rx="10" fill="#11161d" stroke="#30363d"/>
+  <rect x="342" y="624" width="32" height="32" rx="7" fill="#21262d"/>
+  <use href="#file" x="349" y="631" width="18" height="18"/>
+  <text x="388" y="636" class="ts mono">src/auth/session.js</text>
+  <text x="388" y="658" class="muted">Validação ajustada · 2 trechos alterados</text>
+  <text x="1204" y="646" class="t green">+18</text>
+  <text x="1244" y="646" class="t red">−6</text>
+
+  <circle cx="342" cy="716" r="15" fill="#8957e5" opacity=".24"/>
+  <path d="M335 715c0-5 3-8 7-8s7 3 7 8v4c0 5-3 8-7 8s-7-3-7-8z" fill="#d2a8ff"/>
+  <path d="M339 714v4M345 714v4" stroke="#301b47" stroke-width="2" stroke-linecap="round"/>
+  <text x="370" y="713" class="ts">GitHub Copilot</text>
+  <text x="481" y="713" class="small">06:26</text>
+  <text x="370" y="741" class="t">A correção está pronta. Agora estou executando os testes</text>
+  <text x="370" y="764" class="t">de token expirado, renovação e cancelamento.</text>
+  <rect x="370" y="783" width="351" height="31" rx="6" fill="#161b22"/>
+  <circle cx="387" cy="798" r="4" fill="#58a6ff"/>
+  <text x="400" y="803" class="small mono">npm test -- auth/session</text>
+  <text x="702" y="803" class="small blue">Executando</text>
+
+  <!-- Campo de comando -->
+  <rect x="323" y="850" width="964" height="177" rx="13" fill="url(#composer)" filter="url(#softShadow)"/>
+  <rect x="324" y="851" width="962" height="175" rx="12" fill="#161b22"/>
+  <text x="347" y="886" class="t">Adicionar uma orientação ou pedir uma alteração…</text>
+  <text x="347" y="910" class="small">Use @ para arquivos, # para issues e / para comandos</text>
+  <rect x="342" y="940" width="90" height="30" rx="15" fill="#21262d" stroke="#30363d"/>
+  <text x="357" y="960" class="chip">Plano</text>
+  <use href="#chevron" x="405" y="944" width="18" height="18"/>
+  <rect x="442" y="940" width="138" height="30" rx="15" fill="#21262d" stroke="#30363d"/>
+  <circle cx="458" cy="955" r="4" fill="#8957e5"/>
+  <text x="469" y="960" class="chip">Kimi K3.1 Pro</text>
+  <use href="#chevron" x="553" y="944" width="18" height="18"/>
+  <rect x="590" y="940" width="78" height="30" rx="15" fill="#21262d" stroke="#30363d"/>
+  <text x="607" y="960" class="chip">Local</text>
+  <use href="#chevron" x="642" y="944" width="18" height="18"/>
+  <rect x="678" y="940" width="104" height="30" rx="15" fill="#21262d" stroke="#30363d"/>
+  <text x="693" y="960" class="chip">Worktree</text>
+  <use href="#chevron" x="755" y="944" width="18" height="18"/>
+  <rect x="342" y="982" width="28" height="28" rx="6" fill="#21262d"/>
+  <use href="#plus" x="348" y="988" width="16" height="16"/>
+  <text x="382" y="1001" class="small">Anexar contexto</text>
+  <rect x="1100" y="978" width="78" height="34" rx="8" fill="#21262d" stroke="#30363d"/>
+  <rect x="1120" y="988" width="15" height="13" rx="2" fill="none" stroke="#b1bac4"/>
+  <text x="1142" y="1000" class="small">Parar</text>
+  <circle cx="1235" cy="995" r="22" fill="#1f6feb"/>
+  <path d="M1225 995h18m-7-7 7 7-7 7" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="326" y="1043" class="small">O Copilot pode cometer erros. Revise as alterações antes de concluir.</text>
+
+  <!-- Painel de revisão -->
+  <rect x="1311" y="43" width="609" height="1009" fill="#010409"/>
+  <line x1="1310" y1="43" x2="1310" y2="1052" class="line"/>
+  <text x="1332" y="78" class="ts blue">Alterações</text>
+  <text x="1430" y="78" class="tab">Arquivos</text>
+  <text x="1510" y="78" class="tab">Terminal</text>
+  <text x="1598" y="78" class="tab">Canvas</text>
+  <text x="1680" y="78" class="tab">Biblioteca</text>
+  <line x1="1311" y1="97" x2="1920" y2="97" class="line"/>
+  <line x1="1331" y1="97" x2="1404" y2="97" stroke="#58a6ff" stroke-width="2"/>
+  <text x="1332" y="130" class="ts">3 arquivos alterados</text>
+  <text x="1810" y="130" class="t green">+84</text>
+  <text x="1854" y="130" class="t red">−17</text>
+  <rect x="1330" y="150" width="568" height="48" rx="7" fill="#161b22"/>
+  <use href="#file" x="1344" y="164" width="18" height="18"/>
+  <text x="1373" y="179" class="ts mono">src/auth/session.js</text>
+  <text x="1812" y="179" class="small green">+42</text>
+  <text x="1855" y="179" class="small red">−8</text>
+  <rect x="1330" y="207" width="568" height="48" rx="7" fill="#0d1117" stroke="#30363d"/>
+  <use href="#file" x="1344" y="221" width="18" height="18"/>
+  <text x="1373" y="236" class="t mono">src/auth/session.test.js</text>
+  <text x="1812" y="236" class="small green">+36</text>
+  <text x="1855" y="236" class="small red">−4</text>
+
+  <rect x="1330" y="276" width="568" height="356" rx="9" fill="#0d1117" stroke="#30363d"/>
+  <rect x="1330" y="276" width="568" height="38" rx="9" fill="#161b22"/>
+  <text x="1346" y="300" class="small mono">src/auth/session.js</text>
+  <text x="1866" y="300" class="small">⋯</text>
+  <line x1="1330" y1="314" x2="1898" y2="314" class="line"/>
+  <rect x="1331" y="326" width="566" height="27" fill="#3fb950" opacity=".08"/>
+  <text x="1343" y="345" class="small mono">118</text>
+  <text x="1380" y="345" class="mono green">+  if (isExpired(token.expiresAt)) {</text>
+  <rect x="1331" y="353" width="566" height="27" fill="#3fb950" opacity=".08"/>
+  <text x="1343" y="372" class="small mono">119</text>
+  <text x="1380" y="372" class="mono green">+    return refreshSession(token);</text>
+  <rect x="1331" y="380" width="566" height="27" fill="#3fb950" opacity=".08"/>
+  <text x="1343" y="399" class="small mono">120</text>
+  <text x="1380" y="399" class="mono green">+  }</text>
+  <text x="1343" y="426" class="small mono">121</text>
+  <text x="1380" y="426" class="mono light">   return activeSession;</text>
+  <line x1="1330" y1="450" x2="1898" y2="450" class="line"/>
+  <rect x="1331" y="466" width="566" height="27" fill="#f85149" opacity=".07"/>
+  <text x="1343" y="485" class="small mono">142</text>
+  <text x="1380" y="485" class="mono red">−  renew(token);</text>
+  <rect x="1331" y="493" width="566" height="27" fill="#3fb950" opacity=".08"/>
+  <text x="1343" y="512" class="small mono">142</text>
+  <text x="1380" y="512" class="mono green">+  await validateAndRenew(token, signal);</text>
+  <text x="1343" y="539" class="small mono">143</text>
+  <text x="1380" y="539" class="mono light">   cache.set(token.id, session);</text>
+  <text x="1343" y="566" class="small mono">144</text>
+  <text x="1380" y="566" class="mono light">   return session;</text>
+  <rect x="1346" y="590" width="158" height="25" rx="5" fill="#161b22"/>
+  <text x="1358" y="607" class="small">Mostrar arquivo completo</text>
+
+  <text x="1332" y="670" class="ts">Verificações</text>
+  <rect x="1330" y="690" width="568" height="133" rx="9" fill="#0d1117" stroke="#30363d"/>
+  <circle cx="1352" cy="718" r="8" fill="#238636"/>
+  <use href="#check" x="1347" y="713" width="10" height="10" style="color:#fff"/>
+  <text x="1372" y="723" class="t">Testes unitários</text>
+  <text x="1868" y="723" class="small green" text-anchor="end">12 aprovados</text>
+  <circle cx="1352" cy="756" r="8" fill="#1f6feb"/>
+  <circle cx="1352" cy="756" r="3" fill="#fff"/>
+  <text x="1372" y="761" class="t">Testes de integração</text>
+  <text x="1868" y="761" class="small blue" text-anchor="end">Executando</text>
+  <circle cx="1352" cy="794" r="8" fill="#30363d"/>
+  <text x="1372" y="799" class="muted">Revisão das alterações</text>
+  <text x="1868" y="799" class="small" text-anchor="end">Pendente</text>
+
+  <rect x="1330" y="845" width="568" height="80" rx="9" fill="#8957e5" opacity=".08"/>
+  <rect x="1330" y="845" width="568" height="80" rx="9" fill="none" stroke="#654c85"/>
+  <text x="1348" y="874" class="ts purple">Quase pronto para revisão</text>
+  <text x="1348" y="900" class="muted">O pull request será liberado após as verificações.</text>
+  <rect x="1330" y="949" width="428" height="43" rx="8" fill="#1f6feb" opacity=".28"/>
+  <text x="1544" y="976" class="ts" text-anchor="middle">Criar pull request</text>
+  <rect x="1770" y="949" width="128" height="43" rx="8" fill="#21262d" stroke="#30363d"/>
+  <text x="1834" y="976" class="ts" text-anchor="middle">Revisar diff</text>
+  <text x="1332" y="1024" class="small">As alterações permanecem na worktree até você revisar.</text>
+
+  <!-- Barra de status -->
+  <rect x="0" y="1052" width="1920" height="28" fill="#161b22"/>
+  <line x1="0" y1="1052" x2="1920" y2="1052" class="line"/>
+  <circle cx="20" cy="1066" r="4" fill="#3fb950"/>
+  <text x="32" y="1070" class="small">Pronto</text>
+  <use href="#branch" x="102" y="1059" width="13" height="13"/>
+  <text x="122" y="1070" class="small mono">fix/session-validation</text>
+  <text x="310" y="1070" class="small">3 arquivos alterados</text>
+  <text x="1630" y="1070" class="small">Ambiente: Local</text>
+  <text x="1750" y="1070" class="small">Worktree</text>
+  <text x="1840" y="1070" class="small">UTF-8</text>
+</svg>

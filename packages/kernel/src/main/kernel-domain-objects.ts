@@ -1,0 +1,30 @@
+import { z } from 'zod';
+import type { ZodSchema } from 'zod';
+
+export const KernelApp = 'kernel/app';
+export const KernelWindows = 'kernel/windows';
+export const KernelIdentity = 'kernel/identity';
+export const KernelFlags = 'kernel/flags';
+export const KernelTelemetry = 'kernel/telemetry';
+export const KernelStorage = 'kernel/storage';
+export const KernelKVStorage = 'kernel/kvStorage';
+export const KernelFileStorage = 'kernel/fileStorage';
+export const KernelNotifications = 'kernel/notifications';
+export const KernelProtocols = 'kernel/protocols';
+export const KernelEmbeddedHosts = 'kernel/embeddedHosts';
+export const KernelOSOpen = 'kernel/osOpen';
+export const KernelUpdater = 'kernel/updater';
+
+export const KernelAppSchema = z.any() as ZodSchema;
+export const KernelWindowsSchema = z.any() as ZodSchema;
+export const KernelIdentitySchema = z.any() as ZodSchema;
+export const KernelFlagsSchema = z.any() as ZodSchema;
+export const KernelTelemetrySchema = z.any() as ZodSchema;
+export const KernelStorageSchema = z.any() as ZodSchema;
+export const KernelKVStorageSchema = z.any() as ZodSchema;
+export const KernelFileStorageSchema = z.any() as ZodSchema;
+export const KernelNotificationsSchema = z.any() as ZodSchema;
+export const KernelProtocolsSchema = z.any() as ZodSchema;
+export const KernelEmbeddedHostsSchema = z.any() as ZodSchema;
+export const KernelOSOpenSchema = z.any() as ZodSchema;
+export const KernelUpdaterSchema = z.any() as ZodSchema;

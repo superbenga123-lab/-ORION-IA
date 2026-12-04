@@ -1,0 +1,15 @@
+{
+    "mcpServers":  {
+                       "filesystem":  {
+                                          "args":  [
+                                                       "D:\\ORION IA\\03-MOTOR-IA\\mcp-filesystem\\node_modules\\@modelcontextprotocol\\server-filesystem\\dist\\index.js",
+                                                       "--read-only",
+                                                       "--confine-roots",
+                                                       "D:\\ORION IA"
+                                                   ],
+                                          "timeout_ms":  30000,
+                                          "command":  "D:\\ORION IA\\03-MOTOR-IA\\NODE-PORTABLE\\node-v26.13.1-win-x64\\node.exe",
+                                          "cwd":  "D:\\ORION IA\\03-MOTOR-IA\\mcp-filesystem\\node_modules\\@modelcontextprotocol\\server-filesystem"
+                                      }
+                   }
+}

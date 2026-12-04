@@ -1,0 +1,291 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1860" viewBox="0 0 2400 1860" role="img" aria-labelledby="title desc">
+  <title id="title">GitHub Copilot App — arquitetura da interface e do fluxo de agentes</title>
+  <desc id="desc">Infográfico em português com uma representação da shell do aplicativo, árvore funcional, fluxo de execução, base tecnológica e limites do conhecimento público.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d1117"/>
+      <stop offset="0.58" stop-color="#10151f"/>
+      <stop offset="1" stop-color="#131022"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#58a6ff"/>
+      <stop offset="1" stop-color="#bc8cff"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="18" flood-color="#000000" flood-opacity="0.28"/>
+    </filter>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#58a6ff"/>
+    </marker>
+    <marker id="arrowMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#6e7681"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", "Noto Sans", Arial, sans-serif; }
+      .title { fill:#f0f6fc; font-size:48px; font-weight:700; letter-spacing:-1px; }
+      .subtitle { fill:#9da7b3; font-size:22px; }
+      .eyebrow { fill:#bc8cff; font-size:17px; font-weight:700; letter-spacing:2.6px; }
+      .section { fill:#f0f6fc; font-size:28px; font-weight:650; }
+      .panel-title { fill:#e6edf3; font-size:22px; font-weight:650; }
+      .body { fill:#c9d1d9; font-size:20px; }
+      .body-strong { fill:#e6edf3; font-size:20px; font-weight:600; }
+      .small { fill:#8b949e; font-size:17px; }
+      .small-light { fill:#b1bac4; font-size:17px; }
+      .tiny { fill:#8b949e; font-size:15px; }
+      .chip { fill:#c9d1d9; font-size:16px; font-weight:600; }
+      .number { fill:#0d1117; font-size:18px; font-weight:800; text-anchor:middle; }
+      .mono { font-family: Consolas, "Courier New", monospace; }
+      .panel { fill:#161b22; stroke:#30363d; stroke-width:1.5; }
+      .card { fill:#1c2129; stroke:#30363d; stroke-width:1.3; }
+      .card-blue { fill:#162234; stroke:#34557a; stroke-width:1.3; }
+      .card-purple { fill:#211a31; stroke:#654c85; stroke-width:1.3; }
+      .line { fill:none; stroke:#484f58; stroke-width:1.6; }
+      .line-blue { fill:none; stroke:#58a6ff; stroke-width:2; }
+      .dotted { fill:none; stroke:#8b949e; stroke-width:1.8; stroke-dasharray:7 8; }
+      .unknown { fill:#161b22; stroke:#8b949e; stroke-width:1.5; stroke-dasharray:8 7; }
+    </style>
+  </defs>
+
+  <rect width="2400" height="1860" fill="url(#bg)"/>
+  <circle cx="2200" cy="40" r="360" fill="#6e40c9" opacity="0.055"/>
+  <circle cx="120" cy="1730" r="400" fill="#1f6feb" opacity="0.04"/>
+  <rect x="72" y="52" width="7" height="91" rx="3.5" fill="url(#accent)"/>
+
+  <text x="102" y="69" class="eyebrow">MAPA DE REFERÊNCIA • DOCUMENTAÇÃO PÚBLICA</text>
+  <text x="102" y="120" class="title">GitHub Copilot App</text>
+  <text x="102" y="156" class="subtitle">Arquitetura da interface, árvore funcional e estrutura tecnológica</text>
+
+  <g transform="translate(1710 66)">
+    <line x1="0" y1="12" x2="62" y2="12" class="line-blue"/>
+    <text x="78" y="18" class="small-light">documentado / observável</text>
+    <line x1="0" y1="53" x2="62" y2="53" class="dotted"/>
+    <text x="78" y="59" class="small-light">detalhe interno não público</text>
+  </g>
+
+  <!-- Shell visual -->
+  <g filter="url(#shadow)">
+    <rect x="72" y="196" width="2256" height="438" rx="18" class="panel"/>
+    <path d="M72 214 Q72 196 90 196 H2310 Q2328 196 2328 214 V248 H72 Z" fill="#21262d"/>
+    <circle cx="104" cy="222" r="7" fill="#ff7b72"/>
+    <circle cx="128" cy="222" r="7" fill="#d29922"/>
+    <circle cx="152" cy="222" r="7" fill="#3fb950"/>
+    <text x="186" y="229" class="small-light">GitHub Copilot</text>
+    <rect x="1962" y="208" width="164" height="28" rx="14" fill="#1f6feb" opacity="0.2"/>
+    <circle cx="1982" cy="222" r="5" fill="#58a6ff"/>
+    <text x="1997" y="228" class="tiny" fill="#79c0ff">SESSÃO LOCAL</text>
+    <text x="2160" y="229" class="tiny">⋯</text>
+
+    <!-- Sidebar -->
+    <rect x="88" y="264" width="340" height="354" rx="12" fill="#11161d" stroke="#30363d"/>
+    <text x="110" y="296" class="tiny" font-weight="700">NAVEGAÇÃO</text>
+    <rect x="102" y="310" width="312" height="38" rx="7" fill="#1f6feb" opacity="0.18"/>
+    <text x="125" y="335" class="small-light" fill="#79c0ff">⌂  Meu trabalho</text>
+    <text x="125" y="373" class="small-light">▱  Projetos</text>
+    <text x="125" y="411" class="small-light">▤  Repositórios</text>
+    <text x="145" y="445" class="tiny">Sessão · correção de autenticação</text>
+    <text x="145" y="473" class="tiny">Sessão · revisão de interface</text>
+    <text x="125" y="511" class="small-light">◌  Chats</text>
+    <text x="125" y="549" class="small-light">↻  Automações</text>
+    <line x1="110" y1="570" x2="406" y2="570" class="line"/>
+    <text x="125" y="600" class="small-light">⚙  Personalizar e configurar</text>
+
+    <!-- Conversation -->
+    <rect x="444" y="264" width="1128" height="354" rx="12" fill="#0f141b" stroke="#30363d"/>
+    <text x="468" y="298" class="panel-title">Sessão · correção de autenticação</text>
+    <rect x="1378" y="278" width="168" height="30" rx="15" fill="#238636" opacity="0.18"/>
+    <circle cx="1398" cy="293" r="5" fill="#3fb950"/>
+    <text x="1411" y="299" class="tiny" fill="#7ee787">EM EXECUÇÃO</text>
+    <line x1="468" y1="317" x2="1548" y2="317" class="line"/>
+
+    <circle cx="486" cy="348" r="13" fill="#30363d"/>
+    <rect x="512" y="330" width="588" height="45" rx="10" class="card"/>
+    <text x="532" y="358" class="small-light">Investigue o erro e proponha uma correção segura.</text>
+
+    <circle cx="486" cy="408" r="13" fill="#8957e5"/>
+    <rect x="512" y="389" width="1018" height="77" rx="10" class="card-purple"/>
+    <text x="532" y="416" class="small-light" fill="#d2a8ff">Plano aprovado · executando etapa 2 de 4</text>
+    <text x="532" y="447" class="small">✓ Código inspecionado    ● Testes em execução    ○ Revisão das alterações</text>
+
+    <rect x="468" y="486" width="1078" height="108" rx="11" fill="#161b22" stroke="#484f58"/>
+    <text x="490" y="516" class="small">Descreva uma tarefa; use @ arquivo, # issue ou / comando</text>
+    <rect x="488" y="539" width="98" height="34" rx="17" fill="#21262d" stroke="#484f58"/>
+    <text x="510" y="562" class="chip">Plano⌄</text>
+    <rect x="597" y="539" width="122" height="34" rx="17" fill="#21262d" stroke="#484f58"/>
+    <text x="617" y="562" class="chip">Modelo⌄</text>
+    <rect x="730" y="539" width="102" height="34" rx="17" fill="#21262d" stroke="#484f58"/>
+    <text x="750" y="562" class="chip">Local⌄</text>
+    <rect x="843" y="539" width="133" height="34" rx="17" fill="#21262d" stroke="#484f58"/>
+    <text x="861" y="562" class="chip">Worktree⌄</text>
+    <circle cx="1510" cy="556" r="19" fill="#1f6feb"/>
+    <path d="M1502 556 L1517 556 M1511 550 L1517 556 L1511 562" fill="none" stroke="#ffffff" stroke-width="2"/>
+
+    <!-- Context panel -->
+    <rect x="1588" y="264" width="724" height="354" rx="12" fill="#11161d" stroke="#30363d"/>
+    <text x="1612" y="298" class="small-light">Alterações</text>
+    <text x="1732" y="298" class="small">Arquivos</text>
+    <text x="1825" y="298" class="small">Terminal</text>
+    <text x="1931" y="298" class="small">Canvas</text>
+    <text x="2021" y="298" class="small">Biblioteca</text>
+    <line x1="1610" y1="317" x2="2288" y2="317" class="line"/>
+    <line x1="1610" y1="317" x2="1704" y2="317" stroke="#58a6ff" stroke-width="3"/>
+    <text x="1612" y="348" class="tiny">3 ARQUIVOS ALTERADOS</text>
+    <text x="2225" y="348" class="tiny" fill="#7ee787">+84</text>
+    <text x="2270" y="348" class="tiny" fill="#ff7b72">−17</text>
+    <rect x="1610" y="366" width="680" height="58" rx="7" fill="#161b22"/>
+    <text x="1628" y="391" class="small-light mono">src/auth/session.js</text>
+    <text x="1628" y="414" class="tiny mono" fill="#7ee787">+ valida expiração antes de renovar</text>
+    <rect x="1610" y="435" width="680" height="58" rx="7" fill="#161b22"/>
+    <text x="1628" y="460" class="small-light mono">src/auth/session.test.js</text>
+    <text x="1628" y="483" class="tiny mono" fill="#7ee787">+ cobre token expirado e cancelamento</text>
+    <rect x="1610" y="505" width="680" height="88" rx="7" fill="#0d1117" stroke="#30363d"/>
+    <text x="1628" y="532" class="tiny mono" fill="#7ee787">$ npm test -- auth/session</text>
+    <text x="1628" y="558" class="tiny mono">✓ 12 verificações aprovadas</text>
+    <text x="1628" y="581" class="tiny">Pronto para revisar e criar um pull request</text>
+  </g>
+
+  <!-- Column panels -->
+  <rect x="72" y="676" width="760" height="1002" rx="18" class="panel"/>
+  <rect x="856" y="676" width="760" height="1002" rx="18" class="panel"/>
+  <rect x="1640" y="676" width="688" height="1002" rx="18" class="panel"/>
+
+  <!-- Tree -->
+  <text x="104" y="724" class="eyebrow">01</text>
+  <text x="154" y="724" class="section">Árvore funcional</text>
+  <text x="104" y="757" class="small">Componentes visíveis e suas responsabilidades</text>
+
+  <rect x="104" y="786" width="696" height="242" rx="12" class="card-blue"/>
+  <text x="128" y="819" class="panel-title" fill="#79c0ff">Navegação e organização</text>
+  <line x1="143" y1="844" x2="143" y2="993" class="line"/>
+  <line x1="143" y1="855" x2="163" y2="855" class="line"/>
+  <text x="177" y="862" class="body">Início / Meu trabalho</text>
+  <line x1="143" y1="886" x2="163" y2="886" class="line"/>
+  <text x="177" y="893" class="body">Projetos → objetivo, sessões e artefatos</text>
+  <line x1="143" y1="917" x2="163" y2="917" class="line"/>
+  <text x="177" y="924" class="body">Repositórios → sessões agrupadas</text>
+  <line x1="143" y1="948" x2="163" y2="948" class="line"/>
+  <text x="177" y="955" class="body">Chats → conversa sem branch/worktree</text>
+  <line x1="143" y1="979" x2="163" y2="979" class="line"/>
+  <text x="177" y="986" class="body">Automações · Personalizar · Configurações</text>
+
+  <rect x="104" y="1048" width="696" height="234" rx="12" class="card"/>
+  <text x="128" y="1081" class="panel-title">Criação da sessão</text>
+  <text x="128" y="1118" class="body">├─ Prompt, anexos e referências @ # /</text>
+  <text x="128" y="1151" class="body">├─ Ambiente → este computador ou nuvem</text>
+  <text x="128" y="1184" class="body">├─ Workspace → worktree ou checkout atual</text>
+  <text x="128" y="1217" class="body">├─ Modo → Interativo, Plano ou Autopilot</text>
+  <text x="128" y="1250" class="body">└─ Modelo, raciocínio e permissões de ferramentas</text>
+
+  <rect x="104" y="1302" width="696" height="346" rx="12" class="card-purple"/>
+  <text x="128" y="1335" class="panel-title" fill="#d2a8ff">Trabalho e revisão</text>
+  <text x="128" y="1372" class="body">├─ Conversa, plano e progresso</text>
+  <text x="128" y="1405" class="body">├─ Ferramentas e aprovações</text>
+  <text x="128" y="1438" class="body">├─ Alterações, arquivos e diff</text>
+  <text x="128" y="1471" class="body">├─ Terminal, navegador e canvases</text>
+  <text x="128" y="1504" class="body">├─ Biblioteca e artefatos</text>
+  <text x="128" y="1537" class="body">├─ Pull request, checks e revisão</text>
+  <text x="128" y="1570" class="body">└─ Interromper, orientar e continuar</text>
+  <rect x="128" y="1593" width="646" height="36" rx="8" fill="#6e40c9" opacity="0.13"/>
+  <text x="146" y="1617" class="small-light">Sessões paralelas preservam contextos separados.</text>
+
+  <!-- Execution flow -->
+  <text x="888" y="724" class="eyebrow">02</text>
+  <text x="938" y="724" class="section">Fluxo de execução</text>
+  <text x="888" y="757" class="small">Do objetivo à entrega, com supervisão humana</text>
+
+  <line x1="925" y1="827" x2="925" y2="1507" stroke="#34557a" stroke-width="3"/>
+
+  <circle cx="925" cy="829" r="21" fill="#79c0ff"/><text x="925" y="836" class="number">1</text>
+  <rect x="966" y="792" width="618" height="82" rx="11" class="card"/>
+  <text x="988" y="825" class="body-strong">Objetivo e contexto</text>
+  <text x="988" y="853" class="small">Prompt + repositório/pasta + issue + anexos</text>
+
+  <circle cx="925" cy="934" r="21" fill="#79c0ff"/><text x="925" y="941" class="number">2</text>
+  <rect x="966" y="897" width="618" height="82" rx="11" class="card"/>
+  <text x="988" y="930" class="body-strong">Direção e controle</text>
+  <text x="988" y="958" class="small">Modo + modelo + raciocínio + permissões</text>
+
+  <circle cx="925" cy="1039" r="21" fill="#79c0ff"/><text x="925" y="1046" class="number">3</text>
+  <rect x="966" y="1002" width="618" height="98" rx="11" class="card-blue"/>
+  <text x="988" y="1035" class="body-strong" fill="#79c0ff">Workspace isolado</text>
+  <text x="988" y="1063" class="small">Local: branch + worktree ou checkout</text>
+  <text x="988" y="1087" class="small">Nuvem: sandbox hospedada pelo GitHub</text>
+
+  <circle cx="925" cy="1158" r="21" fill="#bc8cff"/><text x="925" y="1165" class="number">4</text>
+  <rect x="966" y="1121" width="618" height="118" rx="11" class="card-purple"/>
+  <text x="988" y="1154" class="body-strong" fill="#d2a8ff">Sessão do agente · Copilot CLI</text>
+  <text x="988" y="1182" class="small">Lê, edita, testa e usa ferramentas</text>
+  <text x="988" y="1207" class="small">MCP · skills · subagentes · instruções</text>
+
+  <circle cx="925" cy="1298" r="21" fill="#bc8cff"/><text x="925" y="1305" class="number">5</text>
+  <rect x="966" y="1261" width="618" height="94" rx="11" class="card"/>
+  <text x="988" y="1294" class="body-strong">Supervisão contínua</text>
+  <text x="988" y="1322" class="small">Progresso + aprovações + orientação + parada</text>
+  <text x="988" y="1346" class="small">Projetos coordenam sessões e automações</text>
+
+  <circle cx="925" cy="1414" r="21" fill="#7ee787"/><text x="925" y="1421" class="number">6</text>
+  <rect x="966" y="1377" width="618" height="82" rx="11" class="card"/>
+  <text x="988" y="1410" class="body-strong">Verificação</text>
+  <text x="988" y="1438" class="small">Diff + testes + previews + artefatos</text>
+
+  <circle cx="925" cy="1519" r="21" fill="#7ee787"/><text x="925" y="1526" class="number">7</text>
+  <rect x="966" y="1482" width="618" height="94" rx="11" class="card"/>
+  <text x="988" y="1515" class="body-strong">Entrega</text>
+  <text x="988" y="1543" class="small">Pull request + CI + revisão + merge</text>
+  <text x="988" y="1567" class="small">O histórico permite retomar e auditar o trabalho</text>
+
+  <rect x="888" y="1600" width="696" height="48" rx="10" class="unknown"/>
+  <path d="M906 1576 V1600 H926" class="dotted" marker-end="url(#arrowMuted)"/>
+  <text x="940" y="1630" class="small-light">Persistência e IPC internos: formato não presumido.</text>
+
+  <!-- Tech -->
+  <text x="1672" y="724" class="eyebrow">03</text>
+  <text x="1722" y="724" class="section">Base tecnológica</text>
+  <text x="1672" y="757" class="small">Tecnologias e integrações confirmadas</text>
+
+  <rect x="1672" y="786" width="624" height="104" rx="12" class="card-blue"/>
+  <text x="1696" y="820" class="panel-title" fill="#79c0ff">Aplicativo desktop</text>
+  <text x="1696" y="850" class="body">Windows · macOS · Linux</text>
+  <text x="1696" y="876" class="small">Base de agente: GitHub Copilot CLI</text>
+
+  <rect x="1672" y="910" width="300" height="126" rx="12" class="card"/>
+  <text x="1694" y="944" class="body-strong">Git e GitHub</text>
+  <text x="1694" y="975" class="small">Branches · worktrees</text>
+  <text x="1694" y="1001" class="small">Issues · PRs · CI</text>
+  <rect x="1996" y="910" width="300" height="126" rx="12" class="card"/>
+  <text x="2018" y="944" class="body-strong">Modelos de IA</text>
+  <text x="2018" y="975" class="small">Seleção · raciocínio</text>
+  <text x="2018" y="1001" class="small">Fusion · BYOK</text>
+
+  <rect x="1672" y="1056" width="300" height="126" rx="12" class="card"/>
+  <text x="1694" y="1090" class="body-strong">Extensibilidade</text>
+  <text x="1694" y="1121" class="small">MCP · skills · agentes</text>
+  <text x="1694" y="1147" class="small">Instruções e plugins</text>
+  <rect x="1996" y="1056" width="300" height="126" rx="12" class="card"/>
+  <text x="2018" y="1090" class="body-strong">Superfícies</text>
+  <text x="2018" y="1121" class="small">Canvases · terminal</text>
+  <text x="2018" y="1147" class="small">Browser · Library</text>
+
+  <rect x="1672" y="1202" width="624" height="158" rx="12" class="card-purple"/>
+  <text x="1696" y="1237" class="panel-title" fill="#d2a8ff">Ambientes de execução</text>
+  <text x="1696" y="1271" class="body">Local → ferramentas e arquivos do computador</text>
+  <text x="1696" y="1302" class="body">Nuvem → ambiente isolado hospedado no GitHub</text>
+  <text x="1696" y="1333" class="small">Sandbox local · WSL 2 · hosts remotos</text>
+
+  <rect x="1672" y="1380" width="624" height="102" rx="12" class="card"/>
+  <text x="1696" y="1414" class="body-strong">Integrações adicionais</text>
+  <text x="1696" y="1445" class="small">Azure DevOps · ambientes SSH</text>
+  <text x="1696" y="1471" class="small">Automações e agentes em segundo plano</text>
+
+  <rect x="1672" y="1502" width="624" height="146" rx="12" class="unknown"/>
+  <text x="1696" y="1536" class="body-strong">Não presumido neste mapa</text>
+  <text x="1696" y="1568" class="small">Framework visual · IPC · schemas privados</text>
+  <text x="1696" y="1595" class="small">Detalhes internos de orquestração e persistência</text>
+  <text x="1696" y="1628" class="tiny" fill="#d29922">Sem acesso ao código-fonte privado do aplicativo.</text>
+
+  <!-- Footer -->
+  <line x1="72" y1="1720" x2="2328" y2="1720" class="line"/>
+  <text x="72" y="1757" class="small-light">Fontes públicas: github.com/github/app · README · changelog · documentação oficial do GitHub Copilot App.</text>
+  <text x="72" y="1791" class="small">Representação funcional e tecnológica para referência de projeto; não é uma reprodução do código ou das telas proprietárias.</text>
+  <text x="72" y="1825" class="tiny">Consulta: 02 de dezembro de 2026  •  Nomes de recursos mantidos quando tecnicamente necessários.</text>
+  <text x="2196" y="1825" class="tiny">ORION IA / ARQUIVO TÉCNICO</text>
+</svg>

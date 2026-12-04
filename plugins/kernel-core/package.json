@@ -1,0 +1,54 @@
+{
+  "name": "@orion-ia/plugin-kernel-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "ORION IA Kernel Core Plugin — ACP tool provider, core services",
+  "main": "./dist/main/index.js",
+  "types": "./dist/main/index.d.ts",
+  "web": "./dist/web/index.js",
+  "exports": {
+    ".": {
+      "types": "./dist/main/index.d.ts",
+      "import": "./dist/main/index.js",
+      "default": "./dist/main/index.js"
+    },
+    "./web": {
+      "types": "./dist/web/index.d.ts",
+      "import": "./dist/web/index.js",
+      "default": "./dist/web/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b && tsc -b tsconfig.web.json",
+    "build:watch": "tsc -b --watch",
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "oxlint",
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check ."
+  },
+  "dependencies": {
+    "@orion-ia/kernel": "workspace:*",
+    "zod": "^4.6.6"
+  },
+  "devDependencies": {
+    "@types/node": "^26.0.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitest/coverage-v8": "catalog:",
+    "oxc-transform-react": "~0.158.0",
+    "playwright": "catalog:",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.6"
+  }
+}

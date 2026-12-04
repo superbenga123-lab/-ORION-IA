@@ -1,0 +1,92 @@
+{
+    "schemaVersion":  1,
+    "name":  "ORION Tool Registry",
+    "updatedAt":  "2026-11-27T12:00:00.0000000-03:00",
+    "policy":  {
+                   "allowArbitraryArguments":  false,
+                   "allowShell":  false,
+                   "allowExecutablesOutsideD":  false,
+                   "maxTimeoutMs":  15000,
+                   "maxOutputBytes":  32768
+               },
+    "tools":  {
+                  "node":  {
+                                "label":  "Node.js Portatil",
+                                "executable":  "D:\\ORION IA\\03-MOTOR-IA\\NODE-PORTABLE\\node-v26.13.1-win-x64\\node.exe",
+                                "sha256":  "F5109DC868EC38703AD8F305E0ACEECE717CB60D4889873F434017AF4E96CCCB",
+                                "enabled":  true
+                            },
+                  "python":  {
+                                  "label":  "Python Portatil",
+                                  "executable":  "D:\\ORION IA\\12-FERRAMENTAS\\09-DESENVOLVIMENTO\\03-PYTHON\\Python-3.14.10\\tools\\python.exe",
+                                  "sha256":  "D718435B892DB4AD5B547D12FEC61BE7BAA7FAF7A58D857EA58053BE24C7A000",
+                                  "enabled":  true
+                              },
+                  "clang":  {
+                                 "label":  "LLVM-MinGW Clang",
+                                 "executable":  "D:\\ORION IA\\12-FERRAMENTAS\\09-DESENVOLVIMENTO\\06-LLVM-MINGW\\llvm-mingw-20261117-ucrt-x86_64\\llvm-mingw-20261117-ucrt-x86_64\\bin\\clang.exe",
+                                 "sha256":  "83AC337810727BC8561279D762B7DD82104E9E06E8E56B91C2BE6002C82FE428",
+                                 "enabled":  true
+                             },
+                  "clangxx":  {
+                                   "label":  "LLVM-MinGW Clang++",
+                                   "executable":  "D:\\ORION IA\\12-FERRAMENTAS\\09-DESENVOLVIMENTO\\06-LLVM-MINGW\\llvm-mingw-20261117-ucrt-x86_64\\llvm-mingw-20261117-ucrt-x86_64\\bin\\clang++.exe",
+                                   "sha256":  "83AC337810727BC8561279D762B7DD82104E9E06E8E56B91C2BE6002C82FE428",
+                                   "enabled":  true
+                               },
+                  "cmake":  {
+                                 "label":  "CMake",
+                                 "executable":  "D:\\ORION IA\\12-FERRAMENTAS\\09-DESENVOLVIMENTO\\07-CMAKE\\cmake-4.5.1-windows-x86_64\\bin\\cmake.exe",
+                                 "sha256":  "0C723A8C556113B61CC6B764CFCE999783C6A9E4E6F2FD91E45576C58429D392",
+                                 "enabled":  true
+                             },
+                  "ninja":  {
+                                 "label":  "Ninja",
+                                 "executable":  "D:\\ORION IA\\12-FERRAMENTAS\\09-DESENVOLVIMENTO\\08-NINJA\\ninja-1.13.2\\ninja.exe",
+                                 "sha256":  "E52A7AD9538D9618C67A0BD777964E2EEC8A30F68B810A2F6ADCE1F2DAF847B8",
+                                 "enabled":  true
+                             },
+                  "ffmpeg":  {
+                                  "label":  "FFmpeg",
+                                  "executable":  "D:\\ORION IA\\12-FERRAMENTAS\\04-VIDEO\\FFmpeg-9.1\\bin\\ffmpeg.exe",
+                                  "sha256":  "ED8F66CB877087A96F5BBB40A2944F0E764F2AD8870D5CB647360D912E62BC07",
+                                  "enabled":  true
+                              },
+                  "ffprobe":  {
+                                   "label":  "FFprobe",
+                                   "executable":  "D:\\ORION IA\\12-FERRAMENTAS\\04-VIDEO\\FFmpeg-9.1\\bin\\ffprobe.exe",
+                                   "sha256":  "DF0199F606FAA88E9AD192732A7C3987ACFB647663534C297772E17730611A08",
+                                   "enabled":  true
+                               },
+                  "pdftotext":  {
+                                     "label":  "Poppler PDF to Text",
+                                     "executable":  "D:\\ORION IA\\12-FERRAMENTAS\\01-DOCUMENTOS\\PDF\\Poppler-26.09.0\\bin\\pdftotext.exe",
+                                     "sha256":  "EEDB0417A5A70EAE7901151CB1A8902D7890187C4BD0535CA54E2C3924584DB5",
+                                     "enabled":  true
+                                 },
+                  "sevenzip":  {
+                                    "label":  "7-Zip",
+                                    "executable":  "D:\\ORION IA\\12-FERRAMENTAS\\05-ARQUIVOS\\COMPACTACAO\\7-Zip\\7z.exe",
+                                    "sha256":  "DC0493429FE28136FCB177A0E77C9875CBB3B0BFF5F2F8EEBA4DF302E98CEF76",
+                                    "enabled":  true
+                                },
+                  "git":  {
+                                    "label":  "Git Portatil",
+                                    "executable":  "D:\\ORION IA\\12-FERRAMENTAS\\09-DESENVOLVIMENTO\\01-GIT\\PortableGit-2.56.1\\cmd\\git.exe",
+                                    "sha256":  "177BC8A9AF84FA3A400C694C975FDA731D048279C074E1A93947CE8B067EBB48",
+                                    "enabled":  true
+                                },
+                  "rustc":  {
+                                 "label":  "Rust Compiler",
+                                 "executable":  "D:\\ORION IA\\12-FERRAMENTAS\\09-DESENVOLVIMENTO\\04-RUST\\CARGO_HOME\\bin\\rustup.exe",
+                                 "sha256":  "38027D51D69A5D05493627A0634DBEA52D6CD793C8F072D2373D3F4163EEC7DB",
+                                 "enabled":  true
+                             },
+                  "cargo":  {
+                                 "label":  "Rust Cargo",
+                                 "executable":  "D:\\ORION IA\\12-FERRAMENTAS\\09-DESENVOLVIMENTO\\04-RUST\\CARGO_HOME\\bin\\rustup.exe",
+                                 "sha256":  "38027D51D69A5D05493627A0634DBEA52D6CD793C8F072D2373D3F4163EEC7DB",
+                                 "enabled":  true
+                             }
+              }
+}

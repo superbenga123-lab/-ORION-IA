@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ORION IA — Protótipo da interface</title>
+<style>
+  :root{
+    --bg:#0d1117;
+    --shell:#10151f;
+    --sidebar:#10151f;
+    --card:#161b22;
+    --card-border:#30363d;
+    --field:#0d1117;
+    --field-border:#30363d;
+    --text:#e6edf3;
+    --text-secondary:#c9d1d9;
+    --text-muted:#8b949e;
+    --brand:#58a6ff;
+    --brand-hover:#79b8ff;
+    --brand-active:#388bfd;
+    --brand-glow:rgba(88,166,255,0.12);
+    --success:#3fb950;
+    --success-hover:#5ac66b;
+    --warning:#d29922;
+    --danger:#ff7b72;
+    --overlay:#28cc94;
+    --primary-border:#30363d;
+    --runtime:#1c2129;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{font-family:"Segoe UI","Noto Sans",Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.45}
+  body{min-height:100vh;overflow-x:hidden}
+  a{color:var(--brand)}
+  button{cursor:pointer;font:inherit;border:none;background:transparent;color:inherit}
+  input,select,textarea{font:inherit;width:100%}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);border:0}
+  .toolbar, .nav, .tabs, .field, .card, .modal-backdrop{-webkit-tap-highlight-color:transparent}
+
+  /* Shell */
+  .shell{display:flex;flex-direction:column;min-height:100vh}
+  header.topbar{height:42px;background:var(--shell);border-bottom:1px solid var(--primary-border);display:flex;align-items:center;gap:16px;padding:0 18px;position:sticky;top:0;z-index:50}
+  header.topbar .brand{display:flex;align-items:center;gap:10px}
+  header.topbar .mark{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#58a6ff,#bc8cff);display:flex;align-items:center;justify-content:center}
+  header.topbar .mark svg{width:16px;height:16px;fill:none;stroke:#071910;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+  header.topbar h1{font-size:16px;font-weight:600;color:#e6edf3}
+  header.topbar .divider{width:1px;height:18px;background:#30363d;margin:0 8px}
+  header.topbar .location{color:#c9d1d9;font-size:14px;white-space:nowrap;overflow-hidden;text-overflow:ellipsis;max-width:260px}
+  header.topbar .spacer{flex:1}
+  header.topbar .status{display:flex;align-items:center;gap:10px}
+  header.topbar .badge{height:24px;display:flex;align-items:center;padding:0 10px;border-radius:12px;background:rgba(88,166,255,0.12);border:1px solid rgba(88,166,255,0.25);color:#b4e1ff;font-size:12px;font-weight:600}
+  header.topbar .avatar{width:26px;height:26px;border-radius:50%;background:#1c2129;border:1px solid #30363d;display:flex;align-items:center;justify-content:center;font-size:13px;color:#8b949e;font-weight:700}
+  header.topbar .menu-btn{width:34px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:6px;border:1px solid #30363d;color:#c9d1d9}
+
+  /* Layout */
+  main.workspace{display:flex;flex:1;overflow:hidden}
+  aside.nav{width:288px;background:var(--sidebar);border-right:1px solid var(--primary-border);display:flex;flex-direction:column;overflow-y:auto}
+  aside.nav .new-task{margin:18px 18px 0;display:flex;align-items:center;gap:10px;height:42px;padding:0 14px;border-radius:10px;background:linear-gradient(135deg,#58a6ff,#bc8cff);color:#051112;font-weight:700;box-shadow:0 6px 14px rgba(0,0,0,0.35)}
+  aside.nav .search{margin:16px 18px;height:36px;position:relative}
+  aside.nav .search input{height:100%;padding:0 8px 0 34px;border-radius:7px;border:1px solid #30363d;background:#0d1117;color:#c9d1d9}
+  aside.nav .search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:16px;height:16px;fill:none;stroke:#8b949e;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+  .nav-sections{flex:1;overflow-y:auto;padding:8px 18px}
+  .nav-section{margin-bottom:18px}
+  .nav-section .label{font-size:11px;font-weight:700;letter-spacing:1.2px;color:#8b949e;text-transform:uppercase;padding:0 10px 6px}
+  .nav-item{display:flex;align-items:center;gap:12px;padding:7px 10px;border-radius:7px;cursor:pointer;color:#c9d1d9;font-size:14px}
+  .nav-item:hover{background:#161b22}
+  .nav-item.active{background:#162234;border-left:3px solid #58a6ff;color:#79b8ff}
+  .nav-item svg{width:18px;height:18px;fill:none;stroke:#8b949e;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .nav-item.active svg{stroke:#79b8ff}
+  .nav-item .badge-ml{margin-left:auto;font-size:12px;color:#8b949e}
+  .nav-divider{height:1px;background:#21262d;margin:8px 0}
+
+  .nav-item.sessions{margin-bottom:12px}
+  .session-list{border:1px solid rgba(88,166,255,0.25);border-radius:8px;background:#161b22;padding:4px}
+  .session-list .session{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;cursor:pointer}
+  .session-list .session:hover{background:#1c2129}
+  .session-list .session.active{background:#162234;border-left:3px solid #58a6ff}
+  .session-list .dot{width:10px;height:10px;border-radius:50%;background:#3fb950}
+  .session-list .dot.secondary{background:#8b949e}
+  .session-list .info{flex:1;min-width:0}
+  .session-list .name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .session-list .meta{font-size:12px;color:#8b949e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .session-list .agent{font-size:11px;color:#58a6ff;margin-top:2px;display:flex;align-items:center;gap:6px}
+  .session-list .agent .ring{width:8px;height:8px;border-radius:50%;background:#3fb950}
+
+  .nav-footer{border-top:1px solid #21262d;padding:10px 18px}
+  .nav-item.settings{margin-top:8px}
+
+  /* Content */
+  .content{flex:1;overflow:hidden;display:flex;flex-direction:column;background:#0d1117;position:relative}
+  .content-header{height:126px;border-bottom:1px solid #21262d;padding:18px 24px;display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+  .content-header h2{font-size:20px;font-weight:600}
+  .content-header .subtitle{font-size:13px;color:#8b949e;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .content-header .tag{height:24px;display:inline-flex;align-items:center;padding:0 12px;border-radius:12px;background:rgba(88,166,255,0.1);color:#b4e1ff;font-size:12px;font-weight:600}
+  .content-tabs{display:flex;gap:14px;padding:0 24px;border-bottom:1px solid #21262d;overflow-x:auto;flex-shrink:0}
+  .tab{padding:10px 14px;font-size:14px;font-weight:600;color:#8b949e;position:relative;white-space:nowrap}
+  .tab:hover{color:#c9d1d9}
+  .tab.active{color:#58a6ff}
+  .tab.active::after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:3px;background:#58a6ff;border-radius:3px 3px 0 0}
+
+  .content-main{flex:1;overflow-y:auto;padding:24px;position:relative}
+  .content-main section{margin-bottom:24px}
+
+  /* Panels */
+  .panel{background:var(--card);border:1px solid var(--card-border);border-radius:10px;padding:20px;box-shadow:0 1px 2px rgba(0,0,0,0.25)}
+  .panel-header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .panel-header .icon{width:24px;height:24px;border-radius:7px;background:rgba(88,166,255,0.12);color:#58a6ff;display:flex;align-items:center;justify-content:center;font-size:14px}
+  .panel-header h3{font-size:16px;font-weight:600}
+  .panel-header .sub{font-size:13px;color:#8b949e;margin-left:auto}
+
+  .field-group{display:flex;flex-direction:column;gap:6px}
+  .field-group label{font-size:11px;font-weight:700;letter-spacing:1.1px;color:#8b949e;text-transform:uppercase}
+  .field{height:38px;padding:0 12px;border-radius:7px;border:1px solid var(--field-border);background:#0d1117;color:#c9d1d9}
+  .field:focus{border-color:#58a6ff;outline:2px solid rgba(88,166,255,0.35);outline-offset:-1px}
+  .field::placeholder{color:#6e7681}
+  textarea.field{min-height:90px;padding:10px 12px;resize:vertical}
+  .field-row{display:flex;gap:12px;flex-wrap:wrap}
+  .field-row > *{flex:1;min-width:160px}
+  .field-row > .compact{flex:0;min-width:0;width:auto}
+
+  .chip-select{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{height:26px;padding:0 12px;border-radius:13px;border:1px solid rgba(88,166,255,0.3);background:rgba(88,166,255,0.08);color:#b4e1ff;font-size:12px;font-weight:600;cursor:pointer}
+  .chip:hover{border-color:#58a6ff;background:rgba(88,166,255,0.14)}
+  .chip.active{border-color:#58a6ff;background:#58a6ff;color:#051112}
+  .chip.counter{flex:1;min-width:0;text-align:right;color:#6e7681}
+
+  .dropdown{position:relative;display:inline-block;width:100%}
+  .dropdown select{height:38px;padding:0 12px 0 10px;border-radius:7px;border:1px solid #30363d;background:#0d1117;color:#c9d1d9;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath fill='%238b949e' d='M6 9l2.5 2.5L11 6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+
+  .btn-group{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{height:38px;padding:0 18px;border-radius:7px;border:1px solid #30363d;background:#0d1117;color:#c9d1d9;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:8px}
+  .btn:hover:not(:disabled){border-color:#58a6ff;background:#161b22;color:#e6edf3}
+  .btn.primary{background:#58a6ff;border-color:#58a6ff;color:#051112}
+  .btn.primary:hover:not(:disabled){background:#79b8ff;border-color:#79b8ff}
+  .btn.danger{background:rgba(255,123,114,0.1);border-color:rgba(255,123,114,0.3);color:#ff7b72}
+  .btn.danger:hover:not(:disabled){background:rgba(255,123,114,0.2)}
+  .btn.secondary{background:#161b22}
+  .btn:disabled{opacity:.55;cursor:not-allowed;border-color:#30363d;color:#6e7681}
+  .btn.small{height:30px;padding:0 12px;font-size:13px}
+
+  .status-line{margin-top:10px;font-size:13px;color:#8b949e;display:flex;align-items:center;gap:8px}
+  .status-line .dot{width:8px;height:8px;border-radius:50%;background:#8b949e}
+  .status-line .dot.ok{background:#3fb950}
+  .status-line .dot.warn{background:#d29922}
+  .status-line .dot.fail{background:#ff7b72}
+
+  .list{list-style:none}
+  .list li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid #21262d}
+  .list li:last-child{border-bottom:none}
+  .list .thumb{width:36px;height:24px;border-radius:5px;background:#1c2129;border:1px solid #30363d;display:flex;align-items:center;justify-content:center;font-size:11px;color:#8b949e}
+  .list .meta{flex:1;min-width:0}
+  .list .title{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .list .sub{font-size:12px;color:#8b949e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* Modal */
+  .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.55);display:none;align-items:center;justify-content:center;z-index:100;padding:24px}
+  .modal-backdrop.open{display:flex}
+  .modal{background:var(--card);border:1px solid #30363d;border-radius:12px;width:min(720px,92vw);max-height:88vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,0.5)}
+  .modal-header{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid #21262d}
+  .modal-header h3{font-size:15px;font-weight:600}
+  .modal-header .close{width:28px;height:28px;margin-left:auto;border-radius:7px;color:#8b949e;display:flex;align-items:center;justify-content:center}
+  .modal-header .close:hover{background:#1c2129;color:#e6edf3}
+  .modal-body{padding:16px 20px}
+  .modal-footer{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid #21262d}
+
+  /* Scroll */
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:#30363d;border-radius:5px}
+  ::-webkit-scrollbar-thumb:hover{background:#484f58}
+
+  /* Responsive */
+  @media (max-width:992px){
+    main.workspace{flex-direction:column}
+    aside.nav{width:100%;height:auto;max-height:44vh;border-right:none;border-bottom:1px solid #30363d}
+    .content-tabs{padding:0 16px}
+    .content-main{padding:16px}
+  }
+</style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar" role="banner">
+      <div class="brand" aria-label="Marca ORION IA">
+        <div class="mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 6 20 12 12 18 4 12Z M12 9 17 12 12 15 7 12Z"/><path d="M12 14l4 4l-4 4l-4-4Z"/></svg>
+        </div>
+        <h1>ORION IA</h1>
+      </div>
+      <div class="divider" aria-hidden="true"></div>
+      <div class="location" id="location">Meu trabalho / Estúdio ORION</div>
+      <div class="spacer"></div>
+      <div class="status">
+        <div class="badge">Sessão local</div>
+        <button class="avatar" title="Perfil">EU</button>
+      </div>
+      <button class="menu-btn" title="Mais opções" aria-label="Mais opções">&#8801;</button>
+    </header>
+
+    <main class="workspace">
+      <aside class="nav" aria-label="Navegação">
+        <button class="new-task">&#43; Nova tarefa</button>
+        <div class="search" role="search">
+          <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 4 4"/></svg>
+          <input type="search" placeholder="Buscar no ORION" aria-label="Buscar no ORION">
+        </div>
+        <div class="nav-sections">
+          <div class="nav-section">
+            <div class="label">Navegação</div>
+            <button class="nav-item active" role="button" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="m6 20 4-4 4 4"/></svg><span>Início</span></button>
+            <button class="nav-item" role="button" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M16 2v2h4"/></svg><span>Projetos</span></button>
+            <button class="nav-item" role="button" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m12 6v6l4 3"/></svg><span>Repositórios</span></button>
+            <button class="nav-item" role="button" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="3"/><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/></svg><span>Agentes</span></button>
+            <button class="nav-item" role="button" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Histórico</span></button>
+            <button class="nav-item" role="button" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg><span>Automações</span></button>
+          </div>
+          <div class="nav-section">
+            <div class="label">Sessões recentes</div>
+            <div class="session-list">
+              <button class="session active">
+                <span class="dot"></span>
+                <div class="info">
+                  <div class="name">Estúdio de criação</div>
+                  <div class="meta">Música e vídeo · agora</div>
+                </div>
+              </button>
+              <button class="session">
+                <span class="dot secondary"></span>
+                <div class="info">
+                  <div class="name">Revisar interface ORION</div>
+                  <div class="meta">Projeto ORION IA · ontem</div>
+                </div>
+              </button>
+              <button class="session">
+                <span class="dot secondary"></span>
+                <div class="info">
+                  <div class="name">Planejar apresentação</div>
+                  <div class="meta">Conversa · segunda-feira</div>
+                </div>
+              </button>
+            </div>
+          </div>
+          <div class="nav-section sessions">
+            <button class="nav-item sessions">
+              <svg viewBox="0 0 24 24"><path d="M21 14v-6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6"/><circle cx="8" cy="7" r="1"/><circle cx="16" cy="7" r="1"/></svg>
+              <span>ORION Geral</span>
+              <span class="badge-ml">Padrão</span>
+            </button>
+            <div class="agent-row" style="padding:8px 10px;font-size:12px;color:#8b949e">Agente padrão</div>
+            <div class="agent-row" style="padding:0 10px 8px;font-size:11px;color:#8b949e;display:flex;align-items:center;gap:6px">
+              <span class="dot" style="width:8px;height:8px;background:#3fb950"></span>Pronto para ajudar
+            </div>
+          </div>
+        </div>
+        <div class="nav-footer">
+          <button class="nav-item settings" role="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2v-2a2 2 0 0 1-2-2v-1a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v1a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1-1.51l-.06-.06a2 2 0 0 1 2.83 0l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l.06-.06a1.65 1.65 0 0 0 1.82-.33A1.65 1.65 0 0 0 22 15z"/></svg><span>Personalizar e configurar</span></button>
+        </div>
+      </aside>
+
+      <div class="content">
+        <header class="content-header" id="content-header">
+          <h2 id="content-title">Estúdio ORION</h2>
+          <div class="subtitle" id="content-subtitle"><span id="content-meta">Projeto ORION IA</span> · <span id="content-session">Sessão com histórico salvo</span></div>
+        </header>
+        <nav class="content-tabs" id="content-tabs">
+          <button class="tab active" data-panel="conversa">Conversa</button>
+          <button class="tab" data-panel="plano">Plano</button>
+          <button class="tab" data-panel="arquivos">Arquivos</button>
+          <button class="tab" data-panel="terminal">Terminal</button>
+          <button class="tab" data-panel="biblioteca">Biblioteca</button>
+          <button class="tab" data-panel="musica">Gerar música</button>
+          <button class="tab" data-panel="video">Gerar vídeo</button>
+          <span class="chip counter" id="tab-count">7</span>
+        </nav>
+        <div class="content-main" id="content-main"></div>
+
+        <aside class="side-panel" id="side-panel" style="display:none;position:absolute;right:0;top:127px;bottom:0;width:38vw;max-width:620px;background:#0b1016;border-left:1px solid #21262d;overflow-y:auto;padding:20px">
+          <div class="panel-header"><span class="icon">&#9758;</span><h3 id="side-title">Painel lateral</h3><span class="sub" id="side-sub">Conteúdo adicional</span></div>
+          <div id="side-content"></div>
+        </aside>
+      </div>
+    </main>
+
+    <footer style:height:28px;background:#10151f;border-top:1px solid #21262d;display:flex;align-items:center;padding:0 18px;color:#8b949e;font-size:12px;gap:24px><span>ORION pronto</span><span>ORION Geral · Histórico salvo</span><span>Ambiente: Este computador</span><span>Kimi K3.1 Pro</span><span>Português (Brasil)</span></footer>
+  </div>
+
+  <div class="modal-backdrop" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal">
+      <div class="modal-header"><h3 id="settings-title">Configurações ORION</h3><button class="close" id="settings-close" aria-label="Fechar configurações">&#215;</button></div>
+      <div class="modal-body">
+        <div class="field-group"><label>Idioma da interface</label><select class="field"><option>Português (Brasil)</option><option>English</option><option>Español</option></select></div>
+        <div class="field-group" style="margin-top:14px"><label>Tema</label><select class="field"><option>Escuro ORION</option><option>Claro ORION</option></select></div>
+        <div class="field-group" style="margin-top:14px"><label>Motor de áudio (demonstração)</label><select class="field"><option>Não configurado</option><option>NVIDIA NIM</option><option>Outro provedor</option></select></div>
+        <div class="field-group" style="margin-top:14px"><label>Motor de vídeo (demonstração)</label><select class="field"><option>Não configurado</option><option>Provedor externo</option><option>Simulação local</option></select></div>
+        <p class="status-line" style="margin-top:14px"><span class="dot ok"></span><strong>Configurações salvas localmente.</strong> Nenhuma credência é armazenada neste protótipo.</p>
+      </div>
+      <div class="modal-footer"><button class="btn" id="settings-cancel">Cancelar</button><button class="btn primary" id="settings-save">Salvar configurações</button></div>
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      const panels = {
+        conversa: {
+          title: 'Conversa',
+          meta: 'Projeto ORION IA · Sessão com histórico salvo',
+          side: null,
+          body: [
+            { kind:'panel', html:'<div class="panel"><div class="panel-header"><span class="icon">&#128172;</span><h3>Agente ORION Geral</h3><span class="sub">Pronto para ajudar</span></div><div class="field-group" style="margin-top:12px"><label>Escreva sua mensagem</label><textarea class="field" id="chat-input" rows="3" placeholder="Como posso ajudar hoje?"></textarea></div><div class="btn-group" style="margin-top:10px"><button class="btn primary" id="chat-send">Enviar</button><button class="btn" id="chat-clear">Limpar</button></div><div class="status-line" id="chat-status"></div></div>' },
+            { kind:'list', title:'Histórico recente', items:[
+              {thumb:'&#128172;', title:'Planejar interface ORION', sub:'Resposta concluída · 14 min atrás'},
+              {thumb:'&#128172;', title:'Revisar gerador de música', sub:'Análise concluída · 2 h atrás'},
+              {thumb:'&#128172;', title:'Organizar sessões', sub:'Resposta concluída · ontem'}
+            ]}
+          ]
+        },
+        plano: {
+          title: 'Plano',
+          meta: 'Projeto ORION IA · Planejamento de tarefas',
+          side: { title:'Plano de trabalho', sub:'Tarefas do projeto', body:[
+            { kind:'panel', html:'<div class="panel"><div class="panel-header"><span class="icon">&#9981;</span><h3>Criar tarefa</h3></div><div class="field-group"><label>Título da tarefa</label><input class="field" id="task-title" placeholder="Nome da tarefa"></div><div class="field-group" style="margin-top:10px"><label>Prioridade</label><select class="field"><option>Média</option><option>Alta</option><option>Urgente</option></select></div><div class="btn-group" style="margin-top:12px"><button class="btn primary" id="task-add">Adicionar tarefa</button></div><div class="status-line" id="task-status"></div></div>' },
+            { kind:'list', title:'Tarefas recentes', items:[
+              {thumb:'&#10003;', title:'Criar interface ORION', sub:'Concluída · hoje'},
+              {thumb:'&#10003;', title:'Revisar paleta de cores', sub:'Concluída · hoje'},
+              {thumb:'&#25;', title:'Implementar geradores', sub:'Pendente · demonstração'}
+            ]}
+          ]},
+          body: [
+            { kind:'panel', html:'<div class="panel"><div class="panel-header"><span class="icon">&#9981;</span><h3>Plano ORION</h3><span class="sub">Gerenciamento de tarefas</span></div><p style="color:#8b949e; font-size:13px">Planeje, acompanhe e revise tarefas da sessão. Todos os dados permanecem no armazenamento local do navegador.</p><div class="btn-group" style="margin-top:14px"><button class="btn primary" id="plan-new">Novo plano</button><button class="btn" id="plan-export">Exportar plano</button></div><div class="status-line" id="plan-status"></div></div>' }
+          ]
+        },
+        arquivos: {
+          title: 'Arquivos',
+          meta: 'Projeto ORION IA · Gerenciamento de arquivos',
+          side: null,
+          body: [
+            { kind:'panel', html:'<div class="panel"><div class="panel-header"><span class="icon">&#128193;</span><h3>Arquivos do projeto</h3><span class="sub">Pasta raiz ORION IA</span></div><div class="field-group"><label>Buscar arquivos</label><input class="field" id="file-search" placeholder="Nome do arquivo"></div><div class="btn-group" style="margin-top:12px"><button class="btn primary" id="file-new">Novo arquivo</button><button class="btn" id="file-upload">Enviar arquivo</button></div><div class="status-line" id="file-status"></div></div>' },
+            { kind:'list', title:'Arquivos recentes', items:[
+              {thumb:'&#128214;', title:'orion-interface-1920x1080.svg', sub:'Interface proposta · 21 KB'},
+              {thumb:'&#128214;', title:'orion-interface-1920x1080.png', sub:'Exportação validada · 235 KB'},
+              {thumb:'&#128217;', title:'orion-prototipo.html', sub:'Protótipo interativo · agora'}
+            ]}
+          ]
+        },
+        terminal: {
+          title: 'Terminal',
+          meta: 'Projeto ORION IA · Terminal integrado',
+          side: null,
+          body: [
+            { kind:'panel', html:'<div class="panel"><div class="panel-header"><span class="icon">&#128196;</span><h3>Terminal ORION</h3><span class="sub">Linha de comando integrada</span></div><div class="field-group"><label>Comando</label><input class="field" id="term-cmd" placeholder="Digite um comando"></div><div class="btn-group" style="margin-top:10px"><button class="btn primary" id="term-run">Executar</button><button class="btn" id="term-stop">Interromper</button></div><div style="margin-top:10px"><textarea class="field" id="term-out" rows="8" readonly style="background:#050b10;border-color:#21262d;color:#b4e1ff;font-family:Consolas,'Courier New',monospace">ORION terminal pronto&gt;</textarea></div><div class="status-line" id="term-status"><span class="dot ok"></span>Terminal disponível</div></div>' }
+          ]
+        },
+        biblioteca: {
+          title: 'Biblioteca',
+          meta: 'Projeto ORION IA · Artefatos salvos',
+          side: null,
+          body: [
+            { kind:'panel', html:'<div class="panel"><div class="panel-header"><span class="icon">&#128196;</span><h3>Biblioteca ORION</h3><span class="sub">Artefatos e históricos</span></div><div class="field-group"><label>Buscar artefatos</label><input class="field" id="lib-search" placeholder="Nome ou tipo"></div><div class="btn-group" style="margin-top:12px"><button class="btn primary" id="lib-save">Salvar item</button><button class="btn" id="lib-organize">Organizar biblioteca</button></div><div class="status-line" id="lib-status"></div></div>' },
+            { kind:'list', title:'Artefatos recentes', items:[
+              {thumb:'&#128221;', title:'Proposta de interface ORION', sub:'SVG · 1920 × 1080'},
+              {thumb:'&#128221;', title:'Paleta de cores unificada', sub:'Referência visual'},
+              {thumb:'&#128221;', title:'Protótipo interativo', sub:'HTML · demonstração'}
+            ]}
+          ]
+        },
+        musica: {
+          title: 'Gerar música',
+          meta: 'Projeto ORION IA · Criação de música (demonstração)',
+          side: { title:'Gerador de música', sub:'Descrição, letra e estilos', body:[
+            { kind:'panel', html:'<div class="panel"><div class="panel-header"><span class="icon">&#127925;</span><h3>Configurar música</h3></div><div class="field-group"><label>Descreva sua música</label><textarea class="field" id="music-desc" rows="3" placeholder="Exemplo: trilha cinematográfica com piano e cordas"></textarea></div><div class="field-group" style="margin-top:10px"><label>Letra completa (opcional)</label><textarea class="field" id="music-lyrics" rows="4" placeholder="Cole aqui a letra inteira da música. Letras longas usam rolagem interna."></textarea></div><div class="field-group" style="margin-top:10px"><label>Estilos musicais</label><textarea class="field" id="music-styles" rows="2" placeholder="Exemplo: cinematográfico, épico, orquestral"></textarea></div><div class="chip-select" style="margin-top:10px"><div class="chip active">Épico</div><div class="chip">Orquestral</div><div class="chip">Inspirador</div><div class="chip">Suave</div></div><div class="field-row" style="margin-top:12px"><div class="field-group"><label>Duração</label><select class="field"><option>2 minutos</option><option>1 minuto</option><option>3 minutos</option><option>5 minutos</option></select></div><div class="field-group"><label>Andamento</label><select class="field"><option>110 BPM</option><option>90 BPM</option><option>120 BPM</option><option>60 BPM</option></select></div></div><div class="field-row" style="margin-top:10px"><div class="field-group"><label>Tom</label><select class="field"><option>Dó maior</option><option>Lá menor</option><option>Sol maior</option><option>Mi menor</option></select></div><div class="field-group compact"><label>Vocais</label><select class="field"><option>Sem vocais</option><option>Com vocais</option><option>Instrumental</option></select></div><div class="field-group"><label>Motor de áudio</label><select class="field"><option>Selecionar integração</option></select></div></div><div class="btn-group" style="margin-top:14px"><button class="btn primary" id="music-gen">Gerar música</button><button class="btn" id="music-clear">Limpar</button></div><div class="status-line" id="music-status"><span class="dot warn"></span>Conecte um motor de áudio para gerar.</div></div>' }
+          ]},
+          body: [
+            { kind:'panel', html:'<div class="panel"><div class="panel-header"><span class="icon">&#127925;</span><h3>Gerar música</h3><span class="sub">Transforme uma ideia em faixa original</span></div><div class="field-group"><label>Descreva sua música</label><textarea class="field" id="music-desc-main" rows="3" placeholder="Uma trilha inspiradora, com piano, cordas e evolução suave"></textarea></div><div class="field-group" style="margin-top:10px"><label>Letra completa (opcional)</label><textarea class="field" id="music-lyrics-main" rows="4" placeholder="Cole aqui a letra inteira da música."></textarea></div><div class="field-group" style="margin-top:10px"><label>Estilos musicais</label><textarea class="field" id="music-styles-main" rows="2" placeholder="Cinematográfico, épico, orquestral"></textarea></div><div class="chip-select" style="margin-top:10px"><div class="chip active">Épico</div><div class="chip">Orquestral</div><div class="chip">Inspirador</div><div class="chip">Suave</div></div><div class="field-row" style="margin-top:12px"><div class="field-group"><label>Estilo</label><select class="field"><option>Cinematográfico</option><option>Orquestral</option><option>Eletrônico</option><option>Acústico</option></select></div><div class="field-group"><label>Duração</label><select class="field"><option>2 minutos</option><option>1 minuto</option><option>3 minutos</option></select></div><div class="field-group"><label>Andamento</label><select class="field"><option>110 BPM</option><option>90 BPM</option><option>120 BPM</option></select></div><div class="field-group"><label>Tom</label><select class="field"><option>Dó maior</option><option>Lá menor</option><option>Sol maior</option></select></div></div><div class="field-row" style="margin-top:10px"><div class="field-group compact"><label>Instrumental</label><select class="field"><option>Somente base musical</option><option>Com elementos vocais</option></select></div><div class="field-group"><label>Vocais</label><select class="field"><option>Sem vocais</option><option>Com vocais</option></select></div><div class="field-group"><label>Motor de áudio</label><select class="field"><option>Selecionar integração</option></select></div></div><div class="btn-group" style="margin-top:14px"><button class="btn primary" id="music-gen-main">Gerar música</button><button class="btn" id="music-clear-main">Limpar</button></div><div class="status-line" id="music-status-main"><span class="dot warn"></span>Conecte um motor de áudio para gerar.</div></div>' },
+            { kind:'panel', html:'<div class="panel"><div class="panel-header"><span class="icon">&#127929;</span><h3>Resultado e histórico</h3><span class="sub">Prévias e exportação</span></div><div style="height:110px;background:#0b1016;border:1px solid #21262d;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#8b949e;font-size:13px">Prévia de áudio aparecerá aqui após a geração</div><div class="btn-group" style="margin-top:10px"><button class="btn small">Salvar</button><button class="btn small">Exportar</button></div><div class="status-line" style="margin-top:8px"><span class="dot"></span>00:31 · 02:00 · A prévia aparecerá aqui após a geração</div><p style="color:#8b949e;font-size:12px;margin-top:10px">Os arquivos gerados poderão ser salvos na Biblioteca do projeto.</p></div>' }
+          ]
+        },
+        video: {
+          title: 'Gerar vídeo',
+          meta: 'Projeto ORION IA · Criação de vídeo (demonstração)',
+          side: { title:'Gerador de vídeo', sub:'Crie uma cena a partir de texto ou imagem', body:[
+            { kind:'panel', html:'<div class="panel"><div class="panel-header"><span class="icon">&#127917;</span><h3>Configurar vídeo</h3></div><div class="field-group"><label>Descreva sua cena</label><textarea class="field" id="video-desc" rows="3" placeholder="Exemplo: nascer do sol sobre montanhas, câmera avançando lentamente"></textarea></div><div class="field-group" style="margin-top:10px"><label>Adicionar imagem (opcional)</label><input class="field" type="file" accept="image/*"></div><div class="field-row" style="margin-top:12px"><div class="field-group"><label>Formato</label><select class="field"><option>16:9 · Widescreen</option><option>9:16 · Vertical</option><option>1:1 · Quadrado</option></select></div><div class="field-group"><label>Duração</label><select class="field"><option>8 segundos</option><option>4 segundos</option><option>15 segundos</option></select></div></div><div class="field-row" style="margin-top:10px"><div class="field-group"><label>Resolução</label><select class="field"><option>1920 × 1080</option><option>1280 × 720</option><option>3840 × 2160</option></select></div><div class="field-group"><label>Quadros por segundo</label><select class="field"><option>24 fps</option><option>30 fps</option><option>60 fps</option></select></div></div><div class="btn-group" style="margin-top:14px"><button class="btn primary" id="video-gen">Gerar vídeo</button><button class="btn" id="video-clear">Limpar</button></div><div class="status-line" id="video-status"><span class="dot warn"></span>Conecte um motor de vídeo para iniciar.</div></div>' }
+          ]},
+          body: [
+            { kind:'panel', html:'<div class="panel"><div class="panel-header"><span class="icon">&#127917;</span><h3>Gerar vídeo</h3><span class="sub">Crie uma cena a partir de texto ou imagem</span></div><div style="height:150px;background:#0b1016;border:1px solid #21262d;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#8b949e;font-size:13px">Prévia 16:9 aparecerá aqui após a geração</div><div class="field-group" style="margin-top:12px"><label>Descreva sua cena</label><textarea class="field" id="video-desc-main" rows="3" placeholder="Um nascer do sol sobre montanhas, câmera avançando lentamente"></textarea></div><div class="field-row" style="margin-top:10px"><div class="field-group"><label>Formato</label><select class="field"><option>16:9 · Widescreen</option><option>9:16 · Vertical</option></select></div><div class="field-group"><label>Duração</label><select class="field"><option>8 segundos</option><option>4 segundos</option></select></div><div class="field-group"><label>Resolução</label><select class="field"><option>1920 × 1080</option><option>1280 × 720</option></select></div><div class="field-group"><label>Quadros por segundo</label><select class="field"><option>24 fps</option><option>30 fps</option></select></div></div><div class="btn-group" style="margin-top:14px"><button class="btn primary" id="video-gen-main">Gerar vídeo</button><button class="btn" id="video-clear-main">Limpar</button></div><div class="status-line" id="video-status-main"><span class="dot warn"></span>Conecte um motor de vídeo para iniciar.</div></div>' },
+            { kind:'panel', html:'<div class="panel"><div class="panel-header"><span class="icon">&#128221;</span><h3>Criações recentes</h3><span class="sub">Vídeos salvos</span></div><div style="height:100px;background:#0b1016;border:1px solid #21262d;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#8b949e;font-size:13px">Exemplo de cena · 8 s · 1080p · 24 fps</div><div class="btn-group" style="margin-top:10px"><button class="btn small">Salvar</button><button class="btn small">Exportar</button></div><div class="status-line" style="margin-top:8px"><span class="dot"></span>O vídeo ficará disponível para revisão, download e organização na Biblioteca.</div></div>' }
+          ]
+        }
+      };
+
+      const shell = {
+        header: document.getElementById('content-header'),
+        title: document.getElementById('content-title'),
+        meta: document.getElementById('content-subtitle'),
+        location: document.getElementById('location'),
+        tabs: document.getElementById('content-tabs'),
+        main: document.getElementById('content-main'),
+        side: document.getElementById('side-panel'),
+        sideTitle: document.getElementById('side-title'),
+        sideSub: document.getElementById('side-sub'),
+        sideContent: document.getElementById('side-content')
+      };
+
+      function escapeHtml(text){
+        return String(text).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]));
+      }
+
+      function renderList(list){
+        return '<div class="panel"><div class="panel-header"><span class="icon">&#128200;</span><h3>'+escapeHtml(list.title)+'</h3></div><ul class="list">'+list.items.map(i=>
+          '<li><div class="thumb">'+escapeHtml(i.thumb)+'</div><div class="meta"><div class="title">'+escapeHtml(i.title)+'</div><div class="sub">'+escapeHtml(i.sub)+'</div></div></li>').join('')+'</ul></div>';
+      }
+
+      function renderBody(panel){
+        const p = panels[panel];
+        if(!p) return '';
+        shell.title.textContent = p.title;
+        shell.meta.innerHTML = '<span id="content-meta">'+escapeHtml(p.meta.split(' · ')[0])+'</span> · <span id="content-session">'+escapeHtml(p.meta.split(' · ')[1]||'')+'</span>';
+        shell.location.textContent = 'Meu trabalho / ' + p.title;
+        shell.main.innerHTML = p.body.map(b=>
+          b.kind==='panel'?b.html:renderList(b)
+        ).join('');
+        shell.side.style.display = p.side? 'block':'none';
+        if(p.side){
+          shell.sideTitle.textContent = p.side.title;
+          shell.sideSub.textContent = p.side.sub;
+          shell.sideContent.innerHTML = p.side.body.map(b=>b.kind==='panel'?b.html:renderList(b)).join('');
+        }
+        document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.panel===panel));
+        setupPanelInteractions(panel);
+      }
+
+      function setupPanelInteractions(panel){
+        const status = (id, text, kind)=> { const el=document.getElementById(id); if(el) el.innerHTML = '<span class="dot '+(kind||'')+'"></span>'+escapeHtml(text); };
+        const enable = (id, enabled)=> { const el=document.getElementById(id); if(el) el.disabled = !enabled; };
+
+        if(panel==='conversa'){
+          const send = document.getElementById('chat-send'); const input = document.getElementById('chat-input');
+          send.addEventListener('click', ()=>{
+            const val = input.value.trim();
+            if(!val){ status('chat-status','Digite uma mensagem antes de enviar.','warn'); return; }
+            send.disabled = true; status('chat-status','Enviando mensagem...','');
+            setTimeout(()=>{
+              send.disabled = false; input.value=''; status('chat-status','Mensagem enviada com sucesso.','ok');
+            }, 700);
+          });
+          document.getElementById('chat-clear').addEventListener('click', ()=>{ input.value=''; status('chat-status','Campo limpo.'); });
+        }
+        if(panel==='plano'){
+          const add = document.getElementById('task-add'); const title = document.getElementById('task-title');
+          add.addEventListener('click', ()=>{
+            const val = title.value.trim();
+            if(!val){ status('task-status','Digite o título da tarefa.','warn'); return; }
+            add.disabled = true; status('task-status','Adicionando tarefa...','');
+            setTimeout(()=>{ add.disabled=false; title.value=''; status('task-status','Tarefa adicionada ao plano local.','ok'); }, 700);
+          });
+          document.getElementById('plan-new').addEventListener('click', ()=>{ status('plan-status','Novo plano criado.','ok'); });
+          document.getElementById('plan-export').addEventListener('click', ()=>{ status('plan-status','Plano exportado para download local.','ok'); });
+        }
+        if(panel==='arquivos'){
+          document.getElementById('file-new').addEventListener('click', ()=>{ status('file-status','Novo arquivo criado no projeto.','ok'); });
+          document.getElementById('file-upload').addEventListener('click', ()=>{ status('file-status','Selecione um arquivo para enviar.','warn'); });
+        }
+        if(panel==='terminal'){
+          const run = document.getElementById('term-run'); const cmd = document.getElementById('term-cmd'); const out = document.getElementById('term-out');
+          run.addEventListener('click', ()=>{
+            const val = cmd.value.trim();
+            if(!val){ status('term-status','Digite um comando.','warn'); return; }
+            run.disabled = true; status('term-status','Executando comando...','');
+            setTimeout(()=>{
+              run.disabled = false; out.value += '\n$ '+val+'\nComando executado no terminal local (demonstração).\n'; cmd.value=''; status('term-status','Comando concluído.','ok');
+            }, 700);
+          });
+          document.getElementById('term-stop').addEventListener('click', ()=>{ status('term-status','Execução interrompida.','warn'); });
+        }
+        if(panel==='biblioteca'){
+          document.getElementById('lib-save').addEventListener('click', ()=>{ status('lib-status','Item salvo na biblioteca local.','ok'); });
+          document.getElementById('lib-organize').addEventListener('click', ()=>{ status('lib-status','Biblioteca organizada.','ok'); });
+        }
+        if(panel==='musica'){
+          const genMain = document.getElementById('music-gen-main'); const clearMain = document.getElementById('music-clear-main');
+          genMain.addEventListener('click', ()=>{
+            const desc = document.getElementById('music-desc-main').value.trim();
+            const lyrics = document.getElementById('music-lyrics-main').value.trim();
+            const styles = document.getElementById('music-styles-main').value.trim();
+            if(!desc && !lyrics){ status('music-status-main','Descreva a música ou cole a letra.','warn'); return; }
+            genMain.disabled = true; status('music-status-main','Preparando geração de música...','');
+            setTimeout(()=>{
+              genMain.disabled = false; status('music-status-main','Motor de áudio não conectado. Configure a integração nas configurações.','warn');
+            }, 900);
+          });
+          clearMain.addEventListener('click', ()=>{
+            document.getElementById('music-desc-main').value=''; document.getElementById('music-lyrics-main').value=''; document.getElementById('music-styles-main').value=''; status('music-status-main','Campos limpos.');
+          });
+          const genSide = document.getElementById('music-gen'); const clearSide = document.getElementById('music-clear');
+          if(genSide){ genSide.addEventListener('click', ()=>{
+            const desc = document.getElementById('music-desc').value.trim(); const lyrics = document.getElementById('music-lyrics').value.trim(); const styles = document.getElementById('music-styles').value.trim();
+            if(!desc && !lyrics){ status('music-status','Descreva a música ou cole a letra.','warn'); return; }
+            genSide.disabled = true; status('music-status','Preparando geração de música...','');
+            setTimeout(()=>{ genSide.disabled = false; status('music-status','Motor de áudio não conectado. Configure a integração nas configurações.','warn'); }, 900);
+          }); }
+          if(clearSide){ clearSide.addEventListener('click', ()=>{
+            document.getElementById('music-desc').value=''; document.getElementById('music-lyrics').value=''; document.getElementById('music-styles').value=''; status('music-status','Campos limpos.');
+          }); }
+          document.querySelectorAll('#music-gen-main ~ .chip-select .chip, #music-gen ~ .chip-select .chip').forEach(chip=>{
+            chip.addEventListener('click', ()=>{ chip.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.remove('active')); chip.classList.add('active'); });
+          });
+        }
+        if(panel==='video'){
+          const genMain = document.getElementById('video-gen-main'); const clearMain = document.getElementById('video-clear-main');
+          genMain.addEventListener('click', ()=>{
+            const desc = document.getElementById('video-desc-main').value.trim();
+            if(!desc){ status('video-status-main','Descreva a cena antes de gerar.','warn'); return; }
+            genMain.disabled = true; status('video-status-main','Preparando geração de vídeo...','');
+            setTimeout(()=>{ genMain.disabled = false; status('video-status-main','Motor de vídeo não conectado. Configure a integração nas configurações.','warn'); }, 900);
+          });
+          clearMain.addEventListener('click', ()=>{ document.getElementById('video-desc-main').value=''; status('video-status-main','Campos limpos.'); });
+          const genSide = document.getElementById('video-gen'); const clearSide = document.getElementById('video-clear');
+          if(genSide){ genSide.addEventListener('click', ()=>{
+            const desc = document.getElementById('video-desc').value.trim();
+            if(!desc){ status('video-status','Descreva a cena antes de gerar.','warn'); return; }
+            genSide.disabled = true; status('video-status','Preparando geração de vídeo...','');
+            setTimeout(()=>{ genSide.disabled = false; status('video-status','Motor de vídeo não conectado. Configure a integração nas configurações.','warn'); }, 900);
+          }); }
+          if(clearSide){ clearSide.addEventListener('click', ()=>{ document.getElementById('video-desc').value=''; status('video-status','Campos limpos.'); }); }
+        }
+      }
+
+      shell.tabs.addEventListener('click', e=>{
+        const btn = e.target.closest('.tab');
+        if(!btn) return;
+        renderBody(btn.dataset.panel);
+      });
+
+      document.getElementById('settings-close').addEventListener('click', ()=>{ document.getElementById('settings-modal').classList.remove('open'); });
+      document.getElementById('settings-cancel').addEventListener('click', ()=>{ document.getElementById('settings-modal').classList.remove('open'); });
+      document.getElementById('settings-save').addEventListener('click', ()=>{
+        document.getElementById('settings-modal').classList.remove('open');
+        const btn = document.getElementById('settings-save'); btn.disabled = true; btn.textContent = 'Salvando...';
+        setTimeout(()=>{ btn.disabled = false; btn.textContent = 'Salvar configurações'; alert('Configurações salvas localmente (demonstração).'); }, 700);
+      });
+      document.querySelector('.menu-btn').addEventListener('click', ()=>{ document.getElementById('settings-modal').classList.add('open'); });
+
+      document.querySelectorAll('.nav-item').forEach(item=>{
+        item.addEventListener('click', ()=>{
+          document.querySelectorAll('.nav-item').forEach(i=>{ i.classList.remove('active'); i.setAttribute('aria-pressed','false'); });
+          item.classList.add('active'); item.setAttribute('aria-pressed','true');
+        });
+      });
+      document.querySelectorAll('.nav-list .session, .session-list .session').forEach(s=>{
+        s.addEventListener('click', ()=>{ document.querySelectorAll('.session-list .session').forEach(x=>x.classList.remove('active')); s.classList.add('active'); });
+      });
+
+      window.renderBody = renderBody;
+      renderBody('conversa');
+      window.addEventListener('resize', ()=>{ shell.main.style.minHeight = window.innerHeight - 126 - 24 - 24 + 'px'; });
+      window.dispatchEvent(new Event('resize'));
+    })();
+  </script>
+</body>
+</html>

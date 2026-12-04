@@ -1,0 +1,215 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-labelledby="title desc">
+  <title id="title">ORION IA — interface com geradores de música e vídeo</title>
+  <desc id="desc">Proposta visual em 1920 por 1080 da interface ORION IA, com navegação, abas de trabalho, gerador de música com descrição, letra completa e estilos musicais, além de gerador de vídeo no painel lateral.</desc>
+  <defs>
+    <linearGradient id="brandGradient" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#58a6ff"/><stop offset="1" stop-color="#bc8cff"/></linearGradient>
+    <linearGradient id="videoSky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#17233a"/><stop offset=".55" stop-color="#304768"/><stop offset="1" stop-color="#76558f"/></linearGradient>
+    <linearGradient id="videoGround" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#151d2c"/><stop offset="1" stop-color="#090d17"/></linearGradient>
+    <radialGradient id="sunGlow"><stop stop-color="#bc8cff" stop-opacity=".75"/><stop offset="1" stop-color="#bc8cff" stop-opacity="0"/></radialGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="7" stdDeviation="10" flood-color="#000" flood-opacity=".25"/></filter>
+    <clipPath id="videoClip"><rect x="1314" y="122" width="582" height="270" rx="11"/></clipPath>
+    <clipPath id="waveClip"><rect x="330" y="806" width="918" height="91" rx="5"/></clipPath>
+    <style>
+      text{font-family:"Segoe UI","Noto Sans",Arial,sans-serif}.t{fill:#e6edf3;font-size:14px}.ts{fill:#e6edf3;font-size:14px;font-weight:600}.title{fill:#e6edf3;font-size:22px;font-weight:650}.section{fill:#e6edf3;font-size:18px;font-weight:600}.muted{fill:#c9d1d9;font-size:13px}.dim{fill:#8b949e;font-size:12px}.small{fill:#8b949e;font-size:11px}.label{fill:#8b949e;font-size:10px;font-weight:700;letter-spacing:1.15px}.mono{font-family:Consolas,"Courier New",monospace;font-size:12px}.green{fill:#58a6ff}.warn{fill:#d29922}.icon{fill:none;stroke:#8b949e;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.line{stroke:#30363d;stroke-width:1}.card{fill:#161b22;stroke:#30363d;stroke-width:1}.field{fill:#10151f;stroke:#30363d;stroke-width:1}.chip{fill:#c9d1d9;font-size:12px;font-weight:500}
+    </style>
+    <g id="orionMark"><rect width="256" height="256" rx="61" fill="#28cc94"/><path d="M128 51 205 128 128 205 51 128Z M128 79 177 128 128 177 79 128Z" fill="none" stroke="#fff" stroke-width="11.5" stroke-linejoin="round"/><path d="m128 105 23 23-23 23-23-23Z" fill="#28cc94"/></g>
+    <g id="home" class="icon"><path d="m3 10 9-7 9 7M5.5 9v11h13V9M9.5 20v-7h5v7"/></g>
+    <g id="folder" class="icon"><path d="M3 6h6l2 2h10v11H3zM3 6V4h6l2 2"/></g>
+    <g id="repo" class="icon"><path d="M6 3h13v17H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3ZM6 16h13M9 3v9l3-2 3 2V3"/></g>
+    <g id="agent" class="icon"><rect x="4" y="6" width="16" height="13" rx="4"/><path d="M12 2v4M8 11v2M16 11v2M8 16h8M2 11v4M22 11v4"/></g>
+    <g id="clock" class="icon"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g>
+    <g id="search" class="icon"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></g>
+    <g id="plus" class="icon"><path d="M12 5v14M5 12h14"/></g>
+    <g id="settings" class="icon"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></g>
+    <g id="music" class="icon"><path d="M9 18V5l11-2v13M9 8l11-2"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></g>
+    <g id="video" class="icon"><rect x="3" y="5" width="14" height="14" rx="3"/><path d="m17 10 4-2v8l-4-2z"/></g>
+    <g id="chevron" class="icon"><path d="m8 10 4 4 4-4"/></g>
+    <g id="download" class="icon"><path d="M12 3v12m-5-5 5 5 5-5M4 18v3h16v-3"/></g>
+    <g id="file" class="icon"><path d="M6 2h8l4 4v16H6zM14 2v5h4M9 12h6M9 16h6"/></g>
+    <g id="check" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></g>
+  </defs>
+
+  <rect width="1920" height="1080" fill="#0d1117"/>
+  <rect width="1920" height="42" fill="#10151f"/>
+  <line x1="0" y1="42" x2="1920" y2="42" class="line"/>
+  <use href="#orionMark" x="15" y="8" width="26" height="26"/>
+  <text x="52" y="28" class="ts">ORION IA</text>
+  <line x1="145" y1="12" x2="145" y2="30" class="line"/>
+  <text x="162" y="27" class="muted">Meu trabalho</text>
+  <text x="250" y="27" class="dim">/</text>
+  <text x="264" y="27" class="muted">Estúdio ORION</text>
+  <rect x="1645" y="8" width="105" height="26" rx="13" fill="#28cc94" opacity=".12"/>
+  <circle cx="1661" cy="21" r="4" fill="#28cc94"/>
+  <text x="1673" y="25" class="small green">Sessão local</text>
+  <circle cx="1780" cy="21" r="13" fill="#1c2129"/>
+  <text x="1780" y="25" class="dim" text-anchor="middle">EU</text>
+  <path d="M1819 20h14" stroke="#c9d1d9" stroke-width="1.4"/>
+  <rect x="1862" y="14" width="12" height="12" rx="1" fill="none" stroke="#c9d1d9" stroke-width="1.3"/>
+  <path d="m1898 15 12 12m0-12-12 12" stroke="#c9d1d9" stroke-width="1.3"/>
+
+  <!-- Navegação -->
+  <rect x="0" y="43" width="288" height="1009" fill="#10151f"/>
+  <line x1="288" y1="43" x2="288" y2="1052" class="line"/>
+  <rect x="18" y="61" width="252" height="43" rx="9" fill="url(#brandGradient)" filter="url(#shadow)"/>
+  <use href="#plus" x="34" y="73" width="18" height="18" style="stroke:#0d1117;stroke-width:2"/>
+  <text x="65" y="88" class="ts" style="fill:#0d1117">Nova tarefa</text>
+  <rect x="18" y="119" width="252" height="35" rx="7" class="field"/>
+  <use href="#search" x="30" y="129" width="15" height="15"/>
+  <text x="55" y="142" class="dim">Buscar no ORION</text>
+  <use href="#home" x="28" y="179" width="18" height="18" style="stroke:#58a6ff"/>
+  <text x="59" y="194" class="ts green">Início</text>
+  <rect x="14" y="170" width="260" height="37" rx="7" fill="#28cc94" opacity=".09"/>
+  <use href="#home" x="28" y="179" width="18" height="18" style="stroke:#58a6ff"/>
+  <text x="59" y="194" class="ts green">Início</text>
+  <use href="#folder" x="28" y="222" width="18" height="18"/><text x="59" y="237" class="t">Projetos</text>
+  <use href="#repo" x="28" y="265" width="18" height="18"/><text x="59" y="280" class="t">Repositórios</text>
+  <use href="#agent" x="28" y="308" width="18" height="18"/><text x="59" y="323" class="t">Agentes</text>
+  <use href="#clock" x="28" y="351" width="18" height="18"/><text x="59" y="366" class="t">Histórico</text>
+  <use href="#clock" x="28" y="394" width="18" height="18"/><text x="59" y="409" class="t">Automações</text>
+  <text x="20" y="456" class="label">SESSÕES RECENTES</text>
+  <rect x="14" y="472" width="260" height="74" rx="8" fill="#1c2129" stroke="#28cc94" stroke-opacity=".5"/>
+  <circle cx="32" cy="494" r="5" fill="#28cc94"/>
+  <text x="45" y="498" class="ts">Estúdio de criação</text>
+  <text x="30" y="524" class="dim">Música e vídeo · agora</text>
+  <circle cx="32" cy="574" r="5" fill="#8b949e"/><text x="45" y="578" class="t">Revisar interface ORION</text><text x="30" y="600" class="dim">Projeto ORION IA · ontem</text>
+  <circle cx="32" cy="637" r="5" fill="#8b949e"/><text x="45" y="641" class="t">Planejar apresentação</text><text x="30" y="663" class="dim">Conversa · segunda-feira</text>
+  <rect x="18" y="713" width="252" height="121" rx="10" fill="#161b22" stroke="#30363d"/>
+  <use href="#agent" x="34" y="731" width="24" height="24" style="stroke:#58a6ff"/>
+  <text x="70" y="744" class="ts">ORION Geral</text>
+  <text x="70" y="765" class="dim">Agente padrão</text>
+  <circle cx="36" cy="797" r="4" fill="#28cc94"/><text x="49" y="801" class="dim">Pronto para ajudar</text>
+  <text x="34" y="822" class="small">Histórico e preferências preservados</text>
+  <line x1="18" y1="982" x2="270" y2="982" class="line"/>
+  <use href="#settings" x="28" y="1004" width="18" height="18"/><text x="59" y="1019" class="t">Personalizar e configurar</text>
+
+  <!-- Cabeçalho e abas -->
+  <rect x="289" y="43" width="1001" height="126" fill="#0d1117"/>
+  <text x="312" y="79" class="title">Estúdio ORION</text>
+  <rect x="1132" y="57" width="134" height="28" rx="14" fill="#28cc94" opacity=".1"/>
+  <circle cx="1149" cy="71" r="4" fill="#28cc94"/><text x="1161" y="75" class="small green">CRIAÇÃO LOCAL</text>
+  <text x="312" y="105" class="muted">Projeto ORION IA</text><text x="423" y="105" class="dim">·</text><text x="437" y="105" class="dim">Sessão com histórico salvo</text>
+  <text x="312" y="146" class="dim">Conversa</text>
+  <text x="391" y="146" class="dim">Plano</text>
+  <text x="456" y="146" class="dim">Arquivos</text>
+  <text x="536" y="146" class="dim">Terminal</text>
+  <text x="621" y="146" class="dim">Biblioteca</text>
+  <text x="718" y="146" class="ts green">Gerar música</text>
+  <text x="838" y="146" class="dim">Gerar vídeo</text>
+  <text x="1217" y="146" class="dim">⋯</text>
+  <line x1="289" y1="168" x2="1290" y2="168" class="line"/>
+  <line x1="707" y1="168" x2="815" y2="168" stroke="#58a6ff" stroke-width="2.5"/>
+
+  <!-- Gerador de música -->
+  <use href="#music" x="312" y="193" width="24" height="24" style="stroke:#58a6ff"/>
+  <text x="348" y="211" class="section">Gerar música</text>
+  <text x="312" y="237" class="muted">Transforme uma ideia em uma faixa original com o ORION.</text>
+  <rect x="312" y="257" width="954" height="155" rx="11" class="card"/>
+  <text x="332" y="283" class="ts">Descreva sua música</text>
+  <rect x="330" y="297" width="270" height="98" rx="7" class="field"/>
+  <text x="346" y="323" class="t">Uma trilha inspiradora,</text>
+  <text x="346" y="347" class="t">com piano, cordas e uma</text>
+  <text x="346" y="371" class="t">evolução suave e épica.</text>
+  <line x1="608" y1="276" x2="608" y2="394" class="line"/>
+  <text x="632" y="283" class="ts">Letra completa <tspan class="small">(opcional)</tspan></text>
+  <text x="974" y="283" class="small" text-anchor="end">0 / 20.000</text>
+  <rect x="616" y="297" width="374" height="98" rx="7" class="field"/>
+  <text x="632" y="320" class="dim">[Verso 1]</text>
+  <text x="632" y="343" class="t">Cole aqui a letra inteira da música.</text>
+  <text x="632" y="366" class="dim">[Refrão]</text>
+  <text x="632" y="387" class="small">Letras longas poderão usar rolagem.</text>
+  <line x1="998" y1="276" x2="998" y2="394" class="line"/>
+  <text x="1022" y="283" class="ts">Estilos musicais</text>
+  <rect x="1006" y="297" width="242" height="65" rx="7" class="field"/>
+  <text x="1022" y="321" class="t">Cinematográfico, épico,</text>
+  <text x="1022" y="345" class="t">orquestral, inspirador</text>
+  <rect x="1006" y="374" width="67" height="24" rx="12" fill="#28cc94" opacity=".11"/><text x="1039" y="390" class="small green" text-anchor="middle">Épico</text>
+  <rect x="1081" y="374" width="94" height="24" rx="12" fill="#28cc94" opacity=".11"/><text x="1128" y="390" class="small green" text-anchor="middle">Orquestral</text>
+  <rect x="1183" y="374" width="65" height="24" rx="12" fill="#28cc94" opacity=".11"/><text x="1215" y="390" class="small green" text-anchor="middle">Suave</text>
+
+  <rect x="312" y="430" width="228" height="82" rx="9" class="field"/><text x="330" y="455" class="label">ESTILO</text><text x="330" y="487" class="ts">Cinematográfico</text><use href="#chevron" x="505" y="463" width="18" height="18"/>
+  <rect x="554" y="430" width="228" height="82" rx="9" class="field"/><text x="572" y="455" class="label">DURAÇÃO</text><text x="572" y="487" class="ts">2 minutos</text><use href="#chevron" x="747" y="463" width="18" height="18"/>
+  <rect x="796" y="430" width="228" height="82" rx="9" class="field"/><text x="814" y="455" class="label">ANDAMENTO</text><text x="814" y="487" class="ts">110 BPM</text><use href="#chevron" x="989" y="463" width="18" height="18"/>
+  <rect x="1038" y="430" width="228" height="82" rx="9" class="field"/><text x="1056" y="455" class="label">TOM</text><text x="1056" y="487" class="ts">Dó maior</text><use href="#chevron" x="1231" y="463" width="18" height="18"/>
+
+  <rect x="312" y="530" width="954" height="78" rx="9" class="card"/>
+  <text x="332" y="558" class="ts">Instrumental</text><text x="332" y="582" class="dim">Criar somente a base musical</text>
+  <rect x="490" y="550" width="42" height="23" rx="11.5" fill="#28cc94"/><circle cx="520" cy="561.5" r="8" fill="#0d1117"/>
+  <line x1="558" y1="546" x2="558" y2="592" class="line"/>
+  <text x="584" y="558" class="ts">Vocais</text><text x="584" y="582" class="dim">Sem vocais</text><use href="#chevron" x="680" y="548" width="18" height="18"/>
+  <line x1="730" y1="546" x2="730" y2="592" class="line"/>
+  <text x="756" y="558" class="ts">Motor de áudio</text><text x="756" y="582" class="dim">Selecionar integração</text><use href="#chevron" x="924" y="548" width="18" height="18"/>
+  <rect x="1060" y="548" width="184" height="30" rx="6" fill="#d29922" opacity=".08"/><text x="1152" y="568" class="small warn" text-anchor="middle">Configuração necessária</text>
+
+  <rect x="312" y="626" width="284" height="44" rx="8" fill="url(#brandGradient)"/>
+  <use href="#music" x="333" y="638" width="19" height="19" style="stroke:#0d1117;stroke-width:2"/>
+  <text x="456" y="654" class="ts" style="fill:#0d1117" text-anchor="middle">Gerar música</text>
+  <rect x="608" y="626" width="112" height="44" rx="8" fill="#1c2129" stroke="#30363d"/><text x="664" y="654" class="ts" text-anchor="middle">Limpar</text>
+  <text x="1248" y="652" class="small" text-anchor="end">A geração começa após conectar um motor de áudio.</text>
+
+  <text x="312" y="709" class="label">RESULTADO E HISTÓRICO</text>
+  <rect x="312" y="729" width="954" height="231" rx="11" class="card"/>
+  <circle cx="350" cy="769" r="21" fill="#28cc94"/>
+  <path d="m345 759 15 10-15 10Z" fill="#0d1117"/>
+  <text x="386" y="761" class="ts">Exemplo de faixa</text><text x="386" y="784" class="dim">Cinematográfica · instrumental · 02:00</text>
+  <rect x="1083" y="746" width="72" height="32" rx="6" fill="#1c2129" stroke="#30363d"/><use href="#download" x="1094" y="754" width="15" height="15"/><text x="1131" y="767" class="small" text-anchor="middle">Salvar</text>
+  <rect x="1165" y="746" width="81" height="32" rx="6" fill="#1c2129" stroke="#30363d"/><text x="1205" y="767" class="small" text-anchor="middle">Exportar</text>
+  <line x1="332" y1="806" x2="1246" y2="806" class="line"/>
+  <path d="M337 851h8v-9h6v22h7v-36h7v47h7v-29h7v13h8v-43h7v62h7v-51h7v30h8v-16h7v-27h7v52h7v-38h7v16h8v-57h7v75h7v-45h7v23h8v-32h7v46h7v-22h7v-38h8v63h7v-40h7v19h8v-53h7v69h7v-34h7v15h8v-26h7v43h7v-58h7v72h8v-39h7v18h7v-46h8v63h7v-27h7v12h8v-51h7v68h7v-36h7v17h8v-30h7v48h7v-61h7v74h8v-45h7v24h7v-35h8v54h7v-19h7v-29h8v46h7v-55h7v68h8v-37h7v18h7v-24h8v41h7v-49h7v62h8v-32h7v14h7v-39h8v55h7v-25h7v11h8v-47h7v60h7v-34h7v16h8v-21h7v35h7v-52h7v65h8v-38h7v17h7v-28h8v45h7v-19h7v-31h8v48h7v-57h7v70h8v-41h7v21h7v-26h8v43h7v-50h7v63h8v-33h7v15h7v-37h8v52h7v-23h7v10h8v-42h7v54h7v-29h7v13h8v-18h7v30h7v-44h7v56h8v-31h7v14h7v-20h8v33h7v-45h7v57h8v-34h7v15h7v-24h8v38h7v-49h7v61h8v-35h7v16h7v-27h8v42h7v-17h7v-22h8v35h7v-40h7v51h8v-26h7v12h7v-31h8v44h7v-53h7v65h8v-37h7v18h7v-23h8v38h7v-46h7v58h8v-29h7v13h7v-34h8v47h7v-19h7v-25h8v40h7v-48h7v60h8v-32h7v15h7v-20h8v33h7v-41h7v53h8v-27h7v12h7v-36h8v49h7v-22h7v10h8v-30h7v42h7v-50h7v61h8v-34h7v16h7v-24h8v39h7v-45h7v57h8v-31h7v14h7v-18h8v30h7v-36h7v47h8v-25h7v11h7v-14h8v24h7v-29h7v38h8v-20h7v9h7v-13h8v21h7v-26h7v33h8v-17h7v8h7v-10h8v16h7v-19h7v24h8v-12h7v5h7v-7h8v11h7v-14h7v18h8v-9h7v4h7v-6h8v9h7v-11h7v14h8v-7h7v3h7v-4h8v6h7v-8h7v10h8v-5h7v2h7v-3h8v4h7v-6h7v7h8v-3h7v1h7v-2h8v3h7v-4h7v5h8v-2h7v1h7" fill="none" stroke="#28cc94" stroke-width="2" stroke-linejoin="round" opacity=".82" transform="translate(0 0) scale(.94 1)" clip-path="url(#waveClip)"/>
+  <line x1="333" y1="901" x2="1245" y2="901" stroke="#30363d" stroke-width="4" stroke-linecap="round"/>
+  <line x1="333" y1="901" x2="582" y2="901" stroke="#28cc94" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="582" cy="901" r="6" fill="#58a6ff"/>
+  <text x="332" y="930" class="small mono">00:31</text><text x="1246" y="930" class="small mono" text-anchor="end">02:00</text>
+  <text x="789" y="930" class="small" text-anchor="middle">A prévia aparecerá aqui após a geração</text>
+  <text x="312" y="996" class="dim">Os arquivos gerados poderão ser salvos na Biblioteca do projeto.</text>
+
+  <!-- Gerador de vídeo no painel lateral -->
+  <rect x="1291" y="43" width="629" height="1009" fill="#0d1117"/>
+  <line x1="1290" y1="43" x2="1290" y2="1052" class="line"/>
+  <use href="#video" x="1314" y="60" width="22" height="22" style="stroke:#58a6ff"/>
+  <text x="1348" y="78" class="section">Gerar vídeo</text>
+  <rect x="1797" y="57" width="99" height="27" rx="6" fill="#161b22" stroke="#30363d"/><text x="1846" y="75" class="small" text-anchor="middle">Tela dividida</text>
+  <text x="1314" y="103" class="muted">Crie uma cena a partir de texto ou imagem.</text>
+  <g clip-path="url(#videoClip)">
+    <rect x="1314" y="122" width="582" height="270" fill="url(#videoSky)"/>
+    <circle cx="1715" cy="238" r="112" fill="url(#sunGlow)"/>
+    <circle cx="1715" cy="238" r="31" fill="#d9e6ff" opacity=".9"/>
+    <path d="m1314 305 105-96 80 63 84-91 96 99 74-66 143 107v71h-582Z" fill="#1c2b42" opacity=".85"/>
+    <path d="m1314 334 126-65 83 41 118-66 101 69 76-34 98 49v64h-582Z" fill="url(#videoGround)"/>
+    <path d="M1530 392c35-65 74-87 124-110-27 38-38 69-37 110Z" fill="#8b949e" opacity=".5"/>
+    <rect x="1314" y="122" width="582" height="270" fill="none" stroke="#30363d"/>
+  </g>
+  <rect x="1330" y="137" width="88" height="24" rx="5" fill="#0d1117" opacity=".65"/><text x="1374" y="153" class="small" style="fill:#e6edf3" text-anchor="middle">PRÉVIA 16:9</text>
+  <circle cx="1605" cy="257" r="31" fill="#0d1117" opacity=".72"/><path d="m1597 242 24 15-24 15Z" fill="#58a6ff"/>
+  <rect x="1314" y="371" width="582" height="21" fill="#0d1117" opacity=".75"/><text x="1330" y="386" class="small" style="fill:#e6edf3">Exemplo de enquadramento</text><text x="1879" y="386" class="small" style="fill:#e6edf3" text-anchor="end">00:08</text>
+
+  <rect x="1314" y="412" width="582" height="117" rx="10" class="card"/>
+  <text x="1332" y="438" class="ts">Descreva sua cena</text>
+  <text x="1332" y="465" class="t">Um nascer do sol sobre montanhas, câmera</text>
+  <text x="1332" y="488" class="t">avançando lentamente, clima cinematográfico.</text>
+  <rect x="1332" y="500" width="104" height="21" rx="5" fill="#28cc94" opacity=".1"/><text x="1384" y="515" class="small green" text-anchor="middle">+ Adicionar imagem</text>
+  <text x="1878" y="515" class="small" text-anchor="end">Texto para vídeo</text>
+
+  <rect x="1314" y="548" width="285" height="64" rx="8" class="field"/><text x="1332" y="571" class="label">FORMATO</text><text x="1332" y="597" class="ts">16:9 · Widescreen</text><use href="#chevron" x="1564" y="570" width="18" height="18"/>
+  <rect x="1611" y="548" width="285" height="64" rx="8" class="field"/><text x="1629" y="571" class="label">DURAÇÃO</text><text x="1629" y="597" class="ts">8 segundos</text><use href="#chevron" x="1861" y="570" width="18" height="18"/>
+  <rect x="1314" y="624" width="285" height="64" rx="8" class="field"/><text x="1332" y="647" class="label">RESOLUÇÃO</text><text x="1332" y="673" class="ts">1920 × 1080</text><use href="#chevron" x="1564" y="646" width="18" height="18"/>
+  <rect x="1611" y="624" width="285" height="64" rx="8" class="field"/><text x="1629" y="647" class="label">QUADROS POR SEGUNDO</text><text x="1629" y="673" class="ts">24 fps</text><use href="#chevron" x="1861" y="646" width="18" height="18"/>
+
+  <rect x="1314" y="708" width="582" height="44" rx="8" fill="url(#brandGradient)"/>
+  <use href="#video" x="1450" y="720" width="19" height="19" style="stroke:#0d1117;stroke-width:2"/><text x="1613" y="736" class="ts" style="fill:#0d1117" text-anchor="middle">Gerar vídeo</text>
+  <rect x="1314" y="768" width="582" height="46" rx="8" fill="#d29922" opacity=".07"/><rect x="1314" y="768" width="582" height="46" rx="8" fill="none" stroke="#d29922" stroke-opacity=".3"/>
+  <circle cx="1335" cy="791" r="5" fill="#d29922"/><text x="1350" y="795" class="small warn">Conecte um motor de vídeo para iniciar a geração.</text>
+
+  <text x="1314" y="851" class="label">CRIAÇÕES RECENTES</text>
+  <rect x="1314" y="870" width="582" height="70" rx="9" class="card"/>
+  <rect x="1328" y="882" width="75" height="46" rx="6" fill="#1c2b42"/><path d="m1328 928 27-29 20 18 16-14 12 18v7Z" fill="#28cc94" opacity=".45"/><circle cx="1365" cy="905" r="10" fill="#0d1117" opacity=".7"/><path d="m1362 900 8 5-8 5Z" fill="#58a6ff"/>
+  <text x="1419" y="898" class="ts">Exemplo de cena</text><text x="1419" y="921" class="dim">8 s · 1080p · 24 fps</text>
+  <use href="#download" x="1858" y="891" width="20" height="20"/>
+  <text x="1314" y="976" class="dim">A música e o vídeo ficam disponíveis para revisão,</text><text x="1314" y="997" class="dim">download e organização na Biblioteca.</text>
+
+  <!-- Status -->
+  <rect x="0" y="1052" width="1920" height="28" fill="#10151f"/>
+  <line x1="0" y1="1052" x2="1920" y2="1052" class="line"/>
+  <circle cx="20" cy="1066" r="4" fill="#28cc94"/><text x="32" y="1070" class="small">ORION pronto</text>
+  <text x="139" y="1070" class="small">ORION Geral</text><text x="262" y="1070" class="small">Histórico salvo</text>
+  <text x="1440" y="1070" class="small">Ambiente: Este computador</text><text x="1650" y="1070" class="small">Kimi K3.1 Pro</text><text x="1804" y="1070" class="small">Português (Brasil)</text>
+</svg>

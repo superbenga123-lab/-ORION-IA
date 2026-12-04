@@ -1,0 +1,12 @@
+node_modules/
+dist/
+*.log
+
+# Etapa 1 — bloqueio de artefatos temporários e copies históricas
+node-compile-cache/
+temp-tests/
+isolated-tests/
+*.pid
+*.bak
+14-BACKUP/
+APPDATA-REAL-*

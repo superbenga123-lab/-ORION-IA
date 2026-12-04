@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'none';">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ORION IA — Assistente de Inteligência Local</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="p0.css">
+  <link rel="stylesheet" href="src/renderer/pro.css">
+</head>
+<body>
+  <!-- Interface antiga preservada apenas como arquivo inerte. Não é renderizada
+       nem executada: a shell PRO é a única interface ativa neste runtime. -->
+  <template id="legacyUiArchive">
+  <!-- ORION UI P0 — shell próprio, conexão exclusiva por window.orion -->
+  <div class="p0-shell" id="p0Shell">
+    <aside class="p0-sidebar" aria-label="Navegação ORION">
+      <div class="p0-brand">
+        <div class="p0-brand-mark" aria-hidden="true">◈</div>
+        <div>
+          <div class="p0-brand-name">ORION <span>IA</span></div>
+          <div class="p0-brand-sub">Assistente local</div>
+        </div>
+      </div>
+
+      <button class="p0-new-chat" id="p0NewChat" type="button">
+        <span aria-hidden="true">＋</span> Nova conversa
+      </button>
+
+      <div class="p0-nav-label">CONVERSAS</div>
+      <div class="p0-history" id="p0History" aria-label="Histórico de conversas"></div>
+
+      <div class="p0-nav-label">PREPARADO PARA PRÓXIMAS ETAPAS</div>
+      <nav class="p0-nav" aria-label="Áreas preparadas">
+        <button type="button" disabled title="Área reservada para OT posterior; sem funcionalidade ativa">▣ <span>Projetos</span></button>
+        <button type="button" disabled title="Seleção de modelos disponível no compositor; painel reservado para OT posterior">◇ <span>Modelos</span></button>
+        <button type="button" disabled title="Painel MCP reservado para OT posterior; sem funcionalidade ativa">⊞ <span>MCP</span></button>
+        <button type="button" disabled title="Configurações reservadas para OT posterior">⚙ <span>Configurações</span></button>
+      </nav>
+
+      <div class="p0-sidebar-foot">
+        <div class="p0-connection">
+          <span class="p0-dot" id="p0StatusDot"></span>
+          <div>
+            <strong id="p0StatusText">Verificando servidor</strong>
+            <small id="p0TargetDetail">Servidor local</small>
+          </div>
+        </div>
+        <div class="p0-mini" id="p0Version">ORION IA</div>
+      </div>
+    </aside>
+
+    <main class="p0-main">
+      <header class="p0-topbar">
+        <div>
+          <div class="p0-topbar-kicker">Espaço de trabalho</div>
+          <h1 id="p0TopTitle">Nova conversa</h1>
+        </div>
+        <div class="p0-chips" aria-label="Estado do agente">
+          <span class="p0-chip" id="p0TargetLabel">Este dispositivo</span>
+          <span class="p0-chip accent" id="p0ModelChip">Modelo não informado</span>
+          <span class="p0-chip" id="p0ContextChip">8.192 tokens</span>
+          <span class="p0-chip" id="p0ToolsChip">Ferramentas indisponíveis</span>
+        </div>
+      </header>
+
+      <section class="p0-chat" id="p0ChatView" aria-label="Conversa">
+        <div class="p0-welcome" id="p0Welcome">
+          <div class="p0-welcome-mark" aria-hidden="true">◈</div>
+          <h2>ORION IA</h2>
+          <p>Assistente local conectado aos serviços do ORION. As sugestões abaixo apenas preenchem o campo; nada é enviado automaticamente.</p>
+          <div class="p0-suggestions">
+            <button type="button" data-p0-prompt="Explique o estado atual do servidor local e do modelo ativo.">Ver estado do servidor</button>
+            <button type="button" data-p0-prompt="Quais ferramentas estão disponíveis nesta sessão?">Ver ferramentas</button>
+          </div>
+        </div>
+
+        <div class="p0-scroll" id="p0Scroll">
+          <div class="p0-messages" id="p0Messages" aria-live="polite"></div>
+        </div>
+
+        <div class="p0-activity" aria-label="Atividade do agente">
+          <span class="p0-activity-dot" aria-hidden="true"></span>
+          <span id="p0ActivityText">Pronto. Envie uma mensagem para iniciar.</span>
+          <ul class="p0-tool-list" id="p0ToolList"></ul>
+        </div>
+
+        <div class="p0-composer" id="p0Composer">
+          <div class="p0-composer-head">
+            <label>Modelo <select id="p0ModelSelect" aria-label="Modelo ativo"></select></label>
+            <label>Agente <select id="p0AgentSelect" aria-label="Agente ativo"></select></label>
+            <label>Esforço <select id="p0EffortSelect" aria-label="Nível de esforço"></select></label>
+          </div>
+          <div class="p0-composer-row">
+            <textarea id="p0Input" rows="1" placeholder="Escreva sua mensagem..." aria-label="Mensagem"></textarea>
+            <button class="p0-cancel" id="p0Cancel" type="button" disabled>Cancelar</button>
+            <button class="p0-send" id="p0Send" type="button">Enviar</button>
+          </div>
+          <div class="p0-typing" id="p0Typing" hidden>Processando…</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="p0-modal" id="p0ApprovalModal" hidden role="dialog" aria-modal="true" aria-labelledby="p0ApprovalTitle">
+    <div class="p0-modal-card">
+      <h2 id="p0ApprovalTitle">Autorização de ferramenta</h2>
+      <p>O modelo solicitou a ferramenta <strong id="p0ApprovalTool"></strong>.</p>
+      <pre id="p0ApprovalArgs"></pre>
+      <div class="p0-modal-actions">
+        <button type="button" id="p0ApprovalDeny">Negar</button>
+        <button type="button" class="primary" id="p0ApprovalAllow">Autorizar</button>
+      </div>
+    </div>
+  </div>
+  <div class="p0-toast" id="p0Toast" role="status" aria-live="polite"></div>
+
+  <div class="app-shell" id="appShell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand-block">
+        <div class="brand-mark"><img src="assets/orion-robot.gif" alt="Mascote animado ORION" /></div>
+        <div class="brand-copy">
+          <div class="brand-name">ORION <span>IA</span></div>
+          <div class="brand-subtitle">Assistente de Inteligência Local</div>
+        </div>
+        <button class="sidebar-toggle" id="sidebarToggleBtn" type="button" aria-label="Recolher ou expandir barra lateral" aria-expanded="true" aria-controls="sidebarNav">‹</button>
+      </div>
+
+      <button class="primary-nav" id="newChatBtn" type="button">
+        <span class="plus-icon" aria-hidden="true">＋</span><span>Novo chat</span>
+      </button>
+
+      <nav class="main-nav" id="sidebarNav" aria-label="Navegação principal">
+        <div class="nav-group" data-nav-group="projects">
+          <div class="nav-section-label">PROJETOS</div>
+          <button class="nav-item" id="newProjectBtn" type="button"><span class="nav-icon">▣</span><span>Novo projeto</span></button>
+          <div class="project-list" id="projectList" aria-label="Projetos criados nesta sessão"></div>
+        </div>
+
+        <div class="nav-group" data-nav-group="chats">
+          <div class="nav-section-label">CHATS</div>
+          <div class="history-list" id="historyList" aria-label="Conversas recentes"></div>
+          <button class="nav-item" data-view="agent" type="button"><span class="nav-icon">◈</span><span>Agente</span></button>
+          <button class="nav-item" data-view="agents" type="button"><span class="nav-icon">♙</span><span>Agentes</span></button>
+          <button class="nav-item" data-view="models" type="button"><span class="nav-icon">◇</span><span>Modelos</span></button>
+          <button class="nav-item" data-view="sessions" type="button"><span class="nav-icon">⑂</span><span>Sessões</span></button>
+          <button class="nav-item" data-view="folders" type="button"><span class="nav-icon">▤</span><span>Pastas e permissões</span></button>
+          <button class="nav-item" data-view="developer" type="button"><span class="nav-icon">⌘</span><span>Desenvolvedor</span></button>
+          <button class="nav-item" data-view="mcp" type="button"><span class="nav-icon">⊞</span><span>MCP</span></button>
+        </div>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="server-card" id="serverCard">
+          <div class="server-card-head"><span class="status-dot" id="statusDot"></span><strong id="statusText">Verificando servidor</strong></div>
+          <div class="server-detail" id="currentModelDetail">Modelo: carregando...</div>
+          <div class="server-detail" id="contextDetail">Contexto: 8.192 tokens</div>
+          <div class="server-detail" id="mcpDetail">MCP: verificando ferramentas</div>
+          <div class="server-detail" id="brokerDetail">Broker: verificando estado</div>
+          <div class="server-detail" id="folderAuthDetail">Pastas: verificando autorizações</div>
+          <button class="text-button" id="reconnectBtn" type="button">Verificar conexão</button>
+        </div>
+        <nav class="sidebar-footer-nav" aria-label="Configurações">
+          <button class="nav-item" data-view="settings" type="button"><span class="nav-icon">⚙</span><span>Configurações</span></button>
+        </nav>
+        <div class="sidebar-foot" id="appVersion">ORION IA · Versão 0.2.7</div>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar shell-topbar">
+        <div class="topbar-title" id="topbarTitle">Assistente principal</div>
+        <div class="topbar-actions">
+          <div class="execution-target">
+            <button class="execution-target-button" id="executionTargetBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="executionTargetMenu">
+              <span class="status-dot small" id="targetDot"></span>
+              <span class="execution-target-copy">
+                <strong id="executionTargetLabel">Este dispositivo</strong>
+                <small id="executionTargetDetail">Servidor local</small>
+              </span>
+            </button>
+            <div class="execution-target-menu" id="executionTargetMenu" hidden>
+              <button class="execution-target-option" id="useLocalTargetBtn" type="button">Este dispositivo</button>
+              <p id="cloudTargetDetail">Nuvem: nenhum provedor ativo.</p>
+            </div>
+          </div>
+          <span class="connection-label legacy-connection" id="connectionLabel"><span class="status-dot small"></span> Local</span>
+          <button class="icon-button" id="openProjectBtn" title="Abrir pasta do ORION" aria-label="Abrir pasta do ORION">▱</button>
+          <button class="icon-button" id="settingsTopBtn" title="Configurações" aria-label="Configurações">⚙</button>
+        </div>
+      </header>
+
+      <section class="view active" id="chatView" aria-label="Conversa">
+        <div class="welcome" id="welcomePanel" aria-hidden="true"></div>
+
+        <div class="chat-scroll" id="chatScroll">
+          <div class="messages" id="messages" aria-live="polite"></div>
+        </div>
+
+        <div class="activity-panel" id="activityPanel" aria-label="Atividade da resposta">
+          <section class="activity-block reasoning-block" id="reasoningBlock" aria-live="polite">
+            <h3>Raciocínio / progresso</h3>
+            <p id="reasoningText">Sem atividade em andamento.</p>
+          </section>
+          <section class="activity-block tool-block" id="toolBlock" aria-live="polite">
+            <h3>Execução de ferramentas</h3>
+            <ul id="toolActivityList"></ul>
+          </section>
+        </div>
+
+        <div class="composer-wrap">
+          <div class="composer">
+            <div class="pending-attachments" id="pendingAttachments" aria-live="polite" hidden></div>
+            <div class="folder-scope" id="folderScope" aria-live="polite" hidden></div>
+            <textarea id="messageInput" rows="1" aria-label="Digite sua mensagem" placeholder="Digite sua mensagem..."></textarea>
+            <div class="composer-footer">
+              <div class="composer-left-actions">
+                <button class="attach-button" id="attachBtn" type="button" aria-label="Adicionar fotos e arquivos" title="Adicionar fotos e arquivos" aria-haspopup="true" aria-expanded="false">＋</button>
+                <button class="quick-button" id="scopeQuickBtn" type="button" aria-label="Pastas e permissões" title="Pastas e permissões">▤</button>
+                <button class="quick-button" id="modelQuickBtn" type="button" aria-label="Modelo e contexto" title="Modelo e contexto">◇</button>
+                <button class="quick-button" id="voiceActionBtn" type="button" aria-label="Entrada por voz indisponível neste runtime" title="Entrada por voz indisponível neste runtime" disabled aria-disabled="true">◉</button>
+                <span class="composer-hint">Enter para enviar · Shift + Enter para nova linha</span>
+              </div>
+              <div class="composer-controls">
+                <button class="send-button secondary" id="cancelBtn" type="button" title="Cancelamento de inferência indisponível neste runtime" disabled aria-disabled="true">Cancelar</button>
+                <button class="send-button" id="sendBtn" type="button" aria-label="Enviar mensagem">Enviar <span aria-hidden="true">➤</span></button>
+              </div>
+            </div>
+            <div class="attachment-menu" id="attachmentMenu" hidden>
+              <button class="attachment-menu-item" id="chooseFilesBtn" type="button">
+                <span class="attachment-menu-icon">⌁</span>
+                <span><strong>Adicionar fotos e arquivos</strong><small>Selecionar do computador</small></span>
+              </button>
+              <p>PDF, DOCX, XLSX, TXT, CSV, JSON e imagens.</p>
+            </div>
+          </div>
+          <div class="privacy-note">Processamento local · Ferramentas de arquivos respeitam as pastas autorizadas pelo usuário</div>
+        </div>
+      </section>
+
+      <section class="view info-view" id="agentsView" hidden>
+        <div class="info-panel agents-panel">
+          <button class="panel-close" type="button" data-close-panel aria-label="Fechar painel" title="Fechar painel e voltar à conversa">×</button>
+          <div class="section-kicker">PERFIS DO ORION</div>
+          <h2>Agentes</h2>
+          <p>Escolha o perfil que atuara na conversa atual. Crie e ajuste agentes sem alterar o codigo do aplicativo.</p>
+          <div class="agent-selection-list" id="agentSelectionList"><div class="empty-state">Carregando agentes...</div></div>
+          <div class="agent-page-actions"><button class="action-button" id="manageAgentsPageBtn" type="button">Gerenciar agentes</button></div>
+        </div>
+      </section>
+
+      <section class="view info-view" id="modelsView" hidden>
+        <div class="info-panel">
+          <button class="panel-close" type="button" data-close-panel aria-label="Fechar painel" title="Fechar painel e voltar à conversa">×</button>
+
+          <div class="section-kicker">PROVEDORES DE IA · NUVEM</div>
+          <div class="cloud-heading">
+            <div>
+              <h2>Modelos na nuvem</h2>
+              <p>Use a NVIDIA NIM como provedor principal ou conecte Groq, Gemini, OpenRouter, Cloudflare, Mistral, Cohere e endpoints compatíveis com OpenAI. A chave é detectada pelo prefixo e nunca volta em texto puro para a tela. Ao ativar um modelo na nuvem, o servidor local é desligado para liberar RAM e a porta 8081; ao voltar para um modelo local, ele é iniciado novamente.</p>
+            </div>
+            <span class="cloud-storage-badge" id="cloudStorageBadge">Verificando cofre</span>
+          </div>
+          <div class="cloud-active-summary" id="cloudActiveSummary">Nenhum provedor na nuvem ativo. O modelo local continua em uso.</div>
+          <div class="cloud-provider-grid" id="cloudProviderList"><div class="empty-state">Carregando provedores...</div></div>
+
+          <form class="cloud-form" id="cloudProviderForm">
+            <div class="cloud-form-title">
+              <h3>Conectar ou atualizar provedor</h3>
+              <span id="cloudDetectionHint" class="cloud-detection-hint">Cole a chave para detectar o provedor automaticamente.</span>
+            </div>
+            <div class="cloud-form-grid">
+              <label class="cloud-field">Provedor
+                <select id="cloudProviderSelect"></select>
+              </label>
+              <label class="cloud-field">Chave API
+                <span class="cloud-key-row">
+                  <input id="cloudApiKey" type="password" autocomplete="off" spellcheck="false" maxlength="4096" placeholder="nvapi-..." aria-describedby="cloudDetectionHint">
+                  <button class="action-button secondary" id="cloudKeyVisibilityBtn" type="button" aria-label="Mostrar ou ocultar chave">Mostrar</button>
+                </span>
+              </label>
+            </div>
+            <label class="cloud-field">URL base (opcional para provedores com padrão)
+              <input id="cloudBaseUrl" type="text" autocomplete="off" spellcheck="false" maxlength="500" placeholder="https://integrate.api.nvidia.com/v1">
+            </label>
+            <label class="cloud-field" id="cloudAccountRow" hidden>Account ID da Cloudflare
+              <input id="cloudAccountId" type="text" autocomplete="off" spellcheck="false" maxlength="32" placeholder="32 caracteres hexadecimais">
+            </label>
+            <div class="cloud-form-foot">
+              <small id="cloudFormStatus" role="status" aria-live="polite">A validação consulta /models antes de salvar a chave.</small>
+              <button class="action-button" id="cloudSaveBtn" type="submit">Validar e salvar chave</button>
+            </div>
+          </form>
+          <p class="cloud-security-note">As chaves são criptografadas pelo cofre do sistema (safeStorage). Se a criptografia não estiver disponível, a chave fica apenas na memória desta sessão e não é gravada em disco.</p>
+
+          <div class="models-divider"></div>
+          <div class="section-kicker">CATALOGO LOCAL DE MODELOS</div>
+          <h2>Modelos locais disponíveis</h2>
+          <p>O ORION detecta automaticamente arquivos GGUF em 02-MODELOS e suas subpastas. Modelos incompatíveis serão recusados e o modelo anterior será restaurado quando possível.</p>
+          <button class="action-button secondary" id="refreshModelsBtn" type="button">Atualizar modelos</button>
+          <div class="model-catalog-list" id="modelCatalogList"><div class="empty-state">Detectando modelos GGUF...</div></div>
+          <div class="model-facts"><div><span>Servidor local</span><strong>127.0.0.1:8081</strong></div><div><span>Contexto configurado</span><strong>8.192 tokens</strong></div></div>
+
+          <div class="models-divider"></div>
+          <div class="section-kicker">BIBLIOTECA LOCAL · CONTROLES REAIS</div>
+          <h2>Biblioteca, instâncias e motor local</h2>
+          <p>Os dados abaixo vêm do catálogo GGUF, do supervisor do llama-server e do status real da API /v1. Controles sem implementação estão desabilitados e explicados; nenhuma operação é simulada.</p>
+
+          <div class="control-card models-section-card">
+            <h3>Biblioteca de modelos locais</h3>
+            <p>Filtre somente arquivos GGUF detectados na pasta válida do perfil. A quantização é deduzida do nome do arquivo; o catálogo não lê metadados internos.</p>
+            <div class="control-inline">
+              <input class="model-library-filter" id="libraryFilter" type="search" maxlength="120" placeholder="Filtrar GGUF por nome ou quantização" aria-label="Filtrar modelos locais">
+              <input class="model-library-filter" id="remoteSearchInput" type="search" maxlength="120" placeholder="Busca remota indisponível" aria-label="Busca remota de modelos" disabled aria-disabled="true">
+              <button class="action-button secondary" id="remoteSearchBtn" type="button" disabled aria-disabled="true">Buscar catálogo remoto</button>
+              <button class="action-button secondary" id="modelDownloadBtn" type="button" disabled aria-disabled="true">Baixar modelo</button>
+            </div>
+            <div class="model-entry-list" id="library"><div class="empty-state">Carregando biblioteca local...</div></div>
+            <small class="model-panel-status" id="libraryStatus" role="status" aria-live="polite"></small>
+          </div>
+
+          <div class="control-grid models-control-grid">
+            <div class="control-card models-section-card">
+              <h3>Instâncias carregadas</h3>
+              <p id="instanceState">0 instâncias ativas</p>
+              <div class="model-entry-list" id="instances"><div class="empty-state">Nenhuma instância local carregada.</div></div>
+              <label class="control-field">Instâncias suportadas
+                <input id="instanceCountInput" type="number" min="1" max="1" value="1" readonly disabled aria-disabled="true">
+              </label>
+              <label class="control-field"><span><input id="hotSwapToggle" type="checkbox" disabled aria-disabled="true"> Substituir modelo sem reiniciar</span></label>
+              <button class="action-button secondary" id="unloadBtn" type="button" disabled aria-disabled="true">Descarregar instância</button>
+            </div>
+
+            <div class="control-card models-section-card">
+              <h3>API local /v1 e logs</h3>
+              <p id="apiState">API /v1 parada</p>
+              <div class="model-kv">
+                <div><span>URL base</span><input id="apiBaseUrl" type="text" readonly></div>
+                <div><span>Porta</span><input id="apiPort" type="text" readonly></div>
+                <div><span>Log do servidor</span><input id="apiLogPath" type="text" readonly></div>
+              </div>
+              <ul class="mcp-tool-list model-operation-list" id="apiOperations"></ul>
+              <p class="control-note" id="apiRedaction">Redação de segredos gerenciada pelo supervisor.</p>
+              <label class="control-field">Nível de log do motor
+                <select id="engineLogLevelSelect" disabled aria-disabled="true"><option value="padrao">Padrão do motor (sem -lv)</option></select>
+              </label>
+              <label class="control-field"><span><input id="extendedApiToggle" type="checkbox" disabled aria-disabled="true"> Rotas /v1 estendidas</span></label>
+              <label class="control-field"><span><input id="runtimeMetricsToggle" type="checkbox" disabled aria-disabled="true"> Métricas de processo</span></label>
+              <button class="action-button secondary" id="openLogBtn" type="button">Abrir log local</button>
+            </div>
+
+            <div class="control-card models-section-card">
+              <h3>Motor de execução</h3>
+              <p id="engineState">llama.cpp · verificando binário</p>
+              <p class="control-note" id="engineMode">Execução local: llama.cpp com arquivo GGUF.</p>
+              <div class="model-kv">
+                <div><span>Binário</span><input id="engineBinary" type="text" readonly></div>
+                <div><span>Contexto</span><input id="engineContext" type="text" readonly></div>
+                <div><span>Camadas GPU</span><input id="engineGpuLayers" type="text" readonly></div>
+              </div>
+              <label class="control-field"><span><input id="autoFitToggle" type="checkbox" disabled aria-disabled="true"> AutoFit de contexto</span></label>
+              <label class="control-field">Perfil de memória
+                <select id="memoryProfileSelect" disabled aria-disabled="true"><option value="">Indisponível neste runtime</option></select>
+              </label>
+              <label class="control-field">Camadas GPU
+                <input id="gpuLayersInput" type="number" min="0" max="0" value="0" readonly disabled aria-disabled="true">
+              </label>
+              <button class="action-button secondary" id="engineLocalBtn" type="button">Voltar ao motor local</button>
+            </div>
+
+            <div class="control-card models-section-card">
+              <h3>Pasta de modelos</h3>
+              <p>A pasta padrão pode ser fornecida pelo aplicativo. Pastas personalizadas devem ser diretórios reais, sem links, dentro do perfil; a mudança passa a valer no próximo início.</p>
+              <label class="control-field">Pasta (caminho absoluto ou relativo ao perfil)
+                <input id="modelDirectory" type="text" maxlength="1000" autocomplete="off" spellcheck="false">
+              </label>
+              <div class="control-inline">
+                <button class="action-button secondary" id="chooseDirectoryBtn" type="button">Escolher pasta</button>
+                <button class="action-button secondary" id="validateDirectoryBtn" type="button">Validar</button>
+                <button class="action-button" id="setDirectoryBtn" type="button">Aplicar</button>
+              </div>
+              <small class="model-panel-status" id="modelDirectoryStatus" role="status" aria-live="polite"></small>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view info-view" id="foldersView" hidden>
+        <div class="info-panel folders-panel">
+          <button class="panel-close" type="button" data-close-panel aria-label="Fechar painel" title="Fechar painel e voltar à conversa">×</button>
+          <div class="section-kicker">ACESSO A DIRETÓRIOS</div>
+          <h2>Pastas autorizadas</h2>
+          <p>Escolha pastas do Windows para leitura, trabalho e operações destrutivas. Cada modo é independente e pode ser revogado a qualquer momento. Nenhuma permissão do Windows é alterada.</p>
+          <div class="folder-toolbar">
+            <button class="action-button" id="chooseFoldersBtn" type="button">Adicionar pastas</button>
+            <button class="action-button secondary" id="refreshFoldersBtn" type="button">Verificar disponibilidade</button>
+            <label class="folder-persist"><input type="checkbox" id="persistFoldersToggle"> Manter autorizações neste dispositivo</label>
+          </div>
+          <div class="folder-list" id="folderList" aria-live="polite"><div class="empty-state">Carregando pastas autorizadas...</div></div>
+          <div class="settings-divider"></div>
+          <h3>Ativar nesta conversa</h3>
+          <p>Selecione as pastas que devem ficar disponíveis para a conversa atual e clique em ativar.</p>
+          <div class="folder-actions"><button class="action-button secondary" id="activateFoldersBtn" type="button">Ativar seleção nesta conversa</button></div>
+          <div class="settings-divider"></div>
+          <h3>Operação destrutiva</h3>
+          <p>Exige modo destrutivo ativo e confirmação explícita. Uma cópia de recuperação é criada antes de qualquer exclusão ou substituição.</p>
+          <form class="destructive-form" id="destructiveForm">
+            <label class="folder-field">Operação
+              <select id="destructiveOperation">
+                <option value="delete">Excluir arquivos</option>
+                <option value="move">Mover arquivos</option>
+              </select>
+            </label>
+            <label class="folder-field">Arquivos de origem (um caminho por linha)
+              <textarea id="destructiveSources" rows="3" maxlength="8000" placeholder="D:\\Projetos\\arquivo.txt"></textarea>
+            </label>
+            <label class="folder-field">Destino (somente para mover)
+              <input id="destructiveDestination" type="text" maxlength="4096" placeholder="D:\\Projetos\\destino\\arquivo.txt">
+            </label>
+            <label class="folder-field">Motivo
+              <input id="destructiveReason" type="text" maxlength="500" placeholder="Explique por que a operação é necessária">
+            </label>
+            <div class="modal-actions"><button class="action-button" type="submit">Planejar operação</button></div>
+          </form>
+        </div>
+      </section>
+
+      <section class="view info-view" id="agentView" hidden>
+        <div class="info-panel control-panel" aria-labelledby="agentPanelTitle">
+          <button class="panel-close" type="button" data-close-panel aria-label="Fechar painel" title="Fechar painel e voltar à conversa">×</button>
+          <div class="section-kicker">COMPORTAMENTO · POLÍTICA</div>
+          <h2 id="agentPanelTitle">Agente</h2>
+          <p>Modelo padrão, comportamento e limites reais deste runtime. Controles sem backend ficam desabilitados e explicados.</p>
+          <div class="control-grid">
+            <div class="control-card">
+              <h3>Modelo raiz/padrão</h3>
+              <p>O GGUF escolhido aqui passa a ser o padrão das novas conversas.</p>
+              <label class="control-field">Modelo padrão<select id="agentModelSelect"></select></label>
+              <div class="control-inline">
+                <button class="action-button" id="agentApplyModelBtn" type="button">Aplicar modelo padrão</button>
+                <button class="action-button secondary" id="agentRefreshPolicyBtn" type="button">Atualizar política</button>
+              </div>
+              <p class="control-error" id="agentModelStatus" role="status" aria-live="polite"></p>
+            </div>
+            <div class="control-card">
+              <h3>Comportamento</h3>
+              <label class="setting-row"><span><strong>Exploração paralela em planos</strong><small>Aplica-se à pré-visualização de planos, não altera a conversa comum</small></span><input type="checkbox" id="parallelToggle"></label>
+              <label class="setting-row"><span><strong>Confirmação de consultas de leitura</strong><small>Sempre obrigatória no modo supervisor</small></span><input type="checkbox" id="confirmToolsToggle" checked disabled></label>
+              <label class="setting-row"><span><strong>Subagente de visão</strong><small>Sem serviço de visão neste runtime</small></span><input type="checkbox" id="visionToggle" disabled></label>
+              <label class="setting-row"><span><strong>Memória entre sessões</strong><small>Não há backend de memória compartilhada</small></span><input type="checkbox" id="crossSessionToggle" disabled></label>
+            </div>
+            <div class="control-card control-card--disabled">
+              <h3>Navegador e sites permitidos</h3>
+              <label class="setting-row"><span><strong>Busca na web</strong><small>O renderer não abre conexões externas</small></span><input type="checkbox" id="webSearchToggle" disabled></label>
+              <label class="setting-row"><span><strong>Dados de navegador</strong><small>Leitura de cookies/histórico indisponível</small></span><input type="checkbox" id="browserDataToggle" disabled></label>
+              <label class="control-field">Sites permitidos<input id="allowedSitesInput" type="text" disabled placeholder="Indisponível neste runtime"></label>
+            </div>
+          </div>
+          <div class="control-card">
+            <h3>Revisão de comandos</h3>
+            <p>Regras lidas do registro de ferramentas. Nenhum comando de shell é aceito pelo renderer.</p>
+            <div class="control-list" id="agentPolicyList" aria-live="polite"></div>
+            <p class="control-error" id="agentPolicyStatus" role="status" aria-live="polite"></p>
+          </div>
+          <div class="control-card">
+            <h3>Pré-visualização de plano</h3>
+            <label class="control-field">Tarefa<textarea id="agentPlanInput" rows="3" maxlength="4000" placeholder="Descreva a tarefa para o motor de raciocínio"></textarea></label>
+            <div class="control-inline"><button class="action-button secondary" id="agentPlanBtn" type="button">Gerar plano</button></div>
+            <pre class="control-note" id="agentPlanOutput">Nenhum plano gerado.</pre>
+            <p class="control-error" id="agentPlanStatus" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="view info-view" id="sessionsView" hidden>
+        <div class="info-panel sessions-panel" aria-labelledby="sessionsTitle">
+          <button class="panel-close" type="button" data-close-panel aria-label="Fechar painel" title="Fechar painel e voltar à conversa">×</button>
+          <div class="section-kicker">HISTÓRICO · RAMIFICAÇÃO</div>
+          <h2 id="sessionsTitle">Sessões</h2>
+          <p>Ramifique, renomeie, arquive e restaure conversas. Sessões arquivadas saem da barra lateral, mas permanecem registradas no histórico.</p>
+          <label class="setting-row"><span><strong>Renomeação automática ao ramificar</strong><small>A nova sessão recebe um título com data e hora da ramificação</small></span><input type="checkbox" id="autoRenameBranchToggle"></label>
+          <div class="session-toolbar">
+            <button class="action-button secondary" id="refreshSessionsBtn" type="button">Atualizar lista</button>
+            <label class="session-field">Novo título
+              <input id="sessionRenameInput" type="text" maxlength="120" placeholder="Título da sessão selecionada">
+            </label>
+            <button class="action-button secondary" id="renameSessionBtn" type="button">Renomear</button>
+          </div>
+          <div class="session-actions">
+            <button class="action-button" id="branchSessionBtn" type="button">Ramificar sessão</button>
+            <button class="action-button secondary" id="archiveSessionBtn" type="button">Arquivar</button>
+            <button class="action-button secondary" id="restoreSessionBtn" type="button">Restaurar</button>
+          </div>
+          <p class="session-status" id="sessionStatus" role="status" aria-live="polite">Selecione uma sessão na lista.</p>
+          <div class="session-list" id="sessionList" aria-live="polite"><div class="empty-state">Carregando sessões...</div></div>
+        </div>
+      </section>
+
+      <section class="view info-view" id="developerView" hidden>
+        <div class="info-panel control-panel" aria-labelledby="developerPanelTitle">
+          <button class="panel-close" type="button" data-close-panel aria-label="Fechar painel" title="Fechar painel e voltar à conversa">×</button>
+          <div class="section-kicker">DIFF · EXECUÇÃO</div>
+          <h2 id="developerPanelTitle">Desenvolvedor</h2>
+          <p>Visualize diffs colados localmente e confira a política de execução. Perfis de shell permanecem bloqueados porque todos os processos usam <code>shell:false</code>.</p>
+          <div class="control-grid">
+            <div class="control-card">
+              <h3>Layout de diff</h3>
+              <p>O texto é processado apenas nesta janela; nenhum arquivo é alterado.</p>
+              <label class="control-field">Diff unificado<textarea id="diffInput" rows="6" maxlength="120000" placeholder="@@ -1,4 +1,4 @@&#10;-antes&#10;+depois"></textarea></label>
+              <label class="control-field">Layout<select id="diffLayoutSelect"><option value="unified">Unificado</option><option value="side-by-side">Lado a lado</option></select></label>
+              <div class="control-inline">
+                <button class="action-button" id="renderDiffBtn" type="button">Renderizar diff</button>
+                <button class="action-button secondary" id="diffPrevHunkBtn" type="button">Bloco anterior</button>
+                <button class="action-button secondary" id="diffNextHunkBtn" type="button">Próximo bloco</button>
+              </div>
+              <p class="control-error" id="diffStatus" role="status" aria-live="polite"></p>
+              <div class="diff-preview" id="diffOutput" aria-live="polite"><p class="empty-state">Cole um diff unificado para visualizar.</p></div>
+            </div>
+            <div class="control-card control-card--disabled">
+              <h3>Shell e perfis</h3>
+              <p>PowerShell e CMD não são aceitos como executores pelo runtime atual.</p>
+              <label class="control-field">Perfil<select id="shellProfileSelect" disabled><option value="powershell">PowerShell</option><option value="cmd">CMD</option></select></label>
+              <label class="control-field">Comando<input id="shellCommandInput" type="text" disabled placeholder="Indisponível neste runtime"></label>
+              <button class="action-button secondary" id="shellRunBtn" type="button" disabled>Executar (indisponível)</button>
+              <p class="control-error" id="shellPolicyStatus" role="status" aria-live="polite"></p>
+            </div>
+            <div class="control-card">
+              <h3>Política de execução</h3>
+              <p>Valores conservadores lidos do registro de ferramentas.</p>
+              <div class="control-list" id="developerPolicyList" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view info-view" id="mcpView" hidden>
+        <div class="info-panel control-panel" aria-labelledby="mcpPanelTitle">
+          <button class="panel-close" type="button" data-close-panel aria-label="Fechar painel" title="Fechar painel e voltar à conversa">×</button>
+          <div class="section-kicker">SERVIDOR DE FERRAMENTAS</div>
+          <h2 id="mcpPanelTitle">MCP</h2>
+          <p id="mcpState" role="status" aria-live="polite">Estado do broker: verificando...</p>
+          <div class="control-grid">
+            <div class="control-card">
+              <h3>Ferramentas disponíveis</h3>
+              <ul class="mcp-tool-list" id="mcpToolList"><li>Carregando...</li></ul>
+            </div>
+            <div class="control-card">
+              <h3>Escopos autorizados</h3>
+              <ul class="mcp-tool-list" id="mcpScopeList"><li>Carregando...</li></ul>
+            </div>
+          </div>
+          <div class="control-card">
+            <h3>Conectores e modelos</h3>
+            <p>Este runtime possui um único conector filesystem, somente leitura. Modelos ajudam a revisar uma configuração manual; a validação usa a mesma AccessPolicy do aplicativo e não inicia servidores adicionais.</p>
+            <button class="action-button secondary" id="mcpTemplateBtn" type="button">Carregar modelo de arquivos</button>
+            <label class="control-field">Configuração MCP (JSON)<textarea id="mcpConfigInput" rows="10" maxlength="20000" placeholder="{ &quot;mcpServers&quot;: { ... } }" spellcheck="false"></textarea></label>
+            <div class="control-inline"><button class="action-button" id="mcpValidateBtn" type="button">Validar configuração</button></div>
+            <p class="control-error" id="mcpValidationStatus" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="view info-view" id="settingsView" hidden>
+        <div class="info-panel settings-panel">
+          <button class="panel-close" type="button" data-close-panel aria-label="Fechar painel" title="Fechar painel e voltar à conversa">×</button>
+          <div class="section-kicker">PREFERÊNCIAS</div>
+          <h2>Preferências de trabalho</h2>
+          <p>Escolha o nível de esforço padrão usado pelo ORION nas conversas.</p>
+          <label class="setting-row"><span><strong>Nível de esforço</strong><small>Equilibra rapidez, profundidade de análise e tamanho das respostas</small></span><select id="effortSettingsSelect"><option value="leve">Leve</option><option value="equilibrado">Equilibrado</option><option value="forte">Forte</option><option value="maximo">Máximo</option></select></label>
+          <div class="settings-divider"></div>
+          <h2>Conforto visual</h2>
+          <p>Personalize a leitura. O padrão usa fundo escuro, texto claro e tipografia ampliada.</p>
+          <label class="setting-row"><span><strong>Superfície</strong><small>Deep Dark é o padrão; Grafite mantém contraste alto com tons neutros</small></span><select id="surfaceToneSelect"><option value="deep">Deep Dark</option><option value="graphite">Grafite</option></select></label>
+          <label class="setting-row"><span><strong>Barra lateral</strong><small>Recolhida mostra apenas ícones; o botão na barra restaura os rótulos</small></span><select id="sidebarModeSelect"><option value="expanded">Expandida</option><option value="compact">Recolhida</option></select></label>
+          <label class="setting-row"><span><strong>Tamanho do texto</strong><small>Escolha uma leitura mais confortável</small></span><select id="fontScaleSelect"><option value="1">Padrão (16 px)</option><option value="1.125">Grande (18 px)</option><option value="1.25">Extra grande (20 px)</option><option value="1.375">Muito grande (22 px)</option></select></label>
+          <label class="setting-row"><span><strong>Contraste elevado</strong><small>Preto mais profundo, branco mais forte e bordas claras</small></span><input type="checkbox" id="contrastToggle"></label>
+          <div class="setting-row"><span><strong>Servidor local</strong><small>Verificar se o Qwen e o MCP estão disponíveis</small></span><button class="action-button secondary" id="settingsReconnectBtn" type="button">Verificar</button></div>
+          <div class="setting-row"><span><strong>Pasta do projeto</strong><small>D:\ORION IA</small></span><button class="action-button secondary" id="settingsFolderBtn" type="button">Abrir pasta</button></div>
+          <div class="settings-footnote">As conversas e preferências são armazenadas localmente em D:\ORION IA.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="projectModal" hidden>
+    <section class="modal project-modal" role="dialog" aria-modal="true" aria-labelledby="projectModalTitle">
+      <button class="agent-modal-close" id="closeProjectModalBtn" type="button" aria-label="Fechar criação de projeto">×</button>
+      <div class="modal-kicker">NOVO PROJETO · ORION IA</div>
+      <h2 id="projectModalTitle">Criar novo projeto</h2>
+      <p>O projeto fica registrado no ORION. A pasta de trabalho é opcional e, quando informada, é autorizada somente após a confirmação deste formulário.</p>
+      <form id="projectForm">
+        <label class="project-field">Nome do projeto
+          <input id="projectName" type="text" maxlength="80" required placeholder="Ex.: Migração do catálogo">
+        </label>
+        <label class="project-field">Objetivo
+          <textarea id="projectObjective" rows="3" maxlength="2000" required placeholder="Descreva o resultado esperado"></textarea>
+        </label>
+        <label class="project-field">Pasta de trabalho (opcional)
+          <span class="project-folder-row">
+            <input id="projectWorkspacePath" type="text" maxlength="1000" readonly placeholder="Nenhuma pasta selecionada">
+            <button class="action-button secondary" id="chooseProjectFolderBtn" type="button">Escolher pasta</button>
+          </span>
+        </label>
+        <div class="project-permission-notice" id="projectScopeNotice">
+          <strong>Permissões de execução por sessão</strong>
+          <p>Se você escolher uma pasta, o ORION solicitará leitura e trabalho nela somente para esta conversa. Nenhuma operação destrutiva é concedida aqui; ela exige confirmação nativa separada. Cancelar ou fechar este modal não autoriza nenhuma pasta.</p>
+        </div>
+        <p class="project-error" id="projectModalError" role="alert" aria-live="polite"></p>
+        <div class="modal-actions">
+          <button class="action-button secondary" id="cancelProjectBtn" type="button">Cancelar</button>
+          <button class="action-button" id="submitProjectBtn" type="submit">Criar projeto</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="agentManagerModal" hidden>
+    <section class="modal agent-manager-modal" role="dialog" aria-modal="true" aria-labelledby="agentManagerTitle">
+      <button class="agent-modal-close" id="closeAgentManagerBtn" type="button" aria-label="Fechar gerenciador de agentes">×</button>
+      <div class="modal-kicker">ORION IA · CONFIGURACAO</div>
+      <h2 id="agentManagerTitle">Gerenciar agentes</h2>
+      <p>Crie, edite, ative, desative ou remova perfis. O cadastro fica salvo no disco D: e nao exige recompilar o aplicativo.</p>
+      <div class="agent-list" id="agentList"><div class="empty-state">Carregando agentes...</div></div>
+      <div class="agent-form-divider"></div>
+      <h3 id="agentFormTitle">Novo agente</h3>
+      <form id="agentForm">
+        <input id="agentFormId" type="hidden">
+        <label class="agent-field">Nome<input id="agentName" type="text" maxlength="48" required placeholder="Ex.: Programador"></label>
+        <label class="agent-field">Descricao<input id="agentDescription" type="text" maxlength="180" placeholder="Especialidade deste agente"></label>
+        <label class="agent-field">Instrucoes do agente<textarea id="agentInstructions" rows="5" maxlength="4000" required placeholder="Explique como este agente deve trabalhar..."></textarea></label>
+        <label class="agent-enabled-row"><input id="agentEnabled" type="checkbox" checked> Agente ativo e disponivel no seletor</label>
+        <div class="modal-actions">
+          <button class="action-button secondary" id="resetAgentFormBtn" type="button">Limpar</button>
+          <button class="action-button" type="submit">Salvar agente</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="destructiveModal" hidden>
+    <section class="modal destructive-modal" role="dialog" aria-modal="true" aria-labelledby="destructiveModalTitle">
+      <button class="agent-modal-close" id="closeDestructiveModalBtn" type="button" aria-label="Cancelar operação destrutiva">×</button>
+      <div class="modal-kicker">CONFIRMAÇÃO EXPLÍCITA</div>
+      <h2 id="destructiveModalTitle">Confirmar operação destrutiva</h2>
+      <p id="destructiveModalDetail">Revise exatamente o que será feito antes de continuar.</p>
+      <div class="tool-args" id="destructivePlanDetail"></div>
+      <div class="modal-actions"><button class="action-button secondary" id="cancelDestructiveBtn" type="button">Cancelar</button><button class="action-button danger" id="confirmDestructiveBtn" type="button">Confirmar e executar</button></div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="toolModal" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="toolModalTitle">
+      <div class="modal-kicker">CONSULTA AOS ARQUIVOS</div>
+      <h2 id="toolModalTitle">Autorizar ferramenta MCP?</h2>
+      <p id="toolModalDescription">O ORION solicitou uma consulta de leitura.</p>
+      <div class="tool-args" id="toolArgs"></div>
+      <div class="modal-actions"><button class="action-button secondary" id="denyToolBtn" type="button">Não permitir</button><button class="action-button" id="allowToolBtn" type="button">Permitir esta consulta</button></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </template>
+
+  <!-- Scripts legados mantidos apenas como referência; type=text/plain impede execução. -->
+  <script type="text/plain" src="src/renderer/project-modal.js"></script>
+  <script type="text/plain" src="src/renderer/session-panel.js"></script>
+  <script type="text/plain" src="src/renderer/agent-panel.js"></script>
+  <script type="text/plain" src="src/renderer/diff-view.js"></script>
+  <script type="text/plain" src="src/renderer/mcp-panel.js"></script>
+  <script type="text/plain" src="src/renderer/models-panel.js"></script>
+  <script type="text/plain" src="src/renderer/p0-core.js"></script>
+  <script type="text/plain" src="renderer.js"></script>
+  <script type="text/plain" src="src/renderer/p0-shell.js"></script>
+
+  <!-- Único script executado: a interface PRO. -->
+  <script src="src/renderer/plan-preview.js"></script>
+  <script src="src/renderer/pro-shell.js"></script>
+</body>
+</html>
