@@ -680,17 +680,23 @@ export class OllamaClient {
   }
 
   async chat(messages: any[], options: any = {}): Promise<any> {
-    const response = await fetch(`${this.baseURL}/api/chat`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: this.model,
-        messages: messages,
-        stream: false,
-        options: { ...this.defaultOptions, ...options },
-        tools: options.tools,
-      }),
-    });
+    let response: Response;
+    try {
+      response = await fetch(`${this.baseURL}/api/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: this.model,
+          messages: messages,
+          stream: false,
+          options: { ...this.defaultOptions, ...options },
+          tools: options.tools,
+        }),
+      });
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : 'connection failed';
+      throw new Error(`Ollama API error: ${detail}`, { cause: error });
+    }
 
     if (!response.ok) {
       throw new Error(`Ollama API error: ${response.statusText}`);
