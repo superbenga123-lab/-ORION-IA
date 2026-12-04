@@ -97,7 +97,16 @@ Se o ambiente não permitir executar algum teste, declare-o como não executado.
 
 ## 10. Versionamento e distribuição
 
-Não publique, instale ou promova um release sem validar a origem do build, a versão, os arquivos incluídos, os caminhos dos inicializadores e os testes relevantes. Mantenha artefatos antigos apenas quando forem necessários para histórico, rollback ou homologação. Não os remova sem confirmação e sem verificar que há substituto validado.
+O GitHub oficial é `https://github.com/superbenga123-lab/-ORION-IA.git`, branch principal `main`.
+
+- Não publicar diretamente em `main` durante o desenvolvimento. Usar branches `feature/`, `fix/`, `security/`, `refactor/`, `test/` ou `docs/`.
+- Integrar por Pull Request; não fazer merge automático, force push ou reescrita de histórico. Merge na `main` exige autorização expressa do responsável.
+- Antes de cada publicação, executar os gates: revisar diff, listar arquivos, verificar segredos e temporários, executar testes/type-check/lint aplicáveis e registrar limitações.
+- Manter `docs/PROJECT-STATUS.md` atualizado com fase, commits, branch, testes, pendências e próximos passos.
+- Confirmar o SHA remoto antes de afirmar que algo foi publicado.
+- Não publique, instale ou promova um release sem validar a origem do build, a versão, os arquivos incluídos, os caminhos dos inicializadores e os testes relevantes. Mantenha artefatos antigos apenas quando forem necessários para histórico, rollback ou homologação. Não os remova sem confirmação e sem verificar que há substituto validado.
+
+A política completa está em `docs/GITHUB-VERSIONING-POLICY.md`.
 
 ## 11. Relatório final
 
