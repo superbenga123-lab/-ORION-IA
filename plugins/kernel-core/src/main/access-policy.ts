@@ -225,7 +225,7 @@ export class AccessPolicy {
 
     checkStat(current, false);
     for (let i = 0; i < rest.length; i++) {
-      current = path.join(current, rest[i]);
+      current = path.join(current, rest[i]!);
       const isFinal = i === rest.length - 1;
       const allowMissing = isFinal && (operation === 'write' || operation === 'delete');
       const st = checkStat(current, allowMissing);

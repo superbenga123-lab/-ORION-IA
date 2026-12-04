@@ -11,6 +11,7 @@
     "jsx": "react-jsx",
     "jsxImportSource": "react",
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["node"],
     "composite": true,
     "tsBuildInfoFile": "./dist/main/tsconfig.tsbuildinfo"
   },

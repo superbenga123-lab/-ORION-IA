@@ -50,3 +50,5 @@ export type {
   FlagManifest,
   TelemetryEventManifest,
 } from './manifest.js';
+
+export type { PluginSDK } from './kernel.js';

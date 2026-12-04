@@ -1,13 +1,16 @@
-import { definePlugin } from '@orion-ia/kernel';
+import { definePlugin, type PluginManifest, type PluginSDK } from '@orion-ia/kernel';
 import { z } from 'zod';
 import { ToolBroker } from './tool-broker.js';
 import { MCPGateway } from './mcp-gateway.js';
+import type { MCPServerConfig } from './mcp-gateway.js';
 import { AccessPolicy } from './access-policy.js';
+import type { PermissionOperation } from './access-policy.js';
 import { FolderAccessManager } from './folder-access-manager.js';
+import type { FolderPermission } from './folder-access-manager.js';
 import { activate as activateModelProvider } from './model-provider.js';
-import { createModelProviderRegistry, ModelProviderRegistryExtensionPoint } from './model-provider-registry.js';
+import { createModelProviderRegistry } from './model-provider-registry.js';
 
-export const manifest = definePlugin({
+export const manifest: PluginManifest = definePlugin({
   name: 'kernel-core',
   version: '0.1.0',
   description: 'ORION IA Kernel Core — ACP tool provider, MCP gateway, access policy, folder access',
@@ -62,10 +65,10 @@ let mcpGatewayInstance: MCPGateway | null = null;
 let accessPolicyInstance: AccessPolicy | null = null;
 let folderAccessManagerInstance: FolderAccessManager | null = null;
 let modelProviderInstance: { provider: string; model: string } | null = null;
-let modelProviderRegistry: any = null;
+let modelProviderRegistry!: ReturnType<typeof createModelProviderRegistry>;
 
-export function activate(sdk: unknown) {
-  const { extensions, commands, contextKeys, flags, logger } = sdk as { extensions: unknown; commands: unknown; contextKeys: unknown; flags: unknown; logger: unknown };
+export function activate(sdk: PluginSDK) {
+  const { extensions, commands, contextKeys, flags, logger } = sdk;
 
   accessPolicyInstance = new AccessPolicy();
   folderAccessManagerInstance = new FolderAccessManager(accessPolicyInstance);
@@ -90,7 +93,7 @@ export function activate(sdk: unknown) {
       content: z.string(),
       encoding: z.string(),
     }),
-    handler: async ({ path, encoding = 'utf-8' }) => {
+    handler: async ({ path, encoding = 'utf-8' }: { path: string; encoding?: string }) => {
       const result = await toolBrokerInstance!.readFile(path, encoding);
       return { content: result.content, encoding: result.encoding };
     },
@@ -108,7 +111,7 @@ export function activate(sdk: unknown) {
       success: z.boolean(),
       path: z.string(),
     }),
-    handler: async ({ path, content, encoding = 'utf-8' }) => {
+    handler: async ({ path, content, encoding = 'utf-8' }: { path: string; content: string; encoding?: string }) => {
       const result = await toolBrokerInstance!.writeFile(path, content, encoding);
       return { success: result.success, path: result.path };
     },
@@ -130,7 +133,7 @@ export function activate(sdk: unknown) {
         modified: z.string().optional(),
       })),
     }),
-    handler: async ({ path, recursive = false }) => {
+    handler: async ({ path, recursive = false }: { path: string; recursive?: boolean }) => {
       const result = await toolBrokerInstance!.listDirectory(path, recursive);
       return { entries: result.entries };
     },
@@ -147,7 +150,7 @@ export function activate(sdk: unknown) {
       success: z.boolean(),
       path: z.string(),
     }),
-    handler: async ({ path, recursive = false }) => {
+    handler: async ({ path, recursive = false }: { path: string; recursive?: boolean }) => {
       const result = await toolBrokerInstance!.deleteFile(path, recursive);
       return { success: result.success, path: result.path };
     },
@@ -157,229 +160,251 @@ export function activate(sdk: unknown) {
     id: 'kernel-core-mcp',
     name: 'Kernel Core MCP Gateway',
     servers: [],
-    connect: async (serverConfig) => {
+    connect: async (serverConfig: MCPServerConfig) => {
       return mcpGatewayInstance!.connect(serverConfig);
     },
-    disconnect: async (serverId) => {
+    disconnect: async (serverId: string) => {
       return mcpGatewayInstance!.disconnect(serverId);
     },
     listTools: async () => {
       return mcpGatewayInstance!.listTools();
     },
-    callTool: async (serverId, toolName, args) => {
+    callTool: async (serverId: string, toolName: string, args: Record<string, unknown>) => {
       return mcpGatewayInstance!.callTool(serverId, toolName, args);
     },
   });
 
   extensions.contribute('acp/accessPolicy', 'kernel-core', {
     id: 'kernel-core-access-policy',
-    validatePath: (path, operation) => accessPolicyInstance!.validatePath(path, operation),
-    validateDestructiveOperation: (path) => accessPolicyInstance!.validateDestructiveOperation(path),
-    isProtectedPath: (path) => accessPolicyInstance!.isProtectedPath(path),
+    validatePath: (path: string, operation: PermissionOperation) => accessPolicyInstance!.validatePath(path, operation),
+    validateDestructiveOperation: (path: string) => accessPolicyInstance!.validateDestructiveOperation(path),
+    isProtectedPath: (path: string) => accessPolicyInstance!.isProtectedPath(path),
   });
 
   extensions.contribute('acp/folderAccessManager', 'kernel-core', {
     id: 'kernel-core-folder-access',
-    authorizeFolder: (conversationId, folderPath, permissions) => folderAccessManagerInstance!.authorizeFolder(conversationId, folderPath, permissions),
-    revokeFolder: (conversationId, folderPath) => folderAccessManagerInstance!.revokeFolder(conversationId, folderPath),
-    getAuthorizedFolders: (conversationId) => folderAccessManagerInstance!.getAuthorizedFolders(conversationId),
-    checkAccess: (conversationId, folderPath, operation) => folderAccessManagerInstance!.checkAccess(conversationId, folderPath, operation),
+    authorizeFolder: (conversationId: string, folderPath: string, permissions: FolderPermission[]) => folderAccessManagerInstance!.authorizeFolder(conversationId, folderPath, permissions),
+    revokeFolder: (conversationId: string, folderPath: string) => folderAccessManagerInstance!.revokeFolder(conversationId, folderPath),
+    getAuthorizedFolders: (conversationId: string) => folderAccessManagerInstance!.getAuthorizedFolders(conversationId),
+    checkAccess: (conversationId: string, folderPath: string, operation: FolderPermission) => folderAccessManagerInstance!.checkAccess(conversationId, folderPath, operation),
   });
 
-  commands.defineCommand('kernel-core.toolBroker.enable', {
-    name: 'kernel-core.toolBroker.enable',
-    description: 'Enable tool broker',
-    schema: z.object({}),
-    handler: async () => {
+  commands.defineCommand(
+    'kernel-core.toolBroker.enable',
+    { name: 'kernel-core.toolBroker.enable', description: 'Enable tool broker', schema: z.object({}) },
+    async () => {
       flags.setFlag('kernel-core.toolBroker', true);
       contextKeys.defineContextKey('kernel-core.toolBroker.enabled', () => true);
       logger.info('Tool broker enabled');
-    },
-  });
+    }
+  );
 
-  commands.defineCommand('kernel-core.toolBroker.disable', {
-    name: 'kernel-core.toolBroker.disable',
-    description: 'Disable tool broker',
-    schema: z.object({}),
-    handler: async () => {
+  commands.defineCommand(
+    'kernel-core.toolBroker.disable',
+    { name: 'kernel-core.toolBroker.disable', description: 'Disable tool broker', schema: z.object({}) },
+    async () => {
       flags.setFlag('kernel-core.toolBroker', false);
       contextKeys.defineContextKey('kernel-core.toolBroker.enabled', () => false);
       logger.info('Tool broker disabled');
-    },
-  });
+    }
+  );
 
-  commands.defineCommand('kernel-core.mcpGateway.start', {
-    name: 'kernel-core.mcpGateway.start',
-    description: 'Start MCP gateway',
-    schema: z.object({}),
-    handler: async () => {
+  commands.defineCommand(
+    'kernel-core.mcpGateway.start',
+    { name: 'kernel-core.mcpGateway.start', description: 'Start MCP gateway', schema: z.object({}) },
+    async () => {
       await mcpGatewayInstance!.start();
       flags.setFlag('kernel-core.mcpGateway', true);
       contextKeys.defineContextKey('kernel-core.mcpGateway.running', () => true);
       logger.info('MCP gateway started');
-    },
-  });
+    }
+  );
 
-  commands.defineCommand('kernel-core.mcpGateway.stop', {
-    name: 'kernel-core.mcpGateway.stop',
-    description: 'Stop MCP gateway',
-    schema: z.object({}),
-    handler: async () => {
+  commands.defineCommand(
+    'kernel-core.mcpGateway.stop',
+    { name: 'kernel-core.mcpGateway.stop', description: 'Stop MCP gateway', schema: z.object({}) },
+    async () => {
       await mcpGatewayInstance!.stop();
       flags.setFlag('kernel-core.mcpGateway', false);
       contextKeys.defineContextKey('kernel-core.mcpGateway.running', () => false);
       logger.info('MCP gateway stopped');
-    },
-  });
+    }
+  );
 
-  commands.defineCommand('kernel-core.accessPolicy.validate', {
-    name: 'kernel-core.accessPolicy.validate',
-    description: 'Validate path access',
-    schema: z.object({
-      path: z.string(),
-      operation: z.enum(['read', 'write', 'delete', 'execute']),
-    }),
-    handler: async ({ path, operation }) => {
-      return accessPolicyInstance!.validatePath(path, operation);
+  commands.defineCommand(
+    'kernel-core.accessPolicy.validate',
+    {
+      name: 'kernel-core.accessPolicy.validate',
+      description: 'Validate path access',
+      schema: z.object({
+        path: z.string(),
+        operation: z.enum(['read', 'write', 'delete', 'execute']),
+      }),
     },
-  });
+    async (args) => {
+      const { path, operation } = args as { path: string; operation: 'read' | 'write' | 'delete' | 'execute' };
+      return accessPolicyInstance!.validatePath(path, operation);
+    }
+  );
 
   contextKeys.defineContextKey('kernel-core.toolBroker.enabled', () => flags.getFlag('kernel-core.toolBroker'));
   contextKeys.defineContextKey('kernel-core.mcpGateway.running', () => flags.getFlag('kernel-core.mcpGateway'));
-  contextKeys.defineContextKey('kernel-core.modelProvider.active', () => modelProviderInstance?.provider ?? 'none');
-  contextKeys.defineContextKey('kernel-core.modelProvider.model', () => modelProviderInstance?.model ?? 'none');
+  contextKeys.defineContextKey('kernel-core.modelProvider.active', () => (modelProviderInstance?.provider ?? 'none') as unknown as boolean);
+  contextKeys.defineContextKey('kernel-core.modelProvider.model', () => (modelProviderInstance?.model ?? 'none') as unknown as boolean);
 
-  commands.defineCommand('kernel-core.modelProvider.setProvider', {
-    name: 'kernel-core.modelProvider.setProvider',
-    description: 'Set active model provider',
-    schema: z.object({
-      provider: z.enum(['ollama', 'openai', 'anthropic', 'lmstudio']),
-    }),
-    handler: async ({ provider }) => {
-      modelProviderInstance = { provider, model: '' };
-      contextKeys.defineContextKey('kernel-core.modelProvider.active', () => provider);
-      contextKeys.defineContextKey('kernel-core.modelProvider.model', () => '');
-      logger.info(`Model provider set to ${provider}`);
+  commands.defineCommand(
+    'kernel-core.modelProvider.setProvider',
+    {
+      name: 'kernel-core.modelProvider.setProvider',
+      description: 'Set active model provider',
+      schema: z.object({
+        provider: z.enum(['ollama', 'openai', 'anthropic', 'lmstudio']),
+      }),
     },
-  });
+    async (args) => {
+      const { provider } = args as { provider: string };
+      modelProviderInstance = { provider, model: '' };
+      logger.info(`Model provider set to ${provider}`);
+    }
+  );
 
-  commands.defineCommand('kernel-core.modelProvider.setModel', {
-    name: 'kernel-core.modelProvider.setModel',
-    description: 'Set active model',
-    schema: z.object({
-      model: z.string(),
-    }),
-    handler: async ({ model }) => {
+  commands.defineCommand(
+    'kernel-core.modelProvider.setModel',
+    {
+      name: 'kernel-core.modelProvider.setModel',
+      description: 'Set active model',
+      schema: z.object({
+        model: z.string(),
+      }),
+    },
+    async (args) => {
+      const { model } = args as { model: string };
       if (!modelProviderInstance) {
         modelProviderInstance = { provider: 'ollama', model };
       } else {
         modelProviderInstance.model = model;
       }
-      contextKeys.defineContextKey('kernel-core.modelProvider.model', () => model);
       logger.info(`Model set to ${model}`);
-    },
-  });
+    }
+  );
 
-  commands.defineCommand('kernel-core.modelProvider.listProviders', {
-    name: 'kernel-core.modelProvider.listProviders',
-    description: 'List available model providers',
-    schema: z.object({}),
-    handler: async () => {
-      const extensions = sdk.extensions as any;
-      const providers = extensions.getImplementations('acp/modelProvider');
-      return Array.from(providers.entries()).map(([id, impl]) => ({
-        id,
-        name: impl.name,
-        models: impl.models,
-      }));
-    },
-  });
+  commands.defineCommand(
+    'kernel-core.modelProvider.listProviders',
+    { name: 'kernel-core.modelProvider.listProviders', description: 'List available model providers', schema: z.object({}) },
+    async () => {
+      const providers = sdk.extensions.getImplementations('acp/modelProvider');
+      return Array.from(providers.entries()).map(([id, impl]) => {
+        const provider = impl as { name?: string; models?: unknown };
+        return { id, name: provider.name, models: provider.models };
+      });
+    }
+  );
 
-  commands.defineCommand('kernel-core.modelProvider.listModels', {
-    name: 'kernel-core.modelProvider.listModels',
-    description: 'List models for active provider',
-    schema: z.object({}),
-    handler: async () => {
-      const extensions = sdk.extensions as any;
+  commands.defineCommand(
+    'kernel-core.modelProvider.listModels',
+    { name: 'kernel-core.modelProvider.listModels', description: 'List models for active provider', schema: z.object({}) },
+    async () => {
       const providerId = modelProviderInstance?.provider;
       if (!providerId) return [];
-      const providers = extensions.getImplementations('acp/modelProvider');
-      const provider = providers.get(providerId);
+      const providers = sdk.extensions.getImplementations('acp/modelProvider');
+      const provider = providers.get(providerId) as { models?: unknown[] } | undefined;
       return provider?.models || [];
-    },
-  });
+    }
+  );
 
-  commands.defineCommand('kernel-core.modelProviderRegistry.listProviders', {
-    name: 'kernel-core.modelProviderRegistry.listProviders',
-    description: 'List all registered model providers',
-    schema: z.object({}),
-    handler: async () => {
-      return modelProviderRegistry.getAll().map((p: any) => ({
+  commands.defineCommand(
+    'kernel-core.modelProviderRegistry.listProviders',
+    {
+      name: 'kernel-core.modelProviderRegistry.listProviders',
+      description: 'List all registered model providers',
+      schema: z.object({}),
+    },
+    async () => {
+      return modelProviderRegistry.getAll().map((p: { id: string; name: string; models: unknown }) => ({
         id: p.id,
         name: p.name,
         models: p.models,
       }));
-    },
-  });
+    }
+  );
 
-  commands.defineCommand('kernel-core.modelProviderRegistry.listModels', {
-    name: 'kernel-core.modelProviderRegistry.listModels',
-    description: 'List models for a provider',
-    schema: z.object({
-      providerId: z.string(),
-    }),
-    handler: async ({ providerId }) => {
+  commands.defineCommand(
+    'kernel-core.modelProviderRegistry.listModels',
+    {
+      name: 'kernel-core.modelProviderRegistry.listModels',
+      description: 'List models for a provider',
+      schema: z.object({
+        providerId: z.string(),
+      }),
+    },
+    async (args) => {
+      const { providerId } = args as { providerId: string };
       return modelProviderRegistry.listModels(providerId);
-    },
-  });
+    }
+  );
 
-  commands.defineCommand('kernel-core.modelProviderRegistry.testConnection', {
-    name: 'kernel-core.modelProviderRegistry.testConnection',
-    description: 'Test connection to a model provider',
-    schema: z.object({
-      providerId: z.string(),
-    }),
-    handler: async ({ providerId }) => {
+  commands.defineCommand(
+    'kernel-core.modelProviderRegistry.testConnection',
+    {
+      name: 'kernel-core.modelProviderRegistry.testConnection',
+      description: 'Test connection to a model provider',
+      schema: z.object({
+        providerId: z.string(),
+      }),
+    },
+    async (args) => {
+      const { providerId } = args as { providerId: string };
       return modelProviderRegistry.testConnection(providerId);
-    },
-  });
+    }
+  );
 
-  commands.defineCommand('kernel-core.modelProviderRegistry.setProvider', {
-    name: 'kernel-core.modelProviderRegistry.setProvider',
-    description: 'Set active model provider',
-    schema: z.object({
-      providerId: z.string(),
-    }),
-    handler: async ({ providerId }) => {
+  commands.defineCommand(
+    'kernel-core.modelProviderRegistry.setProvider',
+    {
+      name: 'kernel-core.modelProviderRegistry.setProvider',
+      description: 'Set active model provider',
+      schema: z.object({
+        providerId: z.string(),
+      }),
+    },
+    async (args) => {
+      const { providerId } = args as { providerId: string };
       modelProviderRegistry.setActiveProvider(providerId);
       logger.info(`Model provider set to ${providerId}`);
-    },
-  });
+    }
+  );
 
-  commands.defineCommand('kernel-core.modelProviderRegistry.setModel', {
-    name: 'kernel-core.modelProviderRegistry.setModel',
-    description: 'Set active model',
-    schema: z.object({
-      providerId: z.string(),
-      modelId: z.string(),
-    }),
-    handler: async ({ providerId, modelId }) => {
+  commands.defineCommand(
+    'kernel-core.modelProviderRegistry.setModel',
+    {
+      name: 'kernel-core.modelProviderRegistry.setModel',
+      description: 'Set active model',
+      schema: z.object({
+        providerId: z.string(),
+        modelId: z.string(),
+      }),
+    },
+    async (args) => {
+      const { providerId, modelId } = args as { providerId: string; modelId: string };
       modelProviderRegistry.setActiveModel(providerId, modelId);
       logger.info(`Model set to ${modelId} for provider ${providerId}`);
-    },
-  });
+    }
+  );
 
-  commands.defineCommand('kernel-core.modelProviderRegistry.getActive', {
-    name: 'kernel-core.modelProviderRegistry.getActive',
-    description: 'Get active provider and model',
-    schema: z.object({}),
-    handler: async () => {
+  commands.defineCommand(
+    'kernel-core.modelProviderRegistry.getActive',
+    {
+      name: 'kernel-core.modelProviderRegistry.getActive',
+      description: 'Get active provider and model',
+      schema: z.object({}),
+    },
+    async () => {
       const provider = modelProviderRegistry.getActiveProvider();
       const model = modelProviderRegistry.getActiveModel();
       return {
         provider: provider ? { id: provider.id, name: provider.name } : null,
         model: model ? { providerId: model.providerId, modelId: model.modelId } : null,
       };
-    },
-  });
+    }
+  );
 }

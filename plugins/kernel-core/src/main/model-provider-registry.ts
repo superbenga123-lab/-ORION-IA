@@ -1,6 +1,4 @@
 import { z } from 'zod';
-import { definePlugin, implementation } from '@orion-ia/kernel';
-import type { ModelProvider, ModelProviderConfig, ModelInfo } from './model-provider.js';
 
 export interface ModelProviderRegistry {
   register(provider: any): void;
@@ -64,11 +62,11 @@ export function createModelProviderRegistry() {
 
     getActiveProvider() {
       if (!activeProviderId) return undefined;
-      return this.providers.get(activeProviderId);
+      return providers.get(activeProviderId);
     },
 
     setActiveProvider(providerId: string) {
-      if (!this.providers.has(providerId)) {
+      if (!providers.has(providerId)) {
         throw new Error(`Provider ${providerId} not registered`);
       }
       activeProviderId = providerId;
@@ -80,7 +78,7 @@ export function createModelProviderRegistry() {
     },
 
     setActiveModel(providerId: string, modelId: string) {
-      if (!this.providers.has(providerId)) {
+      if (!providers.has(providerId)) {
         throw new Error(`Provider ${providerId} not registered`);
       }
       const provider = providers.get(providerId);
@@ -123,10 +121,3 @@ export function createModelProviderRegistry() {
     },
   };
 }
-
-export const ModelProviderRegistryExtensionPoint = {
-  name: 'orion/modelProviderRegistry',
-  type: 'exclusive' as const,
-  schema: z.any() as any,
-  description: 'Central registry for model providers',
-};

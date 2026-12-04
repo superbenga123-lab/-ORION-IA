@@ -84,7 +84,9 @@ export class FolderAccessManager {
   checkAccess(conversationId: string, folderPath: string, operation: FolderPermission): AccessCheckResult {
     const validation = this.accessPolicy.validatePath(folderPath, operation);
     if (!validation.allowed) {
-      return { allowed: false, reason: validation.reason };
+      return validation.reason === undefined
+        ? { allowed: false }
+        : { allowed: false, reason: validation.reason };
     }
 
     const normalizedPath = validation.normalizedPath!;
@@ -108,6 +110,11 @@ export class FolderAccessManager {
       reason: 'Folder not authorized for this conversation',
       requiredPermissions: [operation],
     };
+  }
+
+  private getAuthorization(conversationId: string, folderPath: string): FolderAuthorization | undefined {
+    const convAuths = this.authorizations.get(conversationId) || [];
+    return convAuths.find(a => a.folderPath === folderPath);
   }
 
   private pathMatches(authorizedPath: string, requestedPath: string): boolean {

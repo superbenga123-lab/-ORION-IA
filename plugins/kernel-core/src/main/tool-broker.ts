@@ -104,8 +104,8 @@ export class ToolBroker {
     const entries: DirectoryEntry[] = [];
 
     async function scanDir(dirPath: string, basePath: string) {
-      const entries = await fs.readdir(dirPath, { withFileTypes: true });
-      for (const entry of entries) {
+      const dirEntries = await fs.readdir(dirPath, { withFileTypes: true });
+      for (const entry of dirEntries) {
         const fullPath = `${dirPath}/${entry.name}`;
         const relPath = `${basePath}/${entry.name}`;
         let type: DirectoryEntry['type'] = 'file';
@@ -122,7 +122,13 @@ export class ToolBroker {
           // ignore stat errors, leave size/modified as undefined
         }
 
-        const dirEntry: DirectoryEntry = { name: entry.name, path: relPath, type, size, modified };
+        const dirEntry: DirectoryEntry = {
+          name: entry.name,
+          path: relPath,
+          type,
+          ...(size !== undefined ? { size } : {}),
+          ...(modified !== undefined ? { modified } : {}),
+        };
         entries.push(dirEntry);
 
         if (recursive && entry.isDirectory() && !entry.isSymbolicLink()) {
