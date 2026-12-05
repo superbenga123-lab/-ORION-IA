@@ -1,7 +1,63 @@
 # Índice de auditorias e especificações — ORION-IA
 
 **Repositório:** `superbenga123-lab/-ORION-IA`  
-**Referência atual (R02):** `main` em `ddd247387218655ea1014d24bfcf4ef16c2324e7` (2026-12-05 UTC). A referência R01 anterior (`5c9f466a...`) permanece registrada como baseline histórica.  
+**HEAD de main verificado nesta correção:** `409a751c7a802d72ca2e4fd52d7fe52d036c111d` (merge da PR #5; 2026-12-05T02:29:55Z).  
+**HEAD-base da auditoria estática R02:** `ddd247387218655ea1014d24bfcf4ef16c2324e7` (referência histórica, anterior à PR #5).  
+**HEAD da branch que originou a PR #5:** `d966897b2578c8c6ac26a294d24dd598505a4e3a`.  
+**Estado:** índice documental; não representa homologação operacional nem acesso ao checkout Windows.
+
+## 1. Histórico R00
+
+- A ordem técnica R00 foi recuperada do texto colado no histórico da conversa.
+- O conteúdo recuperado é uma ordem de trabalho, não um relatório final R00.
+- Não foi encontrado relatório autônomo completo da auditoria R00; nenhum original foi reconstruído ou presumido.
+
+## 2. Histórico R01
+
+- O relatório técnico R01 e os artefatos de revisão/coleta foram recuperados e registrados documentalmente.
+- A PR [#4](https://github.com/superbenga123-lab/-ORION-IA/pull/4) foi integrada à `main` no commit `ddd247387218655ea1014d24bfcf4ef16c2324e7` em 2026-12-05T01:57:48Z.
+- A integração documental não comprovou a coleta Windows nem executou novamente os 21 casos identificados na R01.
+- O HEAD `5c9f466a...` citado nos materiais R01 é referência histórica da inspeção daquela rodada, não o HEAD atual de `main`.
+
+## 3. Estado atual R02
+
+- A auditoria estática foi elaborada a partir do HEAD-base `ddd247387218655ea1014d24bfcf4ef16c2324e7`; o HEAD da branch original R02 antes do merge foi `d966897b2578c8c6ac26a294d24dd598505a4e3a`.
+- **A PR [#5](https://github.com/superbenga123-lab/-ORION-IA/pull/5) foi mesclada no GitHub** em 2026-12-05T02:29:55Z pelo commit `409a751c7a802d72ca2e4fd52d7fe52d036c111d`. Seu estado atual é `closed / merged`. Esse merge já existia quando esta correção começou; não foi executado nem revertido por esta correção.
+- O parecer preliminar informado pelo responsável foi **APROVADO COM RESSALVAS — DOCUMENTAÇÃO**. Ele não constitui aprovação operacional.
+- As conclusões estáticas permanecem: Electron ativo CommonJS; integração do Kernel TypeScript no boot não confirmada; diferenças de segurança entre CJS e TS; editor profissional não implementado; llama-server CPU-only nesta configuração; NVIDIA NIM remoto; provedores adicionais registrados, mas não expostos pela UI/Main; 31 casos identificados e nenhum executado na R02.
+- O checkout Windows continua não acessado. Branch, HEAD, remotes, status, versões, processos, portas, hardware, driver e VRAM locais seguem desconhecidos.
+- Artefatos R02: `00` resumo, `01` escopo, `02` inventário e relatório técnico, `03` arquitetura, `04` interface, `05` servidor local, `06` provedores, `07` GPU/NVIDIA, `08` segurança, `09` testes, `10` plano técnico, `11` manifesto SHA-256 e `12` plano de validação Windows.
+- O manifesto atualizado lista 15 artefatos (13 documentos R02, índice e status); exclui somente o próprio manifesto para evitar autorreferência.
+
+## 4. Pendências que continuam abertas
+
+- Revisão independente da correção documental e do plano Windows.
+- Coleta de estado do checkout Windows: raiz, branch, HEAD, remote, status staged/unstaged/untracked/ignored e versões de ferramentas.
+- Verificação local de binários, modelo GGUF, MCP, processos, portas e GPU/driver/VRAM.
+- Execução futura dos testes unitários seguros somente após preflight, autorização e registro de logs/exit codes; os quatro casos E2E continuam bloqueados pelo harness CDP externo.
+- Homologação real de Electron safeStorage/DPAPI, servidor llama-server, MCP, instalação, GPU e provedores permanece não executada.
+- Nenhuma conclusão estática deve ser convertida em afirmação de funcionamento operacional.
+
+## 5. Próximos gates autorizados
+
+1. Revisão documental independente da branch/PR desta correção.
+2. Após autorização explícita, executar somente a coleta Windows de leitura descrita em `12-PLANO-VALIDACAO-WINDOWS.md`.
+3. Após inspeção do estado coletado e autorização separada, executar os testes unitários de baixo risco em ambiente temporário, sem instalar dependências.
+4. Qualquer acesso a credenciais, safeStorage/DPAPI real, provedores externos, serviços pagos, inicialização/encerramento de processos, GPU, instalação ou testes E2E exige gate/autorização adicional.
+5. Não iniciar implementação, alteração de dependências, instalação de drivers/modelos/binários, alteração de credenciais, merge automático ou R03. REIA permanece desativada.
+
+---
+
+## Arquivo histórico preservado — índice anterior à correção R02
+
+O registro anterior foi mantido abaixo. HEADs, estados e pendências nele citados são snapshots históricos das respectivas rodadas, não o estado atual do repositório.
+
+---
+
+# Índice de auditorias e especificações — ORION-IA
+
+**Repositório:** `superbenga123-lab/-ORION-IA`  
+**Base histórica examinada pela auditoria R02:** `main` em `ddd247387218655ea1014d24bfcf4ef16c2324e7` (2026-12-05 UTC); esse SHA não é o HEAD atual da `main`. A referência R01 anterior (`5c9f466a...`) permanece registrada como baseline histórica.  
 **Estado:** inventário de documentos e evidências recuperadas; não representa homologação local.
 
 ## Inventário
@@ -36,7 +92,7 @@
 4. Revisor independente examina os arquivos no PR e depois os logs locais.
 5. R01 permanece aberta até checkout, 21 resultados reais e revisão independente serem consolidados.
 
-**REIA: DESATIVADA. Implementação do produto: NÃO AUTORIZADA. R02: NÃO INICIADA.**
+**Registro histórico daquele momento:** REIA DESATIVADA; implementação do produto NÃO AUTORIZADA; R02 ainda NÃO INICIADA naquele registro.
 
 
 ---
@@ -49,7 +105,7 @@ Em 2026-12-05, a PR [#4](https://github.com/superbenga123-lab/-ORION-IA/pull/4) 
 
 | Rodada/tema | Documento/artefato | Caminho | Data/ref. | Estado | Evidências disponíveis | Pendências |
 |---|---|---|---|---|---|---|
-| R02 | Resumo executivo | `docs/auditorias/R02/00-RESUMO-EXECUTIVO.md` | 2026-12-05; main `ddd247387218655ea1014d24bfcf4ef16c2324e7` | PARCIAL — auditoria estática remota | 536 blobs/73 diretórios inventariados; principais achados P1/P2/P3 | Revisão independente; execução local/Windows |
+| R02 | Resumo executivo | `docs/auditorias/R02/00-RESUMO-EXECUTIVO.md` | 2026-12-05; base histórica R02 `ddd247387218655ea1014d24bfcf4ef16c2324e7` | PARCIAL — auditoria estática remota | 536 blobs/73 diretórios inventariados; principais achados P1/P2/P3 | Revisão independente; execução local/Windows |
 | R02 | Escopo, método e limites | `docs/auditorias/R02/01-ESCOPO-METODO-LIMITACOES.md` | 2026-12-05 | DOCUMENTADO | Profundidade de leitura e limites explicitados | Validar estado do checkout e recursos locais |
 | R02 | Inventário completo da árvore | `docs/auditorias/R02/02-INVENTARIO-ARQUIVOS.tsv` | 2026-12-05 | 536 entradas; 74 CONTENT_SELECTED, 103 METADATA_ONLY, 21 BINARY_METADATA_ONLY, 338 ARCHIVE_METADATA_ONLY | Caminhos, bytes, Git blob SHA, profundidade de inspeção | Não equivale à leitura semântica de todos os arquivos |
 | R02 | Relatório técnico | `docs/auditorias/R02/02-RELATORIO-TECNICO.md` | 2026-12-05 | PARCIAL — componentes críticos examinados estaticamente | Startup, CJS, Kernel TS, segurança, persistência, build e gaps | Auditoria completa do restante do código e runtime |
@@ -77,3 +133,4 @@ Em 2026-12-05, a PR [#4](https://github.com/superbenga123-lab/-ORION-IA/pull/4) 
 
 
 | R02 | Manifesto SHA-256 dos artefatos | `docs/auditorias/R02/11-INTEGRIDADE-SHA256.md` | 2026-12-05 | CALCULADO E REGISTRADO | SHA-256 UTF-8 e Git blob SHA dos 14 documentos/índice/status publicados | O manifesto não inclui o próprio hash para evitar autorreferência; Git blob SHA do próprio arquivo permite sua verificação no commit. |
+
