@@ -2,6 +2,46 @@
 
 Última atualização: 2026-12-04
 
+## Checkpoint — ciclo de vida de credenciais e rollback local/nuvem
+
+Atualizado em 2026-12-04. Implementação preparada na branch
+`security/cloud-credential-lifecycle-20261204`, baseada na `main`
+(`f0e0100ee1d98f3d58691b143ff7038d0009f056`). Esta etapa ainda não foi
+integrada à `main`.
+
+- `CloudProviderService.saveProvider()` valida a credencial candidata sem
+  modificar o estado de autenticação efetivo, persiste antes de atualizar
+  `sessionKeys` e revoga autorizações antigas após uma rotação confirmada.
+- A remoção do provedor persiste primeiro e só depois limpa credencial em
+  memória, autenticação, autorizações e consentimento histórico daquele provedor.
+- `revokeRemoteAuthorization()` remove entradas do Map; `dispose()` limpa
+  os mapas e chaves em memória.
+- `cloud-provider-transition.cjs` coordena retorno local em duas fases:
+  preserva a autorização somente durante a janela de rollback e revoga após
+  confirmar o runtime local. A restauração remota continua exigindo autorização
+  válida da sessão atual.
+- Mensagens de erro do serviço e da camada principal mascaram chaves conhecidas
+  inclusive quando aparecem sem o prefixo `Bearer`. Falhas de descriptografia
+  são registradas sem copiar a mensagem interna do backend.
+- Novo teste direcionado:
+  `05-APLICACAO/tests/cloud-provider-lifecycle-security.test.cjs`
+  (14 cenários com `safeStorage` simulado e diretório temporário).
+
+**Validação desta etapa:** os testes foram adicionados, mas ainda não foram
+executados. A sessão de trabalho tem acesso de leitura/escrita ao GitHub, porém
+não dispõe de checkout local do repositório; a tentativa de `git ls-remote`
+falhou por resolução DNS de `github.com`, e a árvore atual não contém workflow
+GitHub Actions para execução remota. O runtime Node local está disponível, mas
+os arquivos privados da branch não estão montados no ambiente de execução.
+
+**Pendências:** executar `node --test
+05-APLICACAO/tests/cloud-provider-lifecycle-security.test.cjs` e o teste
+`05-APLICACAO/tests/local-first-session-consent.test.cjs` em checkout da branch;
+validar o pacote instalado no Windows com `safeStorage` real, permissões e
+diretório `%LOCALAPPDATA%\ORION IA\Installed`; revisar logs e backups JSON;
+integrar por Pull Request após os testes. Nenhuma alteração foi feita em
+`json-store.cjs` ou no runtime local.
+
 ## Fase atual
 
 Estabilização do núcleo (`plugins/kernel-core`) e implantação do processo permanente de versionamento e publicação no GitHub. Etapa F1 concluída: boot local-first e autorização remota por sessão.
