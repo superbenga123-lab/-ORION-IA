@@ -96,3 +96,5 @@ Esses resultados são declarações documentadas de etapas anteriores, não exec
 ## 8. Resultado da R02
 
 Sem comandos de build/test, sem Node/pnpm local e sem Electron Windows, não há exit codes nem logs. Não classificar qualquer linha desta matriz como PASS. A execução operacional deve ser uma etapa separada após revisão documental, com perfil temporário, artefatos isolados e redaction dos logs.
+
+- Root package também declara check:plugin-isolation → node scripts/check-plugin-isolation.mjs; esse alvo não consta entre os 5 scripts versionados. O comando não pode ser considerado disponível no snapshot.
