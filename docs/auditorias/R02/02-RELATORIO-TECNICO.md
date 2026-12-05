@@ -201,3 +201,36 @@ Nenhum P0 foi demonstrado. A lista detalhada e plano de correção estão em `10
 ### 2.2 Script declarado, arquivo ausente
 
 O root package declara `check:plugin-isolation: node scripts/check-plugin-isolation.mjs`, mas a árvore rastreada contém apenas cinco scripts em `scripts/` e não contém `scripts/check-plugin-isolation.mjs`. O comando declarado é, portanto, não reproduzível a partir do snapshot rastreado sem esse arquivo ou outra etapa de provisionamento. Classificação P1 para governança de qualidade do monorepo; não prova quebra do pacote Electron independente.
+
+
+## 10. Localizadores de evidência por linha
+
+As linhas abaixo referem-se aos arquivos de código na referência `main@ddd247387218655ea1014d24bfcf4ef16c2324e7`, não às linhas dos documentos R02. São pontos de entrada para a revisão; não substituem leitura do bloco completo.
+
+| Tema/afirmação | Arquivo e linhas | Uso na análise |
+|---|---|---|
+| Entry point CommonJS, runtime context, paths de servidor/modelo/MCP | `01-INTERFACE/main.js:1-80` | Imports Electron/CJS, runtime context, porta 8081, caminho llama-server e MCP. |
+| Inicialização de serviços ativos | `01-INTERFACE/main.js:402-420` | FolderAccessManager → WriteService → ToolBroker; LocalRuntimeController.startAtLaunch(). |
+| Features habilitadas/desabilitadas | `01-INTERFACE/main.js:455-510` | chat stream/cancel, NVIDIA NIM, GPU offload false, voz/web/billing etc. false. |
+| Isolamento BrowserWindow e bloqueio de navegação | `01-INTERFACE/main.js:765-800` | contextIsolation, nodeIntegration, sandbox, webSecurity, deny new window e navegação externa. |
+| IPC confiável e workspace | `01-INTERFACE/main.js:930-1010` | valida sender/frame/url, valida raiz de workspace e permissões de pasta read-only no picker. |
+| Single-instance, boot e shutdown | `01-INTERFACE/main.js:2554-2625` | lock, whenReady, iniciar runtime, before-quit, stop de brokers/servidor e watchdog. |
+| Bridge allowlisted da shell PRO | `01-INTERFACE/preload.js:1-180` | contextBridge e métodos nomeados, provider bridge e chat bridge; não expõe ipcRenderer cru. |
+| Apenas local/NVIDIA e provider select | `01-INTERFACE/src/renderer/pro-shell.js:35`, `4097-4176` | PROVIDER_IDS e chamadas providerSelect para NVIDIA. |
+| Flags/status GPU | `01-INTERFACE/main.js:455-510` e `930-933` | gpuOffload false, gpuLayers 0, metricsAvailable false. |
+| Startup/shutdown efetivo de serviços | `05-APLICACAO/services/nucleo/composition.cjs:80-97` e `01-INTERFACE/main.js:402-420` | Composition Root criado e chamado pelos fluxos CJS. |
+| MCP child env CJS | `05-APLICACAO/services/mcp-host.cjs:28-42` | buildChildEnv() com filtro/allowlist; comparar com TS. |
+| Validação léxica de componentes/caminhos | `05-APLICACAO/services/access-policy.cjs:144-177` | validComponent, sensitiveName, pathKey, samePath e inside; o restante do arquivo contém validações físicas adicionais. |
+| Primitivas de hash/identidade/escrita | `05-APLICACAO/services/write-service.cjs:96-167` | parsing de paths, containment, identity/snapshot, SHA-256, expected hash, encoding. Operações de commit/backups/audit/recovery estão no restante do serviço. |
+| Kernel TS ToolBroker | `plugins/kernel-core/src/main/tool-broker.ts:1-150` | writeFile usa fs.writeFile direto; delete usa fs.rm/unlink direto, além de read/list. |
+| Kernel TS MCP Gateway | `plugins/kernel-core/src/main/mcp-gateway.ts:29-60` | spawn(config.command, config.args) e env herdado de process.env. |
+| Kernel TS FolderAccessManager | `plugins/kernel-core/src/main/folder-access-manager.ts:19-55` e `110-120` | autorizações em memória e match de caminhos. |
+| llama-server readiness/status | `06-SERVIDOR-LOCAL/process-supervisor.cjs:115-205` | probe de health, healthInfo, readiness loop e métricas null por padrão. |
+| llama-server spawn, args e ambiente | `06-SERVIDOR-LOCAL/process-supervisor.cjs:280-335` | loopback, porta, threads, n-gpu-layers 0, token e process.env herdado. |
+| HTTP API local permitida e auth | `06-SERVIDOR-LOCAL/http-client.cjs:1-75` e `280-345` | allowlist de operações, base URL loopback, limites, Bearer, reject redirects, timeouts e endpoints. |
+| Testes ativos de provider/credencial | `05-APLICACAO/tests/cloud-provider-lifecycle-security.test.cjs:88-379` | 14 cenários; fixtures usam fakeSafeStorage/fetch mock. |
+| Testes ativos local-first/consent | `05-APLICACAO/tests/local-first-session-consent.test.cjs:99-241` | 7 cenários; runtime/provider mockado. |
+| Testes Kernel TS provider | `plugins/kernel-core/src/main/model-provider.test.ts:16-109` | 6 declarações it(). |
+| E2E e CDP | `e2e/app.spec.ts:3-94`, `playwright.config.ts:9-20`, `e2e/electron-setup.ts:1-28` | quatro testes, fullyParallel e conexão CDP a localhost:9222. |
+
+**Cuidado com escopo:** um range identifica a região onde o comportamento foi localizado. Quando a tabela diz “restante do serviço”, “demais operações” ou “restante do arquivo”, a revisão do revisor deve seguir as chamadas/implementações relacionadas em vez de tratar o range curto como prova isolada do pipeline completo.
