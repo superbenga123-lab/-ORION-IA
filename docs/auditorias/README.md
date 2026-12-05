@@ -74,3 +74,6 @@ Em 2026-12-05, a PR [#4](https://github.com/superbenga123-lab/-ORION-IA/pull/4) 
 **Próxima etapa:** revisão independente da R02 no PR; depois, coleta do checkout Windows e homologação segura. Não iniciar implementação do produto ou R03 sem autorização expressa.
 
 **REIA: DESATIVADA. R02: PARCIAL / REVIEW REQUIRED.**
+
+
+| R02 | Manifesto SHA-256 dos artefatos | `docs/auditorias/R02/11-INTEGRIDADE-SHA256.md` | 2026-12-05 | PENDENTE DE CÁLCULO FINAL ANTES DA PUBLICAÇÃO | SHA-256 UTF-8 e Git blob SHA dos 14 documentos/índice/status publicados | O manifesto não inclui o próprio hash para evitar autorreferência; SHA do próprio arquivo é obtido por GitHub blob/commit. |
