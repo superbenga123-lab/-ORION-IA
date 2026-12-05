@@ -317,12 +317,28 @@ test('rollback nao restaura nuvem se a autorizacao tiver sido revogada; falha fe
 
   await assert.rejects(
     () => transition.enterLocalModeTransactional(),
-    /REMOTE_CONSENT_REQUIRED|autorizacao/
+    /REMOTE_CONSENT_REQUIRED|privacidade|autorizar/
   );
   assert.equal(cloudRestoreCalls, 0);
   assert.equal(cloud.service.getActiveRuntime(), null);
   assert.equal(cloud.service.hasRemoteConsent('nvidia', REMOTE_MODEL), false);
   assert.equal(cloud.service.remoteAuthorizations.size, 0);
+});
+
+
+test('falha ao persistir a remocao preserva credencial e autorizacao em memoria', async (t) => {
+  const cloud = fixture(t);
+  await saveKey(cloud.service, OLD_KEY);
+  grantRemote(cloud.service);
+  const before = cloud.store.read(cloud.file, null);
+
+  cloud.failNextWrite();
+  assert.throws(() => cloud.service.removeProvider('nvidia'), /simulated JSON persistence failure/);
+
+  assert.deepEqual(cloud.store.read(cloud.file, null), before);
+  assert.equal(cloud.service._getStoredKey('nvidia'), OLD_KEY);
+  assert.equal(cloud.service.getActiveRuntime().apiKey, OLD_KEY);
+  assert.equal(cloud.service.hasRemoteConsent('nvidia', REMOTE_MODEL), true);
 });
 
 test('dispose remove todas as autorizacoes, chaves e estados de autenticacao em memoria', async (t) => {
