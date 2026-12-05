@@ -110,6 +110,9 @@ const { createMcpConsole } = require('./src/main/services/mcp-console.cjs');
 const { createCompositionRoot } = require(app.isPackaged
   ? path.join(process.resourcesPath, '05-APLICACAO', 'services', 'nucleo', 'composition.cjs')
   : path.join(PROJECT_ROOT, '05-APLICACAO', 'services', 'nucleo', 'composition.cjs'));
+const { createCloudProviderTransition } = require(app.isPackaged
+  ? path.join(process.resourcesPath, '05-APLICACAO', 'services', 'cloud-provider-transition.cjs')
+  : path.join(PROJECT_ROOT, '05-APLICACAO', 'services', 'cloud-provider-transition.cjs'));
 
 // Estagio 1 — Composition Root. A ordem abaixo e a mesma do bloco original:
 // politica/workspace -> pastas/projetos/escrita -> broker/MCP -> catalogos ->
@@ -218,6 +221,13 @@ const {
   chatService
 } = composition;
 
+const cloudProviderTransition = createCloudProviderTransition({
+  cloudProviderService,
+  localRuntimeController,
+  isCloudModeActive,
+  sanitizeError: safeProviderError
+});
+
 const MODELS_DIRECTORY_VIEW = composition.modelsDirectoryView;
 const MULTIAGENT_ENABLED = composition.multiagentEnabled;
 MODELS_DIR = composition.modelsDir;
@@ -269,45 +279,11 @@ function assertNoActiveChat() {
   }
 }
 
-function captureCloudSnapshot() {
-  if (!isCloudModeActive()) return null;
-  const summary = cloudProviderService.getActiveSummary();
-  if (!summary || typeof summary.providerId !== 'string' || typeof summary.modelId !== 'string') return null;
-  return { providerId: summary.providerId, modelId: summary.modelId };
-}
-
-async function restoreCloudSnapshot(snapshot) {
-  if (!snapshot) return false;
-  cloudProviderService.restoreActiveModel(snapshot);
-  await localRuntimeController.enterCloudMode();
-  return true;
-}
-
 async function enterLocalModeTransactional() {
-  const snapshot = captureCloudSnapshot();
-  if (snapshot) cloudProviderService.useLocalModel();
-  try {
-    const result = await localRuntimeController.enterLocalMode();
-    return { result, snapshot, cloudDeactivated: Boolean(snapshot) };
-  } catch (error) {
-    let suffix = '';
-    if (snapshot && isCloudModeActive()) {
-      suffix = ' O provedor de nuvem ativado por uma solicitacao mais recente foi preservado.';
-    } else if (snapshot) {
-      try {
-        await restoreCloudSnapshot(snapshot);
-        suffix = ' O provedor de nuvem anterior foi restaurado.';
-      } catch (restoreError) {
-        suffix = ' Nao foi possivel restaurar o provedor de nuvem anterior: ' + restoreError.message;
-      }
-    }
-    const wrapped = new Error(error.message + suffix);
-    if (error.code) wrapped.code = error.code;
-    throw wrapped;
-  }
+  return cloudProviderTransition.enterLocalModeTransactional();
 }
 
-async function healthCheck() {
+function healthCheck() {
   return serverSupervisor.healthCheck();
 }
 
@@ -1242,7 +1218,10 @@ function validateProviderModelInput(input) {
 
 function safeProviderError(error) {
   const raw = String(error && error.message || error || 'Falha de comunicacao');
-  return raw.replace(/(Bearer\s+)[^\s,;]+/gi, '$1[REDACTED]').slice(0, 300);
+  const sanitized = typeof cloudProviderService?.sanitizeError === 'function'
+    ? cloudProviderService.sanitizeError(raw)
+    : raw;
+  return sanitized.replace(/(Bearer\s+)[^\s,;]+/gi, '$1[REDACTED]').slice(0, 300);
 }
 
 async function selectProviderModelTransactional(selection) {
