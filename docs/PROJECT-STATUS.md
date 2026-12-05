@@ -259,6 +259,7 @@ Esta seção foi acrescentada para registrar a recuperação documental do traba
 - `docs/auditorias/R02/08-MATRIZ-SEGURANCA-E-RISCOS.md`
 - `docs/auditorias/R02/09-MATRIZ-TESTES-E-LIMITACOES.md`
 - `docs/auditorias/R02/10-PLANO-TECNICO.md`
+- `docs/auditorias/R02/11-INTEGRIDADE-SHA256.md`
 
 ### Profundidade de inventário
 
