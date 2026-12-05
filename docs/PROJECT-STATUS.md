@@ -190,3 +190,42 @@ Não executados / não aplicáveis:
 2. Criar testes de regressão para `access-policy` e `tool-broker`.
 3. Reduzir dívida de lint nos provedores de modelo.
 4. Validar a aplicação real após as correções do kernel.
+
+
+---
+
+## Registro de recuperação documental R00/R01 — 2026-12-05
+
+Esta seção foi acrescentada para registrar a recuperação documental do trabalho anterior. O histórico anterior deste arquivo foi preservado integralmente.
+
+### Referências e estado verificado nesta recuperação
+
+- Repositório remoto: `superbenga123-lab/-ORION-IA`.
+- Branch padrão consultada: `main`.
+- HEAD remoto consultado em 2026-12-05: `5c9f466a7e1cf3983c4fc06d5648c6e707e60ca1`.
+- O checkout Windows local não foi acessado; branch, HEAD, status, alterações locais e commits locais permanecem desconhecidos.
+- Não houve execução local dos 21 testes nesta recuperação.
+- Não houve homologação de Electron `safeStorage`/DPAPI real nesta recuperação.
+- Não houve revisão independente recebida do agente revisor.
+- Não houve acesso às sessões OpenCode locais.
+
+### Inventário dos materiais recuperados
+
+| Material | Origem e estado |
+|---|---|
+| Ordem técnica R00 — consolidação e auditoria integral | Recuperada do texto colado no histórico desta conversa. É uma ordem, não um relatório de auditoria R00. |
+| Relatório técnico R01 | Recuperado do artefato gerado na conversa. Contém estado remoto, inventário de 21 testes, análise de segurança, arquitetura proposta e especificação do editor. |
+| Script R01 | Recuperado do artefato gerado na conversa. É a versão revisada com `-RunTests`, validação de repositório e logs detalhados; não foi executada nem validada sintaticamente no Windows. |
+| Relatório de revisão do script R01 | Recuperado do artefato gerado na conversa. Registra alterações e limitações da revisão estática. |
+| Complementação R01 separada | Não foi localizado um artefato original separado com esse nome; o conteúdo de complementação está incorporado ao relatório R01 e ao relatório de revisão do script. |
+| Relatório consolidado R00 | Não foi recuperado um relatório R00 completo no histórico de arquivos desta conversa nem na árvore remota consultada. Não foi recriado como se fosse original. |
+| Análise de autenticação separada | Não foi recuperado arquivo autônomo; as conclusões de autenticação/consentimento constam das seções 3 e 4 do relatório R01. |
+| Especificação do editor separada | Não foi recuperado arquivo autônomo; a especificação está na seção 6 do relatório R01. |
+| Decisão arquitetural separada para R01 | Não foi recuperado arquivo autônomo; a proposta está na seção 5 do relatório R01. O ADR-006 existente no projeto continua sendo uma decisão relacionada de propriedade de estado, não deve ser confundido com a proposta R01. |
+
+### Estado das rodadas
+
+- **R00:** ordem técnica recuperada; relatório final R00 não localizado. Estado de execução da auditoria R00 não comprovado por artefato autônomo recuperado nesta conversa.
+- **R01:** relatório e script documental recuperados; auditoria estática remota documentada. Checkout local, 21 resultados reais, safeStorage Windows real e revisão independente permanecem pendentes.
+- **Próxima etapa autorizada:** publicação documental em branch e revisão dos artefatos pelo Diretor Técnico. A coleta Windows permanece pendente de execução explícita do script revisado no checkout local.
+
