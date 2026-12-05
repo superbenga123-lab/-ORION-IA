@@ -1,7 +1,7 @@
 # Índice de auditorias e especificações — ORION-IA
 
 **Repositório:** `superbenga123-lab/-ORION-IA`  
-**Referência consultada:** `main` em `5c9f466a7e1cf3983c4fc06d5648c6e707e60ca1` (2026-12-05 UTC).  
+**Referência atual (R02):** `main` em `ddd247387218655ea1014d24bfcf4ef16c2324e7` (2026-12-05 UTC). A referência R01 anterior (`5c9f466a...`) permanece registrada como baseline histórica.  
 **Estado:** inventário de documentos e evidências recuperadas; não representa homologação local.
 
 ## Inventário
@@ -37,3 +37,43 @@
 5. R01 permanece aberta até checkout, 21 resultados reais e revisão independente serem consolidados.
 
 **REIA: DESATIVADA. Implementação do produto: NÃO AUTORIZADA. R02: NÃO INICIADA.**
+
+
+---
+
+## Atualização R01 — publicação integrada
+
+Em 2026-12-05, a PR [#4](https://github.com/superbenga123-lab/-ORION-IA/pull/4) foi integrada à `main` pelo commit `ddd247387218655ea1014d24bfcf4ef16c2324e7`. Os documentos R01 e o apêndice correspondente de PROJECT-STATUS estão agora na referência principal. A integração documental não substitui os testes Windows pendentes.
+
+## R02 — Auditoria ampla do repositório
+
+| Rodada/tema | Documento/artefato | Caminho | Data/ref. | Estado | Evidências disponíveis | Pendências |
+|---|---|---|---|---|---|---|
+| R02 | Resumo executivo | `docs/auditorias/R02/00-RESUMO-EXECUTIVO.md` | 2026-12-05; main `ddd247387218655ea1014d24bfcf4ef16c2324e7` | PARCIAL — auditoria estática remota | 536 blobs/73 diretórios inventariados; principais achados P1/P2/P3 | Revisão independente; execução local/Windows |
+| R02 | Escopo, método e limites | `docs/auditorias/R02/01-ESCOPO-METODO-LIMITACOES.md` | 2026-12-05 | DOCUMENTADO | Profundidade de leitura e limites explicitados | Validar estado do checkout e recursos locais |
+| R02 | Inventário completo da árvore | `docs/auditorias/R02/02-INVENTARIO-ARQUIVOS.tsv` | 2026-12-05 | 536 entradas; 74 CONTENT_SELECTED, 103 METADATA_ONLY, 21 BINARY_METADATA_ONLY, 338 ARCHIVE_METADATA_ONLY | Caminhos, bytes, Git blob SHA, profundidade de inspeção | Não equivale à leitura semântica de todos os arquivos |
+| R02 | Relatório técnico | `docs/auditorias/R02/02-RELATORIO-TECNICO.md` | 2026-12-05 | PARCIAL — componentes críticos examinados estaticamente | Startup, CJS, Kernel TS, segurança, persistência, build e gaps | Auditoria completa do restante do código e runtime |
+| R02 | Mapa de arquitetura e fluxos | `docs/auditorias/R02/03-MAPA-ARQUITETURA-E-FLUXOS.md` | 2026-12-05 | DOCUMENTADO | Fluxos Main/Preload/CJS, ToolBroker/WriteService, local/cloud e Kernel TS | Testes de contrato e execução |
+| R02 | Mapa da interface | `docs/auditorias/R02/04-MAPA-INTERFACE-E-FUNCIONALIDADES.md` | 2026-12-05 | DOCUMENTADO ESTATICAMENTE | Funcionalidades expostas, desabilitadas, preview versus editor | Smoke visual, acessibilidade e resize real |
+| R02 | Diagnóstico do servidor local | `docs/auditorias/R02/05-DIAGNOSTICO-SERVIDOR-LOCAL.md` | 2026-12-05 | IMPLEMENTAÇÃO/CONFIGURAÇÃO CONFIRMADAS; RUN NOT VERIFIED | Port 8081, loopback, API, token, retry, MCP stdio e env | PID, bind, health, processo, MCP e modelo reais |
+| R02 | Matriz de provedores | `docs/auditorias/R02/06-MATRIZ-PROVEDORES-E-INTEGRACOES.md` | 2026-12-05 | PARCIAL | 8 registros CJS; NVIDIA é o único remoto na UI/Main | Requests reais, chaves e provedores adicionais |
+| R02 | NVIDIA/GPU/NVIDIAMIN | `docs/auditorias/R02/07-DIAGNOSTICO-NVIDIA-GPU-NVIDIAMIN.md` | 2026-12-05 | CPU-only confirmado no código; hardware NOT RUN | Layers=0, flags GPU false, busca exata sem resultado (incompleta) | Hardware/driver/VRAM e eventual suporte CUDA |
+| R02 | Segurança e riscos | `docs/auditorias/R02/08-MATRIZ-SEGURANCA-E-RISCOS.md` | 2026-12-05 | MATRIZ ESTÁTICA P0–P3 | 10 achados com fonte/impacto/nível de confiança | Validação dinâmica e controles compensatórios |
+| R02 | Matriz de testes | `docs/auditorias/R02/09-MATRIZ-TESTES-E-LIMITACOES.md` | 2026-12-05 | 31 casos ativos nominalmente identificados; NOT RUN | 14+7 CJS, 6 TS, 4 E2E; 260 testes em backups | Executar suites, harness E2E e cobertura faltante |
+| R02 | Plano técnico | `docs/auditorias/R02/10-PLANO-TECNICO.md` | 2026-12-05 | RECOMENDAÇÕES DOCUMENTAIS; NÃO AUTORIZA IMPLEMENTAÇÃO | Dependências, critérios e sequência P1–P3 | Ordem posterior e autorização explícita |
+
+## Estado atual da auditoria R02
+
+- Branch de documentação: `docs/audit-r02-full-project`.
+- Base: main `ddd247387218655ea1014d24bfcf4ef16c2324e7`.
+- O checkout Windows local não foi acessado; git status/branch/HEAD/remotes locais continuam desconhecidos.
+- Nenhum teste, build, servidor, API externa ou Electron safeStorage real foi executado nesta rodada.
+- A auditoria remota é ampla, mas não é leitura semântica de todos os 536 arquivos: 74 tiveram conteúdo ou trechos selecionados, 103 ficaram em metadados, 21 são binários/visuais e 338 são arquivos históricos/backup classificados por metadados.
+- O agente revisor local OpenCode não está acessível nesta conexão. Um pedido de review será registrado na PR após publicação.
+
+**Próxima etapa:** revisão independente da R02 no PR; depois, coleta do checkout Windows e homologação segura. Não iniciar implementação do produto ou R03 sem autorização expressa.
+
+**REIA: DESATIVADA. R02: PARCIAL / REVIEW REQUIRED.**
+
+
+| R02 | Manifesto SHA-256 dos artefatos | `docs/auditorias/R02/11-INTEGRIDADE-SHA256.md` | 2026-12-05 | CALCULADO E REGISTRADO | SHA-256 UTF-8 e Git blob SHA dos 14 documentos/índice/status publicados | O manifesto não inclui o próprio hash para evitar autorreferência; Git blob SHA do próprio arquivo permite sua verificação no commit. |
