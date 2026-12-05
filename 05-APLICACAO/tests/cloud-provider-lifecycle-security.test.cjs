@@ -167,6 +167,29 @@ test('rejeicao 401 ao rodar chave preserva credencial, autenticacao e autorizaca
   assert.equal(cloud.service.hasRemoteConsent('nvidia', REMOTE_MODEL), true);
 });
 
+
+test('rejeicao 403 ao rodar chave preserva estado autenticado e credencial anterior', async (t) => {
+  const cloud = fixture(t);
+  await saveKey(cloud.service, OLD_KEY);
+  grantRemote(cloud.service);
+
+  cloud.setResponder(async () => jsonResponse({
+    error: { message: 'access denied for candidate ' + NEW_KEY }
+  }, 403));
+
+  await assert.rejects(
+    () => saveKey(cloud.service, NEW_KEY),
+    (error) => error instanceof CloudProviderError &&
+      error.status === 403 &&
+      !error.message.includes(NEW_KEY)
+  );
+
+  assert.equal(cloud.service._getStoredKey('nvidia'), OLD_KEY);
+  assert.equal(cloud.service.getActiveRuntime().apiKey, OLD_KEY);
+  assert.equal(cloud.service._authSnapshot('nvidia').status, 'authenticated');
+  assert.equal(cloud.service.hasRemoteConsent('nvidia', REMOTE_MODEL), true);
+});
+
 test('falha de persistencia JSON durante rotacao nao altera chave nem estados em memoria', async (t) => {
   const cloud = fixture(t);
   await saveKey(cloud.service, OLD_KEY);
