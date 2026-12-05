@@ -21,6 +21,9 @@
 | 11 | P3 | Documentação operacional | README/quick start e docs | Clean install/setup documenta Node, pnpm/NPM, modelo, MCP, binários, licença, start, tests, dist, troubleshooting |
 | 12 | P3 | Separar arquivos históricos | Plano de preservação independente; não apagar agora | Índice de arquivo histórico e caminhos ativos claros; nenhuma remoção de backup sem autorização específica |
 
+
+| 1A | P1 | Reconciliar script check:plugin-isolation | Root package.json declara scripts/check-plugin-isolation.mjs ausente no tree | O script existe e tem teste, ou o comando é removido/documentado como não disponível |
+
 ## 2. P1 — build reprodutível
 
 ### 2.1 Contrato de workspace
