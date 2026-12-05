@@ -1,5 +1,35 @@
 # ORION IA — Status do Projeto
 
+**Atualização:** 2026-12-05 UTC  
+**HEAD-base R02:** `54c37228edba4da8e78ffaa5fd8b3d1953492cc1`.  
+**PR #7:** aberta, não mesclada; HEAD `4ea0a36aa2c3ff722cc9842a5d14ba146f40d9a2`; Codex review concluída sem apontamentos maiores no commit revisado.  
+**PR #8:** aberta, não mesclada; branch `work/interface-stabilization-before-windows`; HEAD `732cd447e6a47c006dab939259bd213633920c0c`.  
+**REIA:** DESATIVADA.
+
+## Prioridade vigente — interface antes do Windows
+
+A validação Windows é a última etapa. Antes dela, a aplicação Electron deve ser executada no ambiente disponível, a shell ativa deve ser inspecionada tela por tela, os fluxos independentes do ambiente físico devem ser testados, defeitos devem ser corrigidos e revalidados, e uma revisão independente deve aprovar as evidências.
+
+**Runtime estático identificado:** `01-INTERFACE/package.json` → `main.js`; Main em `01-INTERFACE/main.js`; Preload em `01-INTERFACE/preload.js`; HTML em `01-INTERFACE/index.html`; scripts ativos da shell PRO: `src/renderer/plan-preview.js` e `src/renderer/pro-shell.js`. Os arquivos de UI antiga/P0 não são o runtime ativo.
+
+**Estado comprovado nesta publicação:** somente inspeção estática do repositório. Electron launch, Preview, screenshots, interação, Playwright, testes funcionais e correções de código permanecem **NOT RUN**. O ambiente GitHub usado para esta publicação não expõe desktop gráfico nem uma janela Electron; não serão inventadas evidências.
+
+**Próximo passo:** OT-UI-01 — preflight do ambiente executor e verificação de Preview Electron real. Windows, servidor local, instalação, safeStorage/DPAPI, credenciais/provedores e GPU/hardware permanecem bloqueados até o gate de saída pré-Windows.
+
+**Ordem e protocolo:** `docs/validacao-interface/ORDEM-ESTABILIZACAO-ANTES-WINDOWS.md`.
+
+**Proteções:** sem merge/auto-merge/fechamento de PR; sem comandos Git destrutivos; sem exclusão de dados/backups/modelos/credenciais; sem substituição do Electron por web; sem ativar arquitetura alternativa; REIA OFF.
+
+---
+
+## Histórico preservado
+
+O registro abaixo foi mantido literalmente a partir do conteúdo de `docs/PROJECT-STATUS.md` no HEAD-base R02 `54c37228edba4da8e78ffaa5fd8b3d1953492cc1`. Seus HEADs, estados e próximos gates correspondem às rodadas históricas; não devem ser tratados como estado atual.
+
+---
+
+# ORION IA — Status do Projeto
+
 **Atualização documental:** 2026-12-05 UTC  
 **HEAD atual de main verificado nesta correção:** `409a751c7a802d72ca2e4fd52d7fe52d036c111d` (merge da PR #5).  
 **HEAD-base da auditoria estática R02:** `ddd247387218655ea1014d24bfcf4ef16c2324e7` (histórico).  
