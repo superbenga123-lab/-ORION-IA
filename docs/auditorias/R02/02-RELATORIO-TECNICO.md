@@ -196,3 +196,8 @@ Nenhum P0 foi demonstrado. A lista detalhada e plano de correção estão em `10
 - Provedores externos e credenciais reais; nenhuma chamada foi feita.
 
 **Conclusão:** documento técnico estático para decisão e próxima fase; não é certificação de produção, pentest dinâmico, teste de instalação ou homologação do equipamento Windows.
+
+
+### 2.2 Script declarado, arquivo ausente
+
+O root package declara `check:plugin-isolation: node scripts/check-plugin-isolation.mjs`, mas a árvore rastreada contém apenas cinco scripts em `scripts/` e não contém `scripts/check-plugin-isolation.mjs`. O comando declarado é, portanto, não reproduzível a partir do snapshot rastreado sem esse arquivo ou outra etapa de provisionamento. Classificação P1 para governança de qualidade do monorepo; não prova quebra do pacote Electron independente.
