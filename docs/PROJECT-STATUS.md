@@ -229,3 +229,80 @@ Esta seção foi acrescentada para registrar a recuperação documental do traba
 - **R01:** relatório e script documental recuperados; auditoria estática remota documentada. Checkout local, 21 resultados reais, safeStorage Windows real e revisão independente permanecem pendentes.
 - **Próxima etapa autorizada:** publicação documental em branch e revisão dos artefatos pelo Diretor Técnico. A coleta Windows permanece pendente de execução explícita do script revisado no checkout local.
 
+
+
+---
+
+## R02 — Auditoria ampla estática do repositório (2026-12-05)
+
+**Estado:** PARCIAL / REVIEW REQUIRED. Implementação não autorizada. REIA desativada.
+
+### Referência examinada
+
+- Repositório remoto: `superbenga123-lab/-ORION-IA`.
+- Branch base: `main`.
+- HEAD examinado: `ddd247387218655ea1014d24bfcf4ef16c2324e7`.
+- A PR #4 da R01 foi integrada à main nesse SHA em 2026-12-05T01:57:48Z.
+- Árvore Git: 536 arquivos e 73 diretórios; a resposta recursiva não foi truncada.
+
+### Artefatos R02
+
+- `docs/auditorias/R02/00-RESUMO-EXECUTIVO.md`
+- `docs/auditorias/R02/01-ESCOPO-METODO-LIMITACOES.md`
+- `docs/auditorias/R02/02-INVENTARIO-ARQUIVOS.tsv`
+- `docs/auditorias/R02/02-RELATORIO-TECNICO.md`
+- `docs/auditorias/R02/03-MAPA-ARQUITETURA-E-FLUXOS.md`
+- `docs/auditorias/R02/04-MAPA-INTERFACE-E-FUNCIONALIDADES.md`
+- `docs/auditorias/R02/05-DIAGNOSTICO-SERVIDOR-LOCAL.md`
+- `docs/auditorias/R02/06-MATRIZ-PROVEDORES-E-INTEGRACOES.md`
+- `docs/auditorias/R02/07-DIAGNOSTICO-NVIDIA-GPU-NVIDIAMIN.md`
+- `docs/auditorias/R02/08-MATRIZ-SEGURANCA-E-RISCOS.md`
+- `docs/auditorias/R02/09-MATRIZ-TESTES-E-LIMITACOES.md`
+- `docs/auditorias/R02/10-PLANO-TECNICO.md`
+
+### Profundidade de inventário
+
+- 536 blobs inventariados com path, size e Git blob SHA.
+- 74 arquivos tiveram conteúdo ou trechos selecionados inspecionados.
+- 103 ficaram em metadata-only.
+- 21 binários/visuais ficaram em binary-metadata-only.
+- 338 arquivos históricos/backup ficaram em archive-metadata-only.
+- Esta cobertura é um inventário completo da árvore Git remota por metadados e auditoria seletiva dos caminhos críticos; não é leitura semântica de todo o código.
+
+### Principais achados
+
+- Electron ativo continua em CommonJS, com Main/Preload/Composition Root CJS.
+- Kernel Core TypeScript permanece arquitetura de plugin independente; não foi encontrada integração no boot Electron ativo.
+- O caminho TS tem diferenças de segurança: escrita/exclusão direta, FolderAccessManager em memória e MCP spawn com ambiente herdado. Não ativar sem paridade.
+- Scripts PNPM raiz referenciam workspaces/apps inexistentes; Electron real usa pacote NPM separado em 01-INTERFACE.
+- Build offline depende de recursos externos ignorados/não rastreados: llama-server, GGUF, node_modules MCP, toolchains e build/installer.nsh.
+- Main/UI expõem apenas NVIDIA NIM como provedor remoto, apesar de o CloudProviderService registrar oito provedores.
+- llama-server configurado em 127.0.0.1:8081 com token, mas usa --n-gpu-layers 0; GPU offload/metrics ficam desabilitados.
+- LocalServerSupervisor herda process.env para llama-server; classificado como P2.
+- E2E conecta a CDP localhost:9222, não inicia Electron isolado e usa fullyParallel true com página existente.
+- Consentimento remoto chega ao Main como boolean consent do renderer, embora sender/frame/origem sejam verificados; recomendado desafio one-shot Main-side.
+- 31 casos de teste foram identificados em quatro arquivos ativos (14+7 CJS, 6 TS, 4 E2E); R02 não executou nenhum.
+- Nenhum P0 foi comprovado pela auditoria estática.
+
+### Testes e homologações
+
+**Executados nesta rodada:** nenhum.  
+**Build/instalador:** NOT RUN.  
+**Electron safeStorage/DPAPI Windows real:** NOT RUN / BLOCKED.  
+**Servidor local/MCP:** implementação/configuração identificadas; processo/health/PID não verificados.  
+**GPU/driver/VRAM:** NOT RUN.  
+**Provedores externos:** NOT RUN.  
+**Checkout Windows (branch, HEAD, git status, remotes, dirty files):** não acessado; valores desconhecidos.
+
+Os resultados históricos documentados neste arquivo e no ADR-006 permanecem históricos; não foram reexecutados no HEAD R02.
+
+### Próxima etapa autorizada
+
+1. Revisão independente dos documentos R02 diretamente na PR.
+2. Coleta do checkout local no Windows com status, branch, HEAD, remotes, dirty/untracked e versões.
+3. Execução das suítes seguras após inspeção do revisor e coleta de logs/exit codes.
+4. Smoke test Electron isolado com safeStorage real, servidor local, MCP e instalação/candidata offline.
+5. Decisão formal sobre fluxo de build e integração CommonJS/Kernel TS.
+
+Não iniciar implementação, refatoração, alteração de dependências, modelo, GPU, credenciais ou instalador nesta rodada. Não iniciar R03 antes do parecer e da autorização explícita.
+
