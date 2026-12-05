@@ -81,6 +81,6 @@ Os logs são criados em `%TEMP%\ORION-IA-R01-<identificador>`. Antes de comparti
 - O ambiente de criação é Linux e não contém `powershell.exe` nem `pwsh`. O script foi publicado a partir do artefato original materializado nesta conversa; a leitura textual pelo serviço Files reportou 31.509 caracteres/659 linhas.
 - Portanto, foi feita inspeção estática do texto e dos comandos; não houve parsing pelo motor PowerShell, execução do script ou teste no Windows.
 - O script não foi executado contra o checkout local e nenhuma suíte foi executada nesta entrega.
-- Não houve acesso ou alteração ao repositório GitHub, ao checkout local ou às sessões OpenCode.
+- O conteúdo desta revisão e os demais artefatos foram publicados nesta branch do GitHub; o checkout Windows e as sessões OpenCode locais não foram acessados.
 
 **Conclusão:** o artefato revisado está preparado para inspeção do Diretor Técnico. A R01 permanece aberta até validação no Windows, execução real das 21 verificações e revisão independente.
