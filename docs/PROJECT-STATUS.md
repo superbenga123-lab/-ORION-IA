@@ -28,7 +28,7 @@ Verificado em 2026-12-04. O PR [#3](https://github.com/superbenga123-lab/-ORION-
 2. Usar Node `>=24.2` e executar as duas suítes com `node --test`, preservando as saídas em `cloud-provider-security-test.log` e `local-first-session-consent-test.log`, junto dos respectivos exit codes.
 3. Se houver falhas, registrar o nome do teste, stack trace e diagnóstico antes de qualquer alteração.
 4. Fazer smoke test da aplicação instalada no Windows com Electron e `safeStorage` real, verificando persistência, recuperação, fallback session-only, limpeza e rollback.
-5. Verificar permissões e comportamento de arquivos em `%LOCALAPPDATA%\\ORION IA\\Installed`, sem expor credenciais reais nos logs.
+5. Verificar permissões e comportamento de arquivos em `%LOCALAPPDATA%\ORION IA\Installed`, sem expor credenciais reais nos logs.
 
 Nenhuma alteração foi feita em `json-store.cjs` ou no comportamento do runtime local nesta etapa de documentação.
 
