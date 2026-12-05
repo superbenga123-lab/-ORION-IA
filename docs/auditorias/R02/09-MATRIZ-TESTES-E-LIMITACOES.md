@@ -5,7 +5,16 @@
 
 ## 1. Inventário de testes ativos
 
-A árvore Git contém 264 blobs cujo nome corresponde a padrões *.test.* ou *.spec.*. Desses, 260 estão dentro de diretórios históricos BACKUP_*; não foram tratados como suíte ativa atual. Quatro arquivos de teste foram identificados fora desses diretórios, totalizando 31 declarações test()/it() visíveis.
+A árvore Git recursiva em `main@54c37228edba4da8e78ffaa5fd8b3d1953492cc1` foi consultada sem truncamento: 624 entradas, 550 blobs. Foram encontrados **265 caminhos** cujo nome corresponde aos padrões `*.test.*` ou `*.spec.*`. A classificação é:
+
+| Classificação | Quantidade | Critério |
+|---|---:|---|
+| Total de caminhos que correspondem ao padrão | 265 | Correspondência no nome do arquivo, não contagem de casos |
+| Arquivos de teste ativos | 4 | Fora de BACKUP e não classificados como configuração |
+| Arquivos históricos em BACKUP | 260 | Sob diretórios `BACKUP_*`; não agregados à suíte ativa |
+| Arquivo de configuração identificado pelo padrão | 1 | `tsconfig.test.json`; configuração TypeScript, não suíte de testes |
+
+Os quatro arquivos de teste ativos declaram **31 casos** no total (14 + 7 + 6 + 4). A quantidade de caminhos correspondentes (265) não deve ser confundida com o número de casos de teste (31).
 
 | Arquivo | Casos declarados | Objetivo | Ambiente/test doubles | Estado R02 |
 |---|---:|---|---|---|
@@ -44,7 +53,7 @@ No snapshot, não foram encontrados arquivos de teste ativos específicos para:
 - interface profissional do editor, pois não está implementada;
 - provider live.
 
-Há documentos históricos e cópias de testes em BACKUP_*. Eles não substituem cobertura atual sem confirmar package scripts, imports e integração.
+Os 260 caminhos históricos em diretórios `BACKUP_*` não substituem cobertura atual sem confirmar package scripts, imports e integração. O caminho `tsconfig.test.json` é a única correspondência de configuração e não contém casos de teste.
 
 ## 4. E2E — risco de não reprodutibilidade
 

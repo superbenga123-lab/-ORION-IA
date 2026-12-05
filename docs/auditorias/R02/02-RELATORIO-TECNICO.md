@@ -142,6 +142,20 @@ O Composition Root mantém o grafo CJS único no Electron. MultiAgentCoordinator
 
 **Parecer:** não trocar CJS por TS nem ativar `kernel-core` até testes de paridade e integração sob adapters Main-side. R01 já havia recomendado strangler/incremental; R02 confirma que a diferença continua visível no snapshot atual.
 
+## 5.3 Contagem reconciliada de provedores e registros de integração externa
+
+O serviço `05-APLICACAO/services/cloud-provider-service.cjs` contém **oito registros de integração externa**. Para evitar misturar fornecedor com protocolo/adaptador, a contagem é:
+
+| Classe de registro | Quantidade | Registros | Exposição na UI/Main ativa |
+|---|---:|---|---|
+| Provedores externos nomeados | 7 | NVIDIA NIM, Groq, Google Gemini, OpenRouter, Cloudflare Workers AI, Mistral e Cohere | NVIDIA NIM exposto; os outros seis não expostos |
+| Adaptador genérico | 1 | Endpoint configurável compatível com OpenAI | Não exposto |
+| **Total de registros externos** | **8** | Sete provedores nomeados + um adaptador genérico | Um provedor remoto exposto; sete registros não NVIDIA não expostos |
+
+A expressão “seis provedores externos adicionais não expostos” refere-se aos seis **provedores nomeados** além da NVIDIA. A matriz apresenta sete integrações não NVIDIA porque também contabiliza o adaptador genérico OpenAI-compatible. Esse adaptador representa um tipo de integração/protocolo configurável, não um fornecedor comercial distinto nem uma integração direta com a empresa OpenAI.
+
+O modo `local` é uma modalidade de inferência local e não integra a contagem de registros externos. Main e shell PRO expõem apenas `local` e `nvidia`; NVIDIA NIM é o único provedor remoto selecionável no runtime ativo examinado. Estes números são uma contagem estática de registros; nenhum request externo ou credencial real foi utilizado na R02. Nenhum registro foi removido ou adicionado nesta reconciliação.
+
 ## 6. Persistência, dados e arquivos externos
 
 - `.gitignore` exclui `02-MODELOS`, `12-FERRAMENTAS`, `03-MOTOR-IA/llama.cpp`, `03-MOTOR-IA/NODE-PORTABLE`, MCP node_modules, dados (.orion, histórico, logs, write audit/recovery), instaladores candidates/releases e `07-CONFIGURACOES/provedores-nuvem.json`.
@@ -178,7 +192,7 @@ Não declarar testes aprovados nesta rodada. Os 21 testes CJS usam `fakeSafeStor
 ## 8. Problemas classificados (síntese)
 
 - P1: workspace scripts referem apps inexistentes; distribuição depende de binários/modelos/node_modules MCP/build include não rastreados; Kernel TS não pode ser ativado sem paridade de segurança.
-- P2: UI promete seis provedores externos adicionais não selecionáveis; E2E/CDP depende de aplicativo externo; processo llama-server herda todo process.env; consentimento IPC é boolean do renderer; configs de dev hard-coded D:; ausência de testes ativos específicos para AccessPolicy/WriteService/ToolBroker/FolderAccess e runtime.
+- P2: seis provedores nomeados adicionais (Groq, Gemini, OpenRouter, Cloudflare Workers AI, Mistral e Cohere) não estão selecionáveis; há também um adaptador genérico OpenAI-compatible não exposto. E2E/CDP depende de aplicativo externo; processo llama-server herda todo process.env; consentimento IPC é boolean do renderer; configs de dev hard-coded D:; ausência de testes ativos específicos para AccessPolicy/WriteService/ToolBroker/FolderAccess e runtime.
 - P3: README root insuficiente; diretórios de backups/documentação histórica dominam 05-APLICACAO; index/status de auditoria foram deixados na referência de HEAD anterior à integração do R01 até esta rodada.
 
 Nenhum P0 foi demonstrado. A lista detalhada e plano de correção estão em `10-PLANO-TECNICO.md` e `09-MATRIZ-TESTES.md`.

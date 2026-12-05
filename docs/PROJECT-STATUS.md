@@ -1,77 +1,63 @@
 # ORION IA — Status do Projeto
 
-**Atualização documental:** 2026-12-05 UTC  
-**HEAD atual de main verificado nesta correção:** `409a751c7a802d72ca2e4fd52d7fe52d036c111d` (merge da PR #5).  
-**HEAD-base da auditoria estática R02:** `ddd247387218655ea1014d24bfcf4ef16c2324e7` (histórico).  
-**Branch/HEAD que originou a PR #5:** `docs/audit-r02-full-project` / `d966897b2578c8c6ac26a294d24dd598505a4e3a`.  
-**REIA:** DESATIVADA. **Implementação do produto:** NÃO AUTORIZADA.
+**Atualização:** 2026-12-05 UTC  
+**HEAD atual de `main`:** `54c37228edba4da8e78ffaa5fd8b3d1953492cc1` (verificado na referência `main`).  
+**Branch desta correção documental:** `docs/r02-final-review-findings`, criada a partir do HEAD acima.  
+**Implementação do produto:** NÃO AUTORIZADA. **REIA:** DESATIVADA.
 
 ## 1. Histórico R00
 
-A ordem técnica R00 foi recuperada do texto enviado na conversa. Ela é uma ordem de trabalho, não um relatório final. Não foi localizado um relatório R00 autônomo integral; nenhum relatório foi reconstruído como se fosse original.
+A ordem R00 recuperada era uma ordem de auditoria, não um relatório final. Não foi localizado relatório R00 autônomo completo nem se reconstruiu um original inexistente.
 
 ## 2. Histórico R01
 
-- Relatório técnico R01, revisão do script e coletor Windows foram recuperados/documentados.
-- A PR #4 foi integrada à `main` pelo commit `ddd247387218655ea1014d24bfcf4ef16c2324e7` em 2026-12-05T01:57:48Z.
-- As 21 execuções reais e a homologação Windows/DPAPI/safeStorage permaneceram pendentes; resultados anteriores citados no histórico não são reexecuções R02.
+- Os documentos R01 permanecem preservados.
+- A PR #4 foi integrada à `main` pelo commit `ddd247387218655ea1014d24bfcf4ef16c2324e7`.
+- A documentação R01 não substitui a validação Windows nem os resultados reais dos 21 casos identificados.
 
-## 3. Estado atual R02
+## 3. Histórico das PRs R02
 
-**Situação:** auditoria estática documental com parecer preliminar **APROVADO COM RESSALVAS — DOCUMENTAÇÃO**, informado pelo responsável. Isso não equivale a homologação funcional, segurança dinâmica ou aprovação operacional.
+| PR | Estado | Commit de integração | Data UTC | Escopo |
+|---|---|---|---|---|
+| [#5](https://github.com/superbenga123-lab/-ORION-IA/pull/5) | MERGED | `409a751c7a802d72ca2e4fd52d7fe52d036c111d` | 2026-12-05T02:29:55Z | Auditoria estática e documentação R02 |
+| [#6](https://github.com/superbenga123-lab/-ORION-IA/pull/6) | MERGED | `54c37228edba4da8e78ffaa5fd8b3d1953492cc1` | 2026-12-05T02:54:27Z | Correções documentais R02 e plano Windows |
 
-### Referências Git sem ambiguidade
+As PRs #5 e #6 já estão integradas e são registros históricos. Esta correção não reverte nem reescreve seus históricos.
 
-- `main` no momento desta correção: `409a751c7a802d72ca2e4fd52d7fe52d036c111d`.
-- PR #5 foi mesclada em 2026-12-05T02:29:55Z; o commit de merge é `409a751c7a802d72ca2e4fd52d7fe52d036c111d`; o PR está `closed / merged`.
-- HEAD-base examinado pela auditoria R02: `ddd247387218655ea1014d24bfcf4ef16c2324e7` (não é o HEAD atual).
-- HEAD final da branch original R02: `d966897b2578c8c6ac26a294d24dd598505a4e3a`.
-- A correção documental atual está em branch própria `docs/r02-integrity-windows-plan-20261205`, criada a partir de `409a751c7a802d72ca2e4fd52d7fe52d036c111d`. A PR #5 não foi revertida nem alterada por esta correção.
+## 4. Estado atual da main e da R02
 
-### Conclusões estáticas preservadas
+- A `main` foi verificada no HEAD `54c37228edba4da8e78ffaa5fd8b3d1953492cc1`, commit de merge da PR #6.
+- R02 continua sem homologação Windows. O checkout local, processos, portas, hardware, drivers e estado real dos serviços não foram verificados por esta ordem.
+- **31 casos** foram identificados estaticamente em quatro arquivos de teste ativos; **nenhum dos 31 foi executado na R02**.
+- A contagem dos caminhos de teste é distinta: 265 caminhos correspondem aos padrões `*.test.*`/`*.spec.*`, dos quais 260 são históricos em BACKUP, quatro são arquivos de teste ativos e um é configuração (`tsconfig.test.json`). Isso não altera a contagem de 31 casos declarados.
+- As conclusões sobre CommonJS, Kernel TypeScript, segurança, interface, llama-server e integrações continuam sendo estáticas, não certificados de funcionamento.
+- Contagem de registros externos: oito — sete provedores nomeados (NVIDIA NIM e seis adicionais) e um adaptador genérico OpenAI-compatible. NVIDIA é o único provedor externo exposto; seis provedores nomeados adicionais e o adaptador genérico não estão expostos.
 
-- O runtime Electron ativo examinado é CommonJS (Main/Preload/Composition Root CJS).
-- O Kernel TypeScript continua como arquitetura de plugin; integração no boot ativo não foi confirmada.
-- O caminho TS tem diferenças de segurança em relação ao CJS; não ativar sem paridade comprovada.
-- Não foi identificado editor profissional com buffer editável/save/LSP/refactor; preview/diff não equivalem a editor.
-- llama-server está configurado em CPU-only nesta configuração, com `--n-gpu-layers 0`.
-- NVIDIA NIM é integração remota, não evidência de GPU local.
-- Existem provedores registrados adicionais que não são expostos na UI/Main examinada.
-- 31 casos foram identificados estaticamente em quatro arquivos; nenhum foi executado na R02.
+## 5. Resultado da revisão Codex da PR #6
 
-### Artefatos R02
+- A revisão foi concluída em `2026-12-05T02:51:24Z`, no commit `275fbae96f8ffe1c679f9eed002c59796556d5b8`.
+- O Codex apontou P2 sobre a transcrição histórica do hash em SEC-08.
+- O valor antigo efetivamente publicado no manifesto da PR #5 é `267331facb7b2a32a73b40a7929a191fa782c869e51c2b3e1c468de07c0dc71d`. O SHA-256 recalculado a partir dos 7.705 bytes do SEC-08 na referência R02 que contém o arquivo é `8b024ef7ae330b9f2d73cc0f97fa4fdc7ba8f05f9d825e152932c72c970a0110`; a versão final em main tem o mesmo hash. O Git blob SHA é `428828857817e22004121644277bd81f2a87712c`, distinto do SHA-256.
+- A string de 63 caracteres fornecida posteriormente não é o valor da linha do manifesto da PR #5 nem um SHA-256 válido.
+- A correção desta branch registra fonte e cálculo separadamente. **O apontamento permanece aguardando confirmação de nova revisão independente; não está marcado como resolvido.**
 
-- `docs/auditorias/R02/00-RESUMO-EXECUTIVO.md`
-- `docs/auditorias/R02/01-ESCOPO-METODO-LIMITACOES.md`
-- `docs/auditorias/R02/02-INVENTARIO-ARQUIVOS.tsv`
-- `docs/auditorias/R02/02-RELATORIO-TECNICO.md`
-- `docs/auditorias/R02/03-MAPA-ARQUITETURA-E-FLUXOS.md`
-- `docs/auditorias/R02/04-MAPA-INTERFACE-E-FUNCIONALIDADES.md`
-- `docs/auditorias/R02/05-DIAGNOSTICO-SERVIDOR-LOCAL.md`
-- `docs/auditorias/R02/06-MATRIZ-PROVEDORES-E-INTEGRACOES.md`
-- `docs/auditorias/R02/07-DIAGNOSTICO-NVIDIA-GPU-NVIDIAMIN.md`
-- `docs/auditorias/R02/08-MATRIZ-SEGURANCA-E-RISCOS.md`
-- `docs/auditorias/R02/09-MATRIZ-TESTES-E-LIMITACOES.md`
-- `docs/auditorias/R02/10-PLANO-TECNICO.md`
-- `docs/auditorias/R02/11-INTEGRIDADE-SHA256.md`
-- `docs/auditorias/R02/12-PLANO-VALIDACAO-WINDOWS.md`
+## 6. Pendências abertas
 
-## 4. Pendências que continuam abertas
+1. Concluir a nova revisão independente desta correção documental.
+2. Executar coleta Windows somente mediante autorização específica; o plano Windows segue não executado.
+3. Manter os 31 casos como NOT RUN até execução autorizada com logs e exit codes.
+4. Verificar GPU, driver, VRAM, binários, modelo, llama-server, MCP, safeStorage/DPAPI e instalação em gates separados.
+5. Manter documentação de provedor distinguindo fornecedor nomeado e adaptador genérico, sem alterar a integração de produto.
 
-1. Checkout Windows não acessado: branch, HEAD, status completo, remotes, alterações locais, ignored, versões, binários, modelo e configuração efetiva são desconhecidos.
-2. Nenhum dos 31 casos da R02 foi executado; não há logs nem exit codes R02.
-3. Health/PID/bind/porta, subprocessos MCP, instalação e estado real do llama-server não foram verificados.
-4. GPU NVIDIA, driver, CUDA, VRAM e compatibilidade de hardware permanecem desconhecidos.
-5. Provedores externos, safeStorage/DPAPI real, instalação e E2E não foram homologados.
-6. A revisão independente da nova correção documental permanece pendente.
+## 7. Próximos gates autorizados
 
-## 5. Próximos gates autorizados
+1. Revisão independente desta branch/PR.
+2. Após autorização explícita, executar somente a coleta de leitura no Windows descrita em `12-PLANO-VALIDACAO-WINDOWS.md`.
+3. Após inspeção da coleta e autorização separada, avaliar os testes unitários em ambiente seguro; não executar E2E no harness atual.
+4. Qualquer acesso a credenciais, provedores externos/pagos, processos, serviços, GPU, drivers, instalação, build ou E2E exige autorização específica.
+5. Não fazer merge nem habilitar auto-merge; não iniciar R03 de implementação; manter REIA desativada.
 
-1. Revisar de forma independente os documentos desta correção na PR própria.
-2. Somente após autorização explícita, executar a coleta Windows de leitura definida em `12-PLANO-VALIDACAO-WINDOWS.md`; não iniciar serviços nem enviar requests sem as condições de autenticação previstas.
-3. Somente após analisar a coleta e receber autorização própria, executar os 21 testes CJS e os 6 testes TS que usam mocks, sem instalar dependências. Os quatro E2E não são liberados pelo plano atual.
-4. Operações com provedores pagos/credenciais, safeStorage/DPAPI real, GPU, instalação, build, start/stop de processos, modelo real e E2E exigem autorização específica.
-5. Não alterar código do produto, dependências, drivers, CUDA, modelos, binários, credenciais ou instalador. Não fazer merge automático. Não iniciar R03. Não ativar REIA.
+---
 
 ## Arquivo histórico preservado
 

@@ -6,9 +6,9 @@
 
 ## 1. Provedores de modelos
 
-O serviço 05-APLICACAO/services/cloud-provider-service.cjs tem oito registros estáticos. A camada Main 01-INTERFACE/main.js valida somente providerId === 'nvidia'; a shell PRO define apenas local e nvidia. O fato de existir um registro no serviço não torna o provedor selecionável no aplicativo ativo.
+O serviço `05-APLICACAO/services/cloud-provider-service.cjs` contém oito registros de integração externa: sete provedores nomeados (NVIDIA NIM e seis outros provedores nomeados) e um adaptador genérico de endpoint OpenAI-compatible. O adaptador é um tipo de integração/protocolo configurável, não um fornecedor comercial. A camada Main `01-INTERFACE/main.js` valida somente `providerId === 'nvidia'`; a shell PRO define apenas `local` e `nvidia`. Um registro no serviço não implica que a integração esteja selecionável no runtime ativo.
 
-| Provedor | Configuração no serviço | Forma de acesso encontrada | Estado no runtime ativo | Classe R02 |
+| Provedor ou adaptador | Configuração no serviço | Forma de acesso encontrada | Estado no runtime ativo | Classe R02 |
 |---|---|---|---|---|
 | NVIDIA NIM | Endpoint https://integrate.api.nvidia.com/v1; prefixo nvapi- | OpenAI-compatible models/chat + SSE; API key | Único remoto permitido no Main e shell PRO | IMPLEMENTADO E EXPOSTO; live NOT RUN |
 | Groq | https://api.groq.com/openai/v1; prefixo gsk_ | OpenAI-compatible | Main/UI não permitem selecionar | PARCIAL / NÃO EXPOSTO |
@@ -17,7 +17,7 @@ O serviço 05-APLICACAO/services/cloud-provider-service.cjs tem oito registros e
 | Cloudflare Workers AI | https://api.cloudflare.com/client/v4/accounts/{accountId}/ai/v1; exige Account ID | OpenAI-compatible + account id | Main/UI não permitem selecionar | PARCIAL / NÃO EXPOSTO |
 | Mistral | https://api.mistral.ai/v1 | OpenAI-compatible | Main/UI não permitem selecionar | PARCIAL / NÃO EXPOSTO |
 | Cohere | https://api.cohere.ai/compatibility/v1 | OpenAI-compatible, fallback catálogo nativo em api.cohere.ai/v1/models | Main/UI não permitem selecionar | PARCIAL / NÃO EXPOSTO |
-| Endpoint OpenAI compatível | URL base configurável; exige HTTPS | OpenAI-compatible | Main/UI não permitem selecionar | PARCIAL / NÃO EXPOSTO |
+| Adaptador genérico OpenAI-compatible (endpoint configurável) | URL base configurável; exige HTTPS | Adaptador de protocolo; não identifica um fornecedor comercial específico | Main/UI não permitem selecionar | ADAPTADOR GENÉRICO / NÃO EXPOSTO |
 
 **Achado P2:** o texto de 01-INTERFACE/index.html anuncia todos os provedores, mas a shell PRO e o Main não os habilitam. Alinhar anúncio à capacidade atual ou, em fase futura autorizada, implementar uma superfície completa e testada.
 
