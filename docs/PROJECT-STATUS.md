@@ -2,45 +2,35 @@
 
 Última atualização: 2026-12-04
 
-## Checkpoint — ciclo de vida de credenciais e rollback local/nuvem
+## Estado atual — ciclo de vida de credenciais e rollback local/nuvem
 
-Atualizado em 2026-12-04. Implementação preparada na branch
-`security/cloud-credential-lifecycle-20261204`, baseada na `main`
-(`f0e0100ee1d98f3d58691b143ff7038d0009f056`). Esta etapa ainda não foi
-integrada à `main`.
+Verificado em 2026-12-04. O PR [#3](https://github.com/superbenga123-lab/-ORION-IA/pull/3), originado da branch `security/cloud-credential-lifecycle-20261204`, foi integrado à `main` pelo commit de merge `a86afc093b0c1d42606475b51578c20be0abef8a`. A branch de trabalho contém o commit `9f69d062f26823df46a85e992d273fbf14a4025d`.
 
-- `CloudProviderService.saveProvider()` valida a credencial candidata sem
-  modificar o estado de autenticação efetivo, persiste antes de atualizar
-  `sessionKeys` e revoga autorizações antigas após uma rotação confirmada.
-- A remoção do provedor persiste primeiro e só depois limpa credencial em
-  memória, autenticação, autorizações e consentimento histórico daquele provedor.
-- `revokeRemoteAuthorization()` remove entradas do Map; `dispose()` limpa
-  os mapas e chaves em memória.
-- `cloud-provider-transition.cjs` coordena retorno local em duas fases:
-  preserva a autorização somente durante a janela de rollback e revoga após
-  confirmar o runtime local. A restauração remota continua exigindo autorização
-  válida da sessão atual.
-- Mensagens de erro do serviço e da camada principal mascaram chaves conhecidas
-  inclusive quando aparecem sem o prefixo `Bearer`. Falhas de descriptografia
-  são registradas sem copiar a mensagem interna do backend.
-- Novo teste direcionado:
-  `05-APLICACAO/tests/cloud-provider-lifecycle-security.test.cjs`
-  (14 cenários com `safeStorage` simulado e diretório temporário).
+- `CloudProviderService.saveProvider()` valida a credencial candidata sem modificar o estado de autenticação efetivo, persiste antes de atualizar `sessionKeys` e revoga autorizações antigas após uma rotação confirmada.
+- A remoção do provedor persiste primeiro e só depois limpa credencial em memória, autenticação, autorizações e consentimento histórico daquele provedor.
+- `revokeRemoteAuthorization()` remove entradas do Map; `dispose()` limpa os mapas e chaves em memória.
+- `cloud-provider-transition.cjs` coordena retorno local em duas fases: preserva a autorização somente durante a janela de rollback e revoga após confirmar o runtime local. A restauração remota continua exigindo autorização válida da sessão atual.
+- Mensagens de erro do serviço e da camada principal mascaram chaves conhecidas inclusive quando aparecem sem o prefixo `Bearer`. Falhas de descriptografia são registradas sem copiar a mensagem interna do backend.
+- A suíte `05-APLICACAO/tests/cloud-provider-lifecycle-security.test.cjs` contém 14 cenários direcionados.
+- A regressão `05-APLICACAO/tests/local-first-session-consent.test.cjs` contém 7 cenários da etapa F1.
 
-**Validação desta etapa:** os testes foram adicionados, mas ainda não foram
-executados. A sessão de trabalho tem acesso de leitura/escrita ao GitHub, porém
-não dispõe de checkout local do repositório; a tentativa de `git ls-remote`
-falhou por resolução DNS de `github.com`, e a árvore atual não contém workflow
-GitHub Actions para execução remota. O runtime Node local está disponível, mas
-os arquivos privados da branch não estão montados no ambiente de execução.
+**Validação automatizada pós-merge: PENDENTE.**
 
-**Pendências:** executar `node --test
-05-APLICACAO/tests/cloud-provider-lifecycle-security.test.cjs` e o teste
-`05-APLICACAO/tests/local-first-session-consent.test.cjs` em checkout da branch;
-validar o pacote instalado no Windows com `safeStorage` real, permissões e
-diretório `%LOCALAPPDATA%\ORION IA\Installed`; revisar logs e backups JSON;
-integrar por Pull Request após os testes. Nenhuma alteração foi feita em
-`json-store.cjs` ou no runtime local.
+- Nesta verificação, não foi possível executar nenhum dos 21 testes: o ambiente disponível não tem checkout Git do repositório e oferece somente Node `v22.16.0`.
+- O `package.json` da `main` declara `"engines": { "node": ">=24.2" }`; portanto, Node 22 não atende ao requisito do projeto.
+- Nenhum arquivo `cloud-provider-security-test.log` ou `local-first-session-consent-test.log` foi produzido nesta sessão. Não há códigos de saída de execução para registrar.
+- As consultas ao GitHub Actions e aos status checks não retornaram execuções ou verificações para o commit de merge `a86afc0`.
+- O histórico da etapa F1 abaixo registra uma execução anterior de 7/7 testes. Esse registro é histórico; não representa uma reexecução no commit de merge `a86afc0` nem substitui os logs solicitados para esta validação pós-merge.
+
+**Pendências para validação no Windows:**
+
+1. Em checkout da `main`, confirmar `git rev-parse HEAD` e verificar que o commit contém o merge `a86afc0`.
+2. Usar Node `>=24.2` e executar as duas suítes com `node --test`, preservando as saídas em `cloud-provider-security-test.log` e `local-first-session-consent-test.log`, junto dos respectivos exit codes.
+3. Se houver falhas, registrar o nome do teste, stack trace e diagnóstico antes de qualquer alteração.
+4. Fazer smoke test da aplicação instalada no Windows com Electron e `safeStorage` real, verificando persistência, recuperação, fallback session-only, limpeza e rollback.
+5. Verificar permissões e comportamento de arquivos em `%LOCALAPPDATA%\\ORION IA\\Installed`, sem expor credenciais reais nos logs.
+
+Nenhuma alteração foi feita em `json-store.cjs` ou no comportamento do runtime local nesta etapa de documentação.
 
 ## Fase atual
 
