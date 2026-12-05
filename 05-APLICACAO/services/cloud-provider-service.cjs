@@ -486,8 +486,9 @@ class CloudProviderService {
       const key = normalizeApiKey(this.safeStorage.decryptString(buffer));
       this.sessionKeys.set(providerId, key);
       return key;
-    } catch (error) {
-      this.logger('Nao foi possivel abrir a credencial do provedor ' + providerId + ': ' + error.message);
+    } catch {
+      // Nao copie mensagens do backend criptografico para os logs.
+      this.logger('Nao foi possivel abrir a credencial do provedor ' + providerId + ': credencial indisponivel.');
       return null;
     }
   }
@@ -651,12 +652,7 @@ class CloudProviderService {
     for (const [key, authorization] of this.remoteAuthorizations) {
       if (providerId && authorization.providerId !== providerId) continue;
       if (modelId && authorization.modelId !== modelId) continue;
-      if (!authorization.valid) continue;
-      this.remoteAuthorizations.set(key, Object.freeze({
-        ...authorization,
-        valid: false,
-        revokedAt: new Date(this.now()).toISOString()
-      }));
+      this.remoteAuthorizations.delete(key);
     }
   }
 
@@ -676,6 +672,7 @@ class CloudProviderService {
   dispose() {
     if (this.disposed) return;
     this.revokeRemoteAuthorization();
+    this.remoteAuthorizations.clear();
     this.disposed = true;
     this.sessionKeys.clear();
     this.authState.clear();
@@ -829,11 +826,22 @@ class CloudProviderService {
     return Buffer.concat(chunks).toString('utf8');
   }
 
-  _sanitizeMessage(value, apiKey) {
+  _sanitizeMessage(value, apiKey = null) {
     let message = String(value || '').replace(/\s+/g, ' ').trim();
-    if (apiKey) message = message.split(apiKey).join('[REDACTED]');
+    const secrets = new Set(this.sessionKeys.values());
+    if (typeof apiKey === 'string' && apiKey.length >= 8) secrets.add(apiKey);
+    for (const secret of [...secrets].sort((left, right) => right.length - left.length)) {
+      if (typeof secret === 'string' && secret.length >= 8) {
+        message = message.split(secret).join('[REDACTED]');
+      }
+    }
     message = message.replace(/(Bearer\s+)[^\s,;]+/gi, '$1[REDACTED]');
     return message.slice(0, 300) || 'Falha de comunicacao com o provedor.';
+  }
+
+  // Sanitizador publico para mensagens encaminhadas pela camada Electron.
+  sanitizeError(value) {
+    return this._sanitizeMessage(value);
   }
 
   async _vettedRemoteAddresses(url) {
@@ -1135,15 +1143,25 @@ class CloudProviderService {
         'Esta chave pertence ao provedor ' + detected.providerName + '. Selecione esse provedor em vez de ' + provider.name + '.'
       );
     }
+
     const accountId = provider.requiresAccountId ? normalizeAccountId(input.accountId) : '';
     const baseUrl = normalizeBaseUrl(input.baseUrl, provider, accountId);
-    const { models, cards } = await this._validateAndList(provider, { baseUrl, apiKey, accountId });
+
+    // A validacao da chave candidata nao pode alterar authState da credencial
+    // atualmente efetivada.
+    const previousKey = this._getStoredKey(provider.id);
+    const { models, cards } = await this._validateAndList(provider, {
+      baseUrl, apiKey, accountId, trackAuth: false
+    });
 
     const state = this._readState();
     const previous = state.providers[provider.id] || null;
+    const previousActiveModel = state.active?.providerId === provider.id
+      ? state.active.modelId : null;
     const maskedKey = maskApiKey(apiKey);
     let credential = null;
     let keyStorage = 'session';
+
     if (this._encryptionAvailable()) {
       try {
         const encrypted = this.safeStorage.encryptString(apiKey);
@@ -1156,10 +1174,13 @@ class CloudProviderService {
         };
         keyStorage = 'safeStorage';
       } catch (error) {
-        this.logger('Nao foi possivel criptografar a chave do provedor ' + provider.id + ': ' + error.message);
+        this.logger(
+          'Nao foi possivel criptografar a chave do provedor ' + provider.id + ': ' +
+          this._sanitizeMessage(error?.message, apiKey)
+        );
       }
     }
-    this._storeSessionKey(provider.id, apiKey);
+
     state.providers[provider.id] = {
       baseUrl,
       accountId,
@@ -1169,11 +1190,23 @@ class CloudProviderService {
       lastValidatedAt: new Date(this.now()).toISOString(),
       keyStorage
     };
-    if (state.active?.providerId === provider.id && !models.includes(state.active.modelId)) {
-      state.active = null;
-    }
-    if (!previous) this.logger('Provedor de nuvem configurado: ' + provider.name);
+
+    if (previousActiveModel && !models.includes(previousActiveModel)) state.active = null;
+
+    // Persistencia primeiro: falha de disco nao altera a chave em memoria nem
+    // o estado de autenticacao da credencial que ja estava efetivada.
     this._writeState(state);
+
+    this._storeSessionKey(provider.id, apiKey);
+    if (!previousKey || previousKey !== apiKey) {
+      this.revokeRemoteAuthorization(provider.id);
+    }
+    if (previousActiveModel && !models.includes(previousActiveModel)) {
+      this.revokeRemoteAuthorization(provider.id, previousActiveModel);
+    }
+    this._markAuthSuccess(provider.id);
+
+    if (!previous) this.logger('Provedor de nuvem configurado: ' + provider.name);
     return this.getPublicState();
   }
 
@@ -1357,8 +1390,10 @@ class CloudProviderService {
     return this.getPublicState();
   }
 
-  useLocalModel() {
-    this.revokeRemoteAuthorization();
+  useLocalModel({ preserveAuthorization = false } = {}) {
+    // A preservacao so e usada durante uma transicao local que ainda pode
+    // precisar restaurar a nuvem. O chamador revoga a autorizacao no commit.
+    if (preserveAuthorization !== true) this.revokeRemoteAuthorization();
     const state = this._readState();
     if (!state.active) return this.getPublicState();
     state.active = null;
@@ -1373,6 +1408,7 @@ class CloudProviderService {
     const state = this._readState();
     if (!state.providers[provider.id]) throw new CloudProviderError('Este provedor ainda nao foi configurado.');
     delete state.providers[provider.id];
+    if (isPlainObject(state.remoteConsent)) delete state.remoteConsent[provider.id];
     this.revokeRemoteAuthorization(providerId);
     this.sessionKeys.delete(provider.id);
     this._clearAuthStatus(provider.id);
