@@ -1,6 +1,6 @@
 # R02 — Manifesto de integridade SHA-256
 
-**Referência dos bytes:** blobs Git na main, commit de merge da PR #5 `409a751c7a802d72ca2e4fd52d7fe52d036c111d`; documentos R02 sem alteração são idênticos byte a byte nessa referência.  
+**Referência dos bytes:** os 12 documentos R02 que não foram modificados nesta correção foram obtidos como blobs Git brutos da `main` no merge da PR #5 `409a751c7a802d72ca2e4fd52d7fe52d036c111d`; README, status e plano Windows foram calculados sobre os bytes UTF-8 finais e conferidos novamente contra os blobs Base64 já publicados nesta branch. Os 15 pares tamanho/SHA-256 foram verificados no HEAD final desta branch.  
 **Branch de correção:** `docs/r02-integrity-windows-plan-20261205`, criada a partir de `409a751c7a802d72ca2e4fd52d7fe52d036c111d`.  
 **Data:** 2026-12-05 UTC.  
 **Método:** SHA-256 calculado sobre bytes brutos recuperados em Base64 e decodificados diretamente para bytes. O tamanho é o comprimento real do array de bytes. Não houve normalização de texto, conversão de newline, remoção de BOM ou uso de Git blob SHA como hash criptográfico.  
