@@ -12,7 +12,7 @@
 | `docs/auditorias/R02/00-RESUMO-EXECUTIVO.md` | 9.448 | `87939ef97b850ac735ad2d522ba15e5f3c4b156c5aa8cdb6b32bd93e86100664` |
 | `docs/auditorias/R02/01-ESCOPO-METODO-LIMITACOES.md` | 5.269 | `eb92a901d3e6fbc516e14e2af270d6def2c24b3aeb29e6c0ee9d546c115acc9d` |
 | `docs/auditorias/R02/02-INVENTARIO-ARQUIVOS.tsv` | 120.673 | `767df41ac8ecb9f06af3c764ee7cfb1f8bd0622f1b53db18962252aa97d6fdf6` |
-| `docs/auditorias/R02/02-RELATORIO-TECNICO.md` | 20.513 | `5436ecaaf22fc4c6ebbf43b33060fe0022593bfb65c34300537a7b8819813a47` |
+| `docs/auditorias/R02/02-RELATORIO-TECNICO.md` | 25.051 | `0e896d2cafb13e8a46fa460dce7f0bdc12c8eaff97dc4668292733e05b1e3f9a` |
 | `docs/auditorias/R02/03-MAPA-ARQUITETURA-E-FLUXOS.md` | 7.864 | `0c80cd5439e19f3816e9514923dfa4edd2f14b3a6ac4fef843f9a81b9cddb66f` |
 | `docs/auditorias/R02/04-MAPA-INTERFACE-E-FUNCIONALIDADES.md` | 5.269 | `77b94660d165e9381b6bb2a742e220578190a26e87fffc4dc25f01a2751b4acd` |
 | `docs/auditorias/R02/05-DIAGNOSTICO-SERVIDOR-LOCAL.md` | 4.998 | `81be5d9db1e01d95ab1a40e97d6a0b2ba51e75f73d825fc5b326ad9b4d3901ab` |
