@@ -7,9 +7,9 @@
 ## Artefato revisado
 
 - Arquivo: `ORION-IA-R01-checkout-and-tests.ps1`
-- Tamanho: 31.504 bytes
-- Linhas: 657
-- SHA-256: `c8951de3f72faf49cf12f4234a1bf36d612555c1b0796099b7071be28fd4fe35`
+- Tamanho: 31.673 bytes no artefato materializado do chat; 31.509 caracteres/659 linhas na leitura textual usada na publicação.
+- SHA-256 do artefato original materializado: `a11b53c30e45faed99fcaed67d94a4d02f8a9022b7a75d58fb214c4fbd4e7819`.
+- Blob GitHub da versão publicada: `cefa0459c6d7ebbda95ffe2873aee5b54867d31b`.
 - Versão anterior inspecionada: 11.605 bytes / 253 linhas.
 
 ## Alterações incorporadas
@@ -78,7 +78,7 @@ Os logs são criados em `%TEMP%\ORION-IA-R01-<identificador>`. Antes de comparti
 
 ## Limitações de validação desta entrega
 
-- O ambiente de criação é Linux e não contém `powershell.exe` nem `pwsh`.
+- O ambiente de criação é Linux e não contém `powershell.exe` nem `pwsh`. O script foi publicado a partir do artefato original materializado nesta conversa; a leitura textual pelo serviço Files reportou 31.509 caracteres/659 linhas.
 - Portanto, foi feita inspeção estática do texto e dos comandos; não houve parsing pelo motor PowerShell, execução do script ou teste no Windows.
 - O script não foi executado contra o checkout local e nenhuma suíte foi executada nesta entrega.
 - Não houve acesso ou alteração ao repositório GitHub, ao checkout local ou às sessões OpenCode.
