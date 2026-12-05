@@ -1407,13 +1407,18 @@ class CloudProviderService {
     if (!provider) throw new CloudProviderError('Provedor de nuvem desconhecido.');
     const state = this._readState();
     if (!state.providers[provider.id]) throw new CloudProviderError('Este provedor ainda nao foi configurado.');
+
     delete state.providers[provider.id];
     if (isPlainObject(state.remoteConsent)) delete state.remoteConsent[provider.id];
+    if (state.active?.providerId === provider.id) state.active = null;
+
+    // O disco e atualizado antes de limpar os caches em memoria. Se a escrita
+    // falhar, a credencial efetiva e a autorizacao da sessao permanecem intactas.
+    this._writeState(state);
+
     this.revokeRemoteAuthorization(providerId);
     this.sessionKeys.delete(provider.id);
     this._clearAuthStatus(provider.id);
-    if (state.active?.providerId === provider.id) state.active = null;
-    this._writeState(state);
     this.logger('Provedor de nuvem removido: ' + provider.name);
     return this.getPublicState();
   }
