@@ -1,5 +1,24 @@
 # ORION IA — Status consolidado da missão Media Core
 
+## Atualização de continuidade — missão REA Hydra (2026-12-06)
+
+O bloco inicial histórico abaixo registrava a PR #10 como aberta antes de sua integração. O estado remoto atual foi confirmado nesta execução:
+
+- `main`: `df9511c29bbe8db8d4399dabf3d5259aca1050a7` (merge da PR #10).
+- PR #10: **MERGED**; a missão Media Core documental está integrada.
+- Branch desta rodada: `test/rea-hydra-protocol-emulator-20261206`, criada a partir do HEAD acima.
+- Alvo desta rodada: Hydra Visual Synth (`hydra.ojack.xyz`), identificado por inferência do contexto audiovisual; runtime local não confirmado.
+- Artefatos: `.rea_hydra_state.md`, `tools/rea/README.md`, `tools/rea/hydra/PROTOCOL-MAP.md`, emulador REST isolado e testes de contrato.
+- Validação do emulador: **40/40 testes unittest aprovados** e `py_compile` aprovado.
+- WebSocket emulado em RFC 6455, com hello/status/edit, primary/mirror, req/reply, ping/pong e heartbeat; suíte combinada 40/40.
+- Não executado: suíte/build/lint do ORION, browser Hydra/WebGL real, áudio MP3/WAV real, NDI/Syphon e testes no Windows.
+- O checkout local Windows não foi acessado; `git status` e `git diff` locais permanecem desconhecidos.
+
+O estado desta rodada é detalhado em `.rea_hydra_state.md`. H04 (emulador WebSocket) está concluída; próxima etapa: H05 — client Hydra tipado no ORION, inicialmente read-only. O gateway MCP genérico permanece inalterado.
+
+---
+
+
 **Atualização:** 2026-12-06 UTC  
 **Branch principal observada:** main  
 **HEAD de main usado como base desta missão:** d85fbf7fdb8d8463f60e559fffe460ed78a13c0d  
