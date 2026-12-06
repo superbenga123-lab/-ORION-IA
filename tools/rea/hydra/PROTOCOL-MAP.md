@@ -93,18 +93,21 @@ A bridge browser usa `canvas.captureStream(fps)`, `MediaStreamTrackProcessor` e 
 - Renderer não recebe acesso livre a HTTP/WS nem a avaliação de código. Main valida payloads e capacidades, confere sender/frame e aplica limites.
 - Primeira entrega de produção deve ser read-only e sem screenshot automático; depois habilitar writes não destrutivos com aprovação, mantendo operações destrutivas bloqueadas.
 
-## 8. Emulador desta etapa
+## 8. Emuladores desta etapa
 
-`tools/rea/devices/hydra_deck_emulator.py` reproduz subset REST em loopback e memória volátil. Não abre URLs, não solicita permissões, não executa JS/GLSL, não renderiza, não gera screenshots e não envia frames NDI/Syphon. `/deck/look` e `/deck/video` falham fechados com HTTP 503. Todos os resultados operacionais declaram `simulated` e `execution=not_performed`. Não emula ainda WebSocket nem comportamento real do browser.
+`tools/rea/devices/hydra_deck_emulator.py` reproduz subset REST em loopback e memória volátil. Não abre URLs, não solicita permissões, não executa JS/GLSL, não renderiza, não gera screenshots e não envia frames NDI/Syphon. `/deck/look` e `/deck/video` falham fechados com HTTP 503. Todos os resultados operacionais declaram `simulated` e `execution=not_performed`.
+
+`tools/rea/devices/hydra_ws_emulator.py` implementa handshake RFC 6455 em `/ws`, validando Host, Origin e frames mascarados de cliente. Implementa mensagens `hello`, `status`, `edit`, `reply`, ping/pong, `role`, `doc` e `req`; faz eleição de `primary/mirror`, promoção após desconexão, broadcast de alterações humanas e heartbeat controlado. Aceita somente frames de texto JSON para mensagens da aplicação. O servidor é uma fixture de protocolo e não se conecta ao browser Hydra nem executa operações visuais.
+
+Testes atuais: 22 REST + 18 WebSocket = 40 testes. Os emuladores usam processos/portas separados (8140 e 8141).
 
 ## 9. Plano incremental
 
-1. H01–H03: mapeamento público, emulador REST e testes de contrato.
-2. H04: emulador WebSocket/browser bridge, roles, hello/status/req/reply/doc, heartbeat e reconexão.
-3. H05–H06: client tipado e host/policy isolados, primeiro read-only, depois writes mínimos.
-4. H07: ponte de áudio gerenciado MP3/WAV para analyser, sem mic virtual.
-5. H08–H09: testes com Hydra WebGL real, browser, permissões e NDI, em runtime autorizado.
-6. H10: integração Media Core/UI/E2E e revisão independente.
+1. H01–H04: mapeamento público, emuladores REST e WebSocket, papéis, eventos e testes de contrato.
+2. H05–H06: client tipado e host/policy isolados, primeiro read-only, depois writes mínimos.
+3. H07: ponte de áudio gerenciado MP3/WAV para analyser, sem mic virtual.
+4. H08–H09: testes com Hydra WebGL real, browser, permissões e NDI, em runtime autorizado.
+5. H10: integração Media Core/UI/E2E e revisão independente.
 
 ## Referências
 

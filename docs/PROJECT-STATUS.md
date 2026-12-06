@@ -9,11 +9,12 @@ O bloco inicial histórico abaixo registrava a PR #10 como aberta antes de sua i
 - Branch desta rodada: `test/rea-hydra-protocol-emulator-20261206`, criada a partir do HEAD acima.
 - Alvo desta rodada: Hydra Visual Synth (`hydra.ojack.xyz`), identificado por inferência do contexto audiovisual; runtime local não confirmado.
 - Artefatos: `.rea_hydra_state.md`, `tools/rea/README.md`, `tools/rea/hydra/PROTOCOL-MAP.md`, emulador REST isolado e testes de contrato.
-- Validação do emulador: **22/22 testes unittest aprovados** e `py_compile` aprovado.
-- Não executado: suíte/build/lint do ORION, WebSocket/browser real, Hydra/WebGL, áudio MP3/WAV real, NDI/Syphon e testes no Windows.
+- Validação do emulador: **40/40 testes unittest aprovados** e `py_compile` aprovado.
+- WebSocket emulado em RFC 6455, com hello/status/edit, primary/mirror, req/reply, ping/pong e heartbeat; suíte combinada 40/40.
+- Não executado: suíte/build/lint do ORION, browser Hydra/WebGL real, áudio MP3/WAV real, NDI/Syphon e testes no Windows.
 - O checkout local Windows não foi acessado; `git status` e `git diff` locais permanecem desconhecidos.
 
-O estado desta rodada é detalhado em `.rea_hydra_state.md`. Próxima etapa: H04 — emular o protocolo WebSocket e os papéis primary/mirror antes de iniciar integração de produção. O gateway MCP genérico permanece inalterado.
+O estado desta rodada é detalhado em `.rea_hydra_state.md`. H04 (emulador WebSocket) está concluída; próxima etapa: H05 — client Hydra tipado no ORION, inicialmente read-only. O gateway MCP genérico permanece inalterado.
 
 ---
 
