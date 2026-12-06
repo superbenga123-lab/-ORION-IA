@@ -1,4 +1,59 @@
-# ORION IA — Status do Projeto
+# ORION IA — Status consolidado da missão Media Core
+
+**Atualização:** 2026-12-06 UTC  
+**Branch principal observada:** main  
+**HEAD de main usado como base desta missão:** d85fbf7fdb8d8463f60e559fffe460ed78a13c0d  
+**Branch documental:** docs/media-core-reverse-engineering-20261206  
+**HEAD da branch na abertura da PR:** 993cb2964a929103be220836d0663c5d56d5a281 (o commit de atualização deste status vem depois e será o topo da mesma branch).  
+**Pull Request:** #10 aberta — https://github.com/superbenga123-lab/-ORION-IA/pull/10 — estado OPEN, sem merge.  
+**Natureza:** pesquisa pública, engenharia reversa funcional de produto, análise estática do repositório e arquitetura documental.  
+**Código de execução:** NÃO ALTERADO. **Dependências/configuração/instalador:** NÃO ALTERADOS. **Merge:** NÃO REALIZADO.
+
+## Estado da missão — documentação concluída em preparação para PR
+
+### Escopo e entregas nesta branch
+- docs/engenharia-reversa/BUZZY-ENGENHARIA-REVERSA-FUNCIONAL.md
+- docs/engenharia-reversa/MUSICCREATOR-ENGENHARIA-REVERSA-FUNCIONAL.md
+- docs/engenharia-reversa/MATRIZ-COMPARATIVA-DE-REFERENCIAS.md
+- docs/ARQUITETURA-MEDIA-CORE.md
+- docs/ARQUITETURA-GERACAO-MUSICAL.md
+- docs/ARQUITETURA-GERACAO-AUDIOVISUAL.md
+- docs/PLANO-DE-ADAPTACAO-MIGRACAO-INCREMENTAL.md
+- docs/ARQUITETURA-TECNICA-CONSOLIDADA-GERACAO-MUSICAL-AUDIOVISUAL.md (convertido em índice e ponto de entrada; especificação detalhada distribuída nos documentos acima)
+- docs/PROJECT-STATUS.md (este registro e histórico abaixo preservado)
+
+### Baseline e arquitetura observados
+- Aplicação Electron 0.2.9 / Electron 45.4.1 no manifesto ativo.
+- Main/Preload CommonJS, Renderer PRO e Composition Root em 05-APLICACAO/services/nucleo/composition.cjs.
+- Serviços atuais reutilizáveis: ChatService, CloudProviderService para modelos de chat, JsonStore, HistoryStore, ProjectMemory, ProjectExecutionManager, controles de acesso e ProjectTrashService.
+- A árvore ativa não apresenta serviços especializados de geração musical/audiovisual, fila de jobs de mídia, timeline ou renderização de mídia.
+- AttachmentService atual aceita documentos e imagens, não MP3/WAV/MP4/MOV no fluxo de anexos do chat.
+- Não foram identificados canais orion:media:* no Main/Preload atuais.
+- ProjectTrashService deve ser integrado, não duplicado.
+- ProjectExecutionManager não deve ser tratado como fila de jobs assíncronos de provedor.
+
+### REA e Hydra
+**REA:** o usuário escolheu SIM para esta missão. A integração MCP/CLI executável da REA não foi exposta no contexto de ferramentas desta sessão do ChatGPT. Estado: REA_INDISPONIVEL. A ferramenta não foi executada e não houve instalação, download, registro ou configuração.
+**Hydra:** nenhum plugin/ferramenta Hydra foi exposto na sessão. Estado: HYDRA_NAO_DISPONIVEL. Nenhuma instalação ou configuração tentada.
+A pesquisa e análise prosseguiram com repositório GitHub conectado e fontes públicas oficiais.
+
+### Limitações e validação
+- Auditoria do repositório: estática, baseada nos arquivos e árvore do GitHub na referência indicada.
+- Sites externos: páginas públicas e documentação; nenhuma área autenticada foi acessada.
+- APIs pagas: nenhuma chamada de geração realizada; nenhum crédito consumido; nenhuma credencial lida.
+- PC/ambiente Windows do usuário: não acessado; presença/versão local de FFmpeg/FFprobe, GPU e dependências permanece DESCONHECIDA.
+- Testes de software: NOT RUN. Esta branch é documental; não foram executados testes locais, Electron, build, Playwright ou render.
+- Verificação documental final: pendente de re-fetch dos arquivos remotos e comparação do diff antes da criação da PR.
+
+### Próxima etapa
+A PR #10 está aberta para revisão humana em main. Nenhum merge foi feito. Após revisão, eventuais comentários devem ser tratados em commits adicionais na mesma branch, com nova conferência do diff e dos arquivos remotos.
+
+---
+
+# Registro de status anterior — preservado
+O conteúdo abaixo foi mantido como histórico a partir da versão anterior de docs/PROJECT-STATUS.md. HEADs, status de PRs, prioridade e REIA OFF pertencem à rodada histórica, não substituem o estado da missão Media Core acima.
+
+---
 
 **Atualização:** 2026-12-05 UTC  
 **HEAD-base R02:** `54c37228edba4da8e78ffaa5fd8b3d1953492cc1`.  
