@@ -4,8 +4,8 @@
 **Branch principal observada:** main  
 **HEAD de main usado como base desta missão:** d85fbf7fdb8d8463f60e559fffe460ed78a13c0d  
 **Branch documental:** docs/media-core-reverse-engineering-20261206  
-**HEAD da branch nesta atualização:** 6b38f689b5455be1609dd10e4c151d1bc1769d2c  
-**Pull Request:** ainda não aberta nesta atualização; será registrada em novo commit após a revisão remota final.  
+**HEAD da branch na abertura da PR:** 993cb2964a929103be220836d0663c5d56d5a281 (o commit de atualização deste status vem depois e será o topo da mesma branch).  
+**Pull Request:** #10 aberta — https://github.com/superbenga123-lab/-ORION-IA/pull/10 — estado OPEN, sem merge.  
 **Natureza:** pesquisa pública, engenharia reversa funcional de produto, análise estática do repositório e arquitetura documental.  
 **Código de execução:** NÃO ALTERADO. **Dependências/configuração/instalador:** NÃO ALTERADOS. **Merge:** NÃO REALIZADO.
 
@@ -46,7 +46,7 @@ A pesquisa e análise prosseguiram com repositório GitHub conectado e fontes p�
 - Verificação documental final: pendente de re-fetch dos arquivos remotos e comparação do diff antes da criação da PR.
 
 ### Próxima etapa
-Revalidar todos os arquivos remotos desta branch, revisar links/referências e segredos, conferir diff em relação a main e abrir Pull Request para main. Não fazer merge. Atualizar este status com o número/URL/HEAD final da PR.
+A PR #10 está aberta para revisão humana em main. Nenhum merge foi feito. Após revisão, eventuais comentários devem ser tratados em commits adicionais na mesma branch, com nova conferência do diff e dos arquivos remotos.
 
 ---
 
