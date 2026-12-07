@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "catalogId": "orion-freebeat-workflows",
+  "sourceArchive": {
+    "name": "freebeat-plugin-main.zip",
+    "availableInWorkspace": false,
+    "status": "referenced-but-not-imported",
+    "note": "O material disponível nesta execução contém o mapeamento das skills, mas não os SKILL.md, references ou mcp.json originais. Nenhum conteúdo ausente foi reconstruído como se fosse fonte original."
+  },
+  "workflows": [
+    {
+      "id": "freebeat-music-creation",
+      "stage": "audio",
+      "purpose": "Geração musical a partir de prompt, letra, áudio de referência ou modo instrumental.",
+      "executionStatus": "catalogued-not-connected"
+    },
+    {
+      "id": "freebeat-image-studio",
+      "stage": "character-and-image",
+      "purpose": "Preparação de imagem, personagem, cenário ou capa.",
+      "executionStatus": "catalogued-not-connected"
+    },
+    {
+      "id": "freebeat-generate",
+      "stage": "media-input-validation",
+      "purpose": "Padronização e validação de entradas de mídia.",
+      "executionStatus": "catalogued-not-connected"
+    },
+    {
+      "id": "freebeat-performance-video",
+      "stage": "video",
+      "purpose": "Vídeo de performance ou personagem cantando sincronizado ao áudio.",
+      "executionStatus": "catalogued-not-connected"
+    },
+    {
+      "id": "freebeat-dance-video",
+      "stage": "video",
+      "purpose": "Vídeo de dança alinhado à música.",
+      "executionStatus": "catalogued-not-connected"
+    },
+    {
+      "id": "freebeat-lyric-video",
+      "stage": "video",
+      "purpose": "Vídeo com letra sincronizada à música.",
+      "executionStatus": "catalogued-not-connected"
+    },
+    {
+      "id": "freebeat-music-video",
+      "stage": "video",
+      "purpose": "Workflow de videoclipe completo.",
+      "executionStatus": "catalogued-not-connected"
+    },
+    {
+      "id": "freebeat-video-studio",
+      "stage": "video-editing",
+      "purpose": "Fluxo geral de edição e montagem de vídeo.",
+      "executionStatus": "catalogued-not-connected"
+    },
+    {
+      "id": "freebeat-effect-templates",
+      "stage": "effects",
+      "purpose": "Catálogo de efeitos e presets visuais.",
+      "executionStatus": "catalogued-not-connected"
+    },
+    {
+      "id": "freebeat-task-results",
+      "stage": "contracts",
+      "purpose": "Padronização de status, payloads e resultados de tarefas assíncronas.",
+      "executionStatus": "contract-adapted"
+    }
+  ],
+  "mcpManifest": {
+    "file": "mcp.json",
+    "status": "not-imported",
+    "reason": "O manifesto original não está disponível nos arquivos acessíveis desta execução."
+  }
+}
