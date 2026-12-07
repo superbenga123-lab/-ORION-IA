@@ -117,7 +117,7 @@ O render não inventa imagem: cada cena do storyboard precisa de um arquivo.
 Ambiente Linux da nuvem, FFmpeg 7.0.2 static.
 
 - `node --check` em todos os arquivos alterados: OK.
-- `node --test "05-APLICACAO/tests/*.test.cjs"` → **65/65 aprovados, 0 falhas** (21 preexistentes + 13 Fase 0 + 15 pipeline + 4 cenas + 12 modelo da UI).
+- `node --test "05-APLICACAO/tests/*.test.cjs"` → **65/65 aprovados, 0 falhas** (21 preexistentes + 13 Fase 0 + 15 pipeline + 5 de mídia por cena + 11 do modelo da UI).
 - Teste de cena: pasta natural, mapa por `sceneId`, reanexação com arquivos extras, recusa por contagem insuficiente.
 - Teste de render com cenas anexadas: 8 s de áudio, render REAL `preview-720p`, duração dentro de 0,6 s da música, arquivo presente e QA aprovado.
 - Harness real: projeto demo de 24 s, 3 cenas, render pela interface em 1280×720, 720 quadros, áudio AAC 48 kHz, QA aprovado (`duracao 24 s vs 24 s`).
@@ -125,7 +125,7 @@ Ambiente Linux da nuvem, FFmpeg 7.0.2 static.
 
 ### 5.1 Evidências
 
-- `artifacts/studio-overview.png`, `studio-music.png`, `studio-storyboard.png`, `studio-lipsync.png`, `studio-timeline.png`, `studio-render-ready.png`, `studio-render-done.png`, `studio-engines.png`.
+- `artifacts/studio-overview.png`, `studio-music.png`, `studio-storyboard.png`, `studio-lipsync.png`, `studio-timeline.png`, `studio-render-done.png`, `studio-engines.png`.
 - Demo anterior: `artifacts/media-demo/orion-demo.mp4` e `demo-evidence.json`.
 
 ### 5.2 Não executado
