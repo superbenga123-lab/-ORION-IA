@@ -15,7 +15,13 @@ test('persiste jobs, aplica idempotência e isola consulta por proprietário', a
   const job = createTaskResult({ ownerId: 'user-a', idempotencyKey: 'media-task-0001', request: { music: { mode: 'prompt', prompt: 'upbeat' } } });
   const saved = store.create(job);
   assert.equal(saved.jobId, job.jobId);
-  assert.equal(store.create(createTaskResult({ ...job })).jobId, job.jobId);
+  const retry = createTaskResult({
+    ownerId: 'user-a',
+    idempotencyKey: 'media-task-0001',
+    request: { music: { mode: 'prompt', prompt: 'upbeat' } }
+  });
+  assert.notEqual(retry.jobId, job.jobId);
+  assert.equal(store.create(retry).jobId, job.jobId);
   assert.equal(store.get(job.jobId, 'user-b'), null);
   assert.equal(store.findByIdempotencyKey('user-a', 'media-task-0001').jobId, job.jobId);
   assert.equal(store.list('user-a').length, 1);
