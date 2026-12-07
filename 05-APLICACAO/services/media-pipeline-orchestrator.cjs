@@ -36,7 +36,7 @@ function text(value, label, max = 12000, required = false) {
     if (required) throw new MediaPipelineError(`${label} é obrigatório.`);
     return undefined;
   }
-  if (typeof value !== 'string' || value.length > max || /[\u0000-\u001f\u007f]/.test(value) || (required && !value.trim())) {
+  if (typeof value !== 'string' || value.length > max || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value) || (required && !value.trim())) {
     throw new MediaPipelineError(`${label} inválido.`);
   }
   return value.trim();
