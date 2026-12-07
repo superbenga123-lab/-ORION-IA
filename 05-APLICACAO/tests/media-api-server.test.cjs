@@ -45,7 +45,7 @@ test('expõe health, serve interface e protege rotas da API', async t => {
   assert.equal(forbidden.status, 403);
   const submitted = await fetch(`${base}/api/media/jobs`, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json' },
+    headers: { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json', Origin: base },
     body: JSON.stringify({ music: { mode: 'prompt', prompt: 'upbeat' } })
   });
   assert.equal(submitted.status, 202);
