@@ -40,7 +40,9 @@
     "test:desktop": "pnpm --filter @orion-ia/desktop test",
     "test:e2e": "pnpm --filter @orion-ia/e2e run test:e2e",
     "test:e2e:smoke": "pnpm --filter @orion-ia/e2e run test:e2e:smoke",
-    "coverage": "turbo run coverage"
+    "coverage": "turbo run coverage",
+    "media:api": "node 06-SERVIDOR-LOCAL/media-runtime.cjs",
+    "test:media": "node --test 05-APLICACAO/tests/media-*.test.cjs 05-APLICACAO/tests/task-result-schema.test.cjs"
   },
   "lint-staged": {
     "*.{js,mjs,cjs,ts,tsx}": [
