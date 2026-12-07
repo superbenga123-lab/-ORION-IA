@@ -126,6 +126,13 @@ function createMediaJob(input, options = {}) {
     status: 'queued',
     progress: 0,
     request,
+    approval: options.approval ? {
+      approvalId: options.approval.approvalId,
+      digest: options.approval.digest,
+      providerId: options.approval.providerId,
+      modelId: options.approval.modelId || null,
+      costEstimate: options.approval.costEstimate === undefined ? null : options.approval.costEstimate
+    } : null,
     provider: null,
     outputs: [],
     error: null,
@@ -228,6 +235,38 @@ function transitionMediaJob(current, nextStatus, patch = {}, now = new Date().to
   return validateMediaJobRecord(next);
 }
 
+
+function stableJson(value) {
+  if (Array.isArray(value)) return '[' + value.map(stableJson).join(',') + ']';
+  if (isPlainObject(value)) {
+    return '{' + Object.keys(value).sort().map(key => JSON.stringify(key) + ':' + stableJson(value[key])).join(',') + '}';
+  }
+  return JSON.stringify(value);
+}
+
+function digestMediaApproval({ request, providerId, modelId, costEstimate }) {
+  if (typeof providerId !== 'string' || !ID.test(providerId)) {
+    fail('INVALID_PROVIDER_ID', 'Identificador de provedor inválido.');
+  }
+  if (modelId !== null && modelId !== undefined &&
+      (typeof modelId !== 'string' || modelId.length > 200)) {
+    fail('INVALID_MODEL_ID', 'Identificador de modelo inválido.');
+  }
+  const cost = costEstimate === undefined ? null : costEstimate;
+  assertNoSecrets(cost);
+  let normalizedCost;
+  try { normalizedCost = JSON.parse(JSON.stringify(cost)); }
+  catch { fail('INVALID_COST_ESTIMATE', 'Estimativa de custo inválida.'); }
+  const payload = {
+    schemaVersion: 1,
+    request: validateCreateMediaJobRequest(request),
+    providerId,
+    modelId: modelId || null,
+    costEstimate: normalizedCost
+  };
+  return crypto.createHash('sha256').update(stableJson(payload)).digest('hex');
+}
+
 function digestMediaRequest(request) {
   const normalized = validateCreateMediaJobRequest(request);
   return crypto.createHash('sha256').update(JSON.stringify(normalized)).digest('hex');
@@ -244,5 +283,6 @@ module.exports = {
   validateMediaJobRecord,
   validateMediaOutput,
   transitionMediaJob,
-  digestMediaRequest
+  digestMediaRequest,
+  digestMediaApproval
 };
