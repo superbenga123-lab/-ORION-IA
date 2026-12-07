@@ -4,7 +4,7 @@ const { EventEmitter } = require('node:events');
 const {
   createMediaJob,
   validateCreateMediaJobRequest,
-  digestMediaRequest,
+  digestMediaApproval,
   MediaContractError
 } = require('./media-contracts.cjs');
 
@@ -32,6 +32,7 @@ function createMediaPipelineOrchestrator(options = {}) {
   const events = new EventEmitter();
   const queue = [];
   const activeControllers = new Map();
+  const consumedApprovalIds = new Set();
   let draining = false;
   let closed = false;
 
@@ -48,24 +49,46 @@ function createMediaPipelineOrchestrator(options = {}) {
       throw error;
     }
     const adapter = providerRegistry.resolve(request.type, request.providerId);
-    const requestDigest = digestMediaRequest(request);
     const costEstimate = await adapter.estimateCost(request);
+    let approval = null;
     if (adapter.requiresApproval) {
+      const approvalDigest = digestMediaApproval({
+        request,
+        providerId: adapter.id,
+        modelId: request.modelId,
+        costEstimate
+      });
       const decision = await approvalGate({
         operation: 'media-generation',
-        requestDigest,
+        approvalDigest,
         jobType: request.type,
         providerId: adapter.id,
         modelId: request.modelId,
         costEstimate,
         actor: context.actor || null
       });
-      if (!decision || decision.approved !== true || decision.requestDigest !== requestDigest) {
-        throw new MediaPipelineError('APPROVAL_REQUIRED', 'A operação exige aprovação explícita vinculada a esta solicitação.', 403);
+      const validApprovalId = decision && typeof decision.approvalId === 'string' &&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(decision.approvalId);
+      if (!decision || decision.approved !== true || decision.consumed !== true ||
+          !validApprovalId || decision.approvalDigest !== approvalDigest ||
+          decision.providerId !== adapter.id ||
+          (decision.modelId || null) !== (request.modelId || null)) {
+        throw new MediaPipelineError('APPROVAL_REQUIRED', 'A operação exige autorização de uso único vinculada ao pedido, provedor, modelo e custo aprovados.', 403);
       }
+      if (consumedApprovalIds.has(decision.approvalId)) {
+        throw new MediaPipelineError('APPROVAL_REPLAY', 'A autorização já foi utilizada e não pode ser reutilizada.', 409);
+      }
+      consumedApprovalIds.add(decision.approvalId);
+      approval = {
+        approvalId: decision.approvalId,
+        digest: approvalDigest,
+        providerId: adapter.id,
+        modelId: request.modelId || null,
+        costEstimate
+      };
     }
 
-    const job = createMediaJob({ ...request, providerId: adapter.id }, { now: now() });
+    const job = createMediaJob({ ...request, providerId: adapter.id }, { now: now(), approval });
     const saved = jobStore.create(job);
     queue.push({ jobId: saved.jobId, adapter });
     publish('created', saved);
