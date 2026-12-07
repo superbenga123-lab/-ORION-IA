@@ -137,7 +137,11 @@ function createMediaApiServer(options = {}) {
     const requestId = crypto.randomUUID();
     const origin = request.headers.origin;
     if (origin) {
-      if (!allowedOrigins.has(origin)) {
+      // Requisições same-origin do próprio estúdio local são permitidas sem
+      // exigir que o usuário descubra a porta (inclusive quando ela é 0/teste).
+      // Origens externas continuam sujeitas à allowlist exata.
+      const sameOriginLoopback = isLoopback(host) && origin === `http://${request.headers.host}`;
+      if (!allowedOrigins.has(origin) && !sameOriginLoopback) {
         json(response, 403, { error: { code: 'ORIGIN_NOT_ALLOWED', message: 'Origem não autorizada.', requestId } });
         return;
       }
