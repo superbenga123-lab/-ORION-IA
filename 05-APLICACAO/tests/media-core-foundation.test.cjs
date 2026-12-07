@@ -8,7 +8,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 
 const {
-  createMediaJob, transitionMediaJob, validateCreateMediaJobRequest, digestMediaRequest
+  createMediaJob, transitionMediaJob, validateCreateMediaJobRequest, digestMediaRequest, digestMediaApproval
 } = require('../services/media/media-contracts.cjs');
 const { createMediaJobStore } = require('../services/media/media-job-store.cjs');
 const { createMediaProviderRegistry } = require('../services/media/media-provider-registry.cjs');
@@ -56,10 +56,15 @@ test('contrato impede credenciais em metadados de mídia', () => {
   }), error => error.code === 'SECRET_IN_REQUEST');
 });
 
-test('digest é estável para a solicitação normalizada', () => {
-  const a = { type: 'music.create', prompt: '  teste  ' };
-  const b = { type: 'music.create', prompt: 'teste' };
-  assert.equal(digestMediaRequest(a), digestMediaRequest(b));
+test('digest de aprovação vincula pedido, provedor, modelo e custo', () => {
+  const request = { type: 'music.create', prompt: 'teste' };
+  const a = { request, providerId: 'fixture', modelId: 'model-a', costEstimate: { amount: 0.1, currency: 'USD' } };
+  const b = { ...a, costEstimate: { currency: 'USD', amount: 0.1 } };
+  assert.equal(digestMediaRequest(request), digestMediaRequest({ ...request, prompt: ' teste ' }));
+  assert.equal(digestMediaApproval(a), digestMediaApproval(b));
+  assert.notEqual(digestMediaApproval(a), digestMediaApproval({ ...a, providerId: 'other' }));
+  assert.notEqual(digestMediaApproval(a), digestMediaApproval({ ...a, modelId: 'model-b' }));
+  assert.notEqual(digestMediaApproval(a), digestMediaApproval({ ...a, costEstimate: { amount: 0.2, currency: 'USD' } }));
 });
 
 test('job exige output com hash e validação antes de concluir', () => {
@@ -98,7 +103,7 @@ test('registry não anuncia adaptadores ausentes e resolve por capacidade', () =
   assert.throws(() => registry.resolve('video.music'), error => error.code === 'PROVIDER_NOT_CONFIGURED');
 });
 
-test('orquestrador exige aprovação one-shot vinculada ao digest antes de enfileirar', async t => {
+test('orquestrador rejeita booleano sem grant one-shot antes de enfileirar', async t => {
   const { jobStore } = fixture(t);
   const registry = createMediaProviderRegistry([{
     id: 'fixture',
@@ -108,7 +113,7 @@ test('orquestrador exige aprovação one-shot vinculada ao digest antes de enfil
   const orchestrator = createMediaPipelineOrchestrator({
     jobStore,
     providerRegistry: registry,
-    approvalGate: async () => ({ approved: false })
+    approvalGate: async () => ({ approved: true })
   });
   await assert.rejects(
     orchestrator.submit({ type: 'music.create', prompt: 'teste' }),
@@ -129,12 +134,22 @@ test('orquestrador processa fixture aprovada e persiste output validado', async 
       return { outputs: [validatedOutput()], taskId: 'fixture-task' };
     }
   }]);
+  const approvalId = require('node:crypto').randomUUID();
   const orchestrator = createMediaPipelineOrchestrator({
     jobStore,
     providerRegistry: registry,
-    approvalGate: async () => ({
+    approvalGate: async input => ({
       approved: true,
-      requestDigest: digestMediaRequest(request)
+      consumed: true,
+      approvalId,
+      approvalDigest: digestMediaApproval({
+        request,
+        providerId: 'fixture',
+        modelId: request.modelId || null,
+        costEstimate: null
+      }),
+      providerId: input.providerId,
+      modelId: input.modelId || null
     })
   });
   const submitted = await orchestrator.submit(request);
@@ -147,5 +162,7 @@ test('orquestrador processa fixture aprovada e persiste output validado', async 
   assert.equal(final.status, 'completed');
   assert.equal(final.outputs.length, 1);
   assert.equal(final.provider.taskId, 'fixture-task');
+  assert.equal(final.approval.approvalId, approvalId);
+  await assert.rejects(orchestrator.submit(request), error => error.code === 'APPROVAL_REPLAY');
   orchestrator.close();
 });
