@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "music": {
+    "inputModes": [
+      "prompt",
+      "custom_lyrics",
+      "audio",
+      "lyrics",
+      "instrumental"
+    ],
+    "styles": [
+      {
+        "id": "gospel",
+        "label": "Gospel"
+      },
+      {
+        "id": "worship",
+        "label": "Adoração"
+      },
+      {
+        "id": "pop",
+        "label": "Pop"
+      },
+      {
+        "id": "rock",
+        "label": "Rock"
+      },
+      {
+        "id": "acoustic",
+        "label": "Acústico"
+      },
+      {
+        "id": "cinematic",
+        "label": "Cinemático"
+      },
+      {
+        "id": "hip-hop",
+        "label": "Hip-hop"
+      },
+      {
+        "id": "electronic",
+        "label": "Eletrônico"
+      }
+    ],
+    "moods": [
+      {
+        "id": "hopeful",
+        "label": "Esperançoso"
+      },
+      {
+        "id": "triumphant",
+        "label": "Vitorioso"
+      },
+      {
+        "id": "worshipful",
+        "label": "Adorador"
+      },
+      {
+        "id": "celebratory",
+        "label": "Celebrativo"
+      },
+      {
+        "id": "energetic",
+        "label": "Enérgico"
+      },
+      {
+        "id": "reverent",
+        "label": "Reverente"
+      }
+    ],
+    "prohibitedMoodTags": [
+      "melancolico",
+      "melancholic",
+      "romantico",
+      "romantic"
+    ],
+    "creativePolicy": {
+      "blockProhibitedStructuredTags": true,
+      "note": "O MediaPipelineOrchestrator bloqueia tags estruturadas proibidas em mood/moods/tags. Texto livre de prompt não recebe classificação semântica; avaliação da faixa gerada depende de um Quality Gate de mídia ainda pendente."
+    }
+  },
+  "character": {
+    "inputModes": [
+      "none",
+      "upload",
+      "generate"
+    ]
+  },
+  "video": {
+    "modes": [
+      "performance",
+      "dance",
+      "lyric_video",
+      "music_video",
+      "effects"
+    ],
+    "aspectRatios": [
+      "16:9",
+      "9:16",
+      "1:1"
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+name: Media API validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "03-MOTOR-IA/freebeat-workflows/**"
+      - "05-APLICACAO/services/media-*.cjs"
+      - "05-APLICACAO/tests/media-*.test.cjs"
+      - "05-APLICACAO/tests/task-result-schema.test.cjs"
+      - "06-SERVIDOR-LOCAL/**"
+      - "07-CONFIGURACOES/media-presets.json"
+      - "package.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-media:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup supported Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.2.0"
+      - name: Check JavaScript syntax
+        run: npm run check:media
+      - name: Run media contract and API tests
+        run: npm run test:media

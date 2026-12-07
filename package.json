@@ -40,7 +40,10 @@
     "test:desktop": "pnpm --filter @orion-ia/desktop test",
     "test:e2e": "pnpm --filter @orion-ia/e2e run test:e2e",
     "test:e2e:smoke": "pnpm --filter @orion-ia/e2e run test:e2e:smoke",
-    "coverage": "turbo run coverage"
+    "coverage": "turbo run coverage",
+    "media:api": "node 06-SERVIDOR-LOCAL/media-runtime.cjs",
+    "test:media": "node --test 05-APLICACAO/tests/task-result-schema.test.cjs 05-APLICACAO/tests/media-job-store.test.cjs 05-APLICACAO/tests/media-asset-store.test.cjs 05-APLICACAO/tests/media-pipeline-orchestrator.test.cjs 05-APLICACAO/tests/media-api-server.test.cjs",
+    "check:media": "node --check 03-MOTOR-IA/freebeat-workflows/contracts/task-result-schema.cjs && node --check 05-APLICACAO/services/media-job-store.cjs && node --check 05-APLICACAO/services/media-asset-store.cjs && node --check 05-APLICACAO/services/media-providers-adapter.cjs && node --check 05-APLICACAO/services/media-pipeline-orchestrator.cjs && node --check 06-SERVIDOR-LOCAL/media-api-server.cjs && node --check 06-SERVIDOR-LOCAL/media-runtime.cjs && node --check 06-SERVIDOR-LOCAL/studio-web/app.js"
   },
   "lint-staged": {
     "*.{js,mjs,cjs,ts,tsx}": [

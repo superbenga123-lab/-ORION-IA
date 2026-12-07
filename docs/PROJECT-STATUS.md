@@ -1,3 +1,19 @@
+# Atualização de continuidade — ORION Media Studio híbrido (2026-12-07)
+
+- **Branch de implementação:** `feature/media-studio-foundation`; `main` permanece inalterada.
+- **Decisão arquitetural:** ADR-007 mantém a aplicação Electron e introduz Media API HTTP independente, compartilhada com um estúdio web local.
+- **Implementado nesta branch:** contrato de jobs versionado; catálogo Freebeat com proveniência; job store e asset store locais por proprietário; fronteira de adaptadores de áudio/imagem/vídeo; orquestrador assíncrono com idempotência, estados e SSE; API HTTP local com Bearer, CORS por allowlist e bind loopback; interface web local; presets e testes.
+- **Persistência/execução atual:** metadados via `JsonStore`, binários em `.orion/media/assets`; executor serial em processo. Não é ainda uma fila distribuída nem armazenamento multi-instância.
+- **Provedores reais:** não configurados. Nenhuma chamada paga foi habilitada e nenhuma geração real é alegada. Adaptadores são injetados; a falta de adapter retorna erro explícito.
+- **Freebeat:** o ZIP original, os corpos `SKILL.md`, referências e `mcp.json` não estavam disponíveis nesta sessão. O catálogo registra as nove skills pelo resumo recebido; somente o contrato `freebeat-task-results` foi adaptado em código. Importação dos textos originais permanece pendente.
+- **Desktop/Web:** o Electron foi preservado, mas a conexão IPC/Renderer com a Media API ainda não foi integrada. O estúdio web desta branch é um cliente local para validação da API; não é SaaS público.
+- **Autenticação:** Bearer estático local e identidade única são apenas para operação local controlada. SaaS exige autenticação multiusuário/JWT real injetada, TLS, quotas e revisão de tenancy antes de exposição.
+- **Escala e mídia:** Redis/BullMQ, PostgreSQL, S3/R2, workers isolados, FFmpeg/renderização e webhooks ainda não foram implementados.
+- **Validação:** testes automatizados, `check:media`, `test:media` e workflow `.github/workflows/media-api-validation.yml` foram adicionados. O relatório `05-APLICACAO/DOCUMENTACAO/MIGRACAO/RELATORIO-VALIDACAO-PARCIAL.md` registra o escopo efetivamente verificado. O ambiente disponível reporta Node 22.16, abaixo do requisito `>=24.2`; não declarar homologação completa antes da execução no runtime suportado.
+- **Próximo gate:** rodar testes/sintaxe no runtime Node 24.2+, corrigir divergências, revisar diff e abrir PR para revisão; não fazer merge automático.
+
+---
+
 # ORION IA — Status consolidado da missão Media Core
 
 ## Atualização de continuidade — missão REA Hydra (2026-12-06)
