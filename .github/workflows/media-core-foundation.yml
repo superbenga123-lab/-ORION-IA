@@ -1,0 +1,41 @@
+name: Media Core Foundation
+
+on:
+  push:
+    branches:
+      - feat/hybrid-media-core-foundation
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "05-APLICACAO/services/media/**"
+      - "05-APLICACAO/tests/media-core-foundation.test.cjs"
+      - "03-MOTOR-IA/freebeat-workflows/**"
+      - ".github/workflows/media-core-foundation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-media-core:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.2.0"
+      - name: Syntax checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check 05-APLICACAO/services/media/media-contracts.cjs
+          node --check 05-APLICACAO/services/media/media-job-store.cjs
+          node --check 05-APLICACAO/services/media/media-provider-registry.cjs
+          node --check 05-APLICACAO/services/media/media-pipeline-orchestrator.cjs
+          node --check 05-APLICACAO/tests/media-core-foundation.test.cjs
+      - name: Media Core foundation tests
+        run: node --test 05-APLICACAO/tests/media-core-foundation.test.cjs
+      - name: Workflow registry JSON validation
+        run: node -e "JSON.parse(require('node:fs').readFileSync('03-MOTOR-IA/freebeat-workflows/workflows.registry.json', 'utf8'))"

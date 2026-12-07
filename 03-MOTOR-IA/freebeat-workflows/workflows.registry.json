@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "catalogId": "freebeat-workflows",
+  "catalogStatus": "indexed-not-imported",
+  "source": {
+    "name": "freebeat-plugin-main",
+    "artifactAvailableInRepository": false,
+    "note": "O repositório atual não contém o ZIP nem os arquivos SKILL.md originais. Este registro indexa os nomes e papéis descritos no inventário fornecido; não substitui o conteúdo normativo das skills."
+  },
+  "workflows": [
+    { "id": "freebeat-music-creation", "capability": "music.create", "domain": "music", "stage": "generation", "description": "Geração musical a partir de prompt, letra, áudio de referência ou modo instrumental.", "jobType": "music.create", "status": "catalog-only" },
+    { "id": "freebeat-image-studio", "capability": "image.create", "domain": "image", "stage": "visual-identity", "description": "Preparação de arte, personagem, cenário e referência visual.", "jobType": "image.create", "status": "catalog-only" },
+    { "id": "freebeat-generate", "capability": "media.input-normalization", "domain": "media", "stage": "input-validation", "description": "Normalização e validação das entradas de mídia antes da execução de um workflow.", "jobType": null, "status": "catalog-only" },
+    { "id": "freebeat-performance-video", "capability": "video.performance", "domain": "video", "stage": "scene-generation", "description": "Performance/personagem cantando sincronizado ao áudio de referência.", "jobType": "video.performance", "status": "catalog-only" },
+    { "id": "freebeat-dance-video", "capability": "video.dance", "domain": "video", "stage": "scene-generation", "description": "Geração de dança alinhada à música e ao ritmo.", "jobType": "video.dance", "status": "catalog-only" },
+    { "id": "freebeat-lyric-video", "capability": "video.lyric", "domain": "video", "stage": "scene-generation", "description": "Vídeo com letra e elementos tipográficos sincronizados à faixa.", "jobType": "video.lyric", "status": "catalog-only" },
+    { "id": "freebeat-music-video", "capability": "video.music", "domain": "video", "stage": "scene-generation", "description": "Videoclipe completo composto a partir da faixa e das cenas.", "jobType": "video.music", "status": "catalog-only" },
+    { "id": "freebeat-video-studio", "capability": "video.editing", "domain": "video", "stage": "editing", "description": "Fluxo geral de montagem e edição audiovisual.", "jobType": null, "status": "catalog-only" },
+    { "id": "freebeat-effect-templates", "capability": "video.effects", "domain": "video", "stage": "post-processing", "description": "Aplicação de presets, templates e efeitos visuais.", "jobType": "video.effects", "status": "catalog-only" },
+    { "id": "freebeat-task-results", "capability": "media.task-result-contract", "domain": "media", "stage": "result-normalization", "description": "Referência para normalização de status, progresso, saídas e erros de tarefas assíncronas.", "jobType": null, "status": "partially-mapped", "contract": "ORION_MEDIA_JOB_SCHEMA_V1" }
+  ]
+}
