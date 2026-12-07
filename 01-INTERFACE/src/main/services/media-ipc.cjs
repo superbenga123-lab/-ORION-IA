@@ -9,7 +9,7 @@
 
 const CHANNEL_PREFIX = 'orion:media:';
 
-const ALLOWED_CHANNELS = Object.freeze([
+const CORE_CHANNELS = Object.freeze([
   'core.status',
   'project.create',
   'project.list',
@@ -23,6 +23,33 @@ const ALLOWED_CHANNELS = Object.freeze([
   'job.retry',
   'job.stats'
 ]);
+
+// Pipeline de producao local (assets, analise, storyboard, timeline, render).
+const PIPELINE_CHANNELS = Object.freeze([
+  'assets.import',
+  'assets.list',
+  'assets.get',
+  'assets.verify',
+  'assets.trash',
+  'assets.restore',
+  'assets.stats',
+  'analysis.run',
+  'analysis.get',
+  'storyboard.plan',
+  'storyboard.get',
+  'lipsync.plan',
+  'lipsync.get',
+  'timeline.build',
+  'timeline.get',
+  'timeline.srt',
+  'render.start',
+  'render.result',
+  'production.run',
+  'production.status',
+  'engines.status'
+]);
+
+const ALLOWED_CHANNELS = Object.freeze([...CORE_CHANNELS, ...PIPELINE_CHANNELS]);
 
 function createIpcRegistrar(options = {}) {
   const ipcMain = options.ipcMain;
@@ -43,7 +70,8 @@ function createIpcRegistrar(options = {}) {
     const channel = CHANNEL_PREFIX + name.replace(/\./g, ':');
     ipcMain.handle(channel, async (event, payload) => {
       assertTrusted(event);
-      const result = mediaCore.dispatch(name, payload);
+      // Canais de producao devolvem promessa; canais de projeto sao sincronos.
+      const result = await mediaCore.dispatch(name, payload);
       if (!result || typeof result.ok !== 'boolean') {
         logger('media-ipc: resposta invalida em ' + channel);
         return { ok: false, error: { code: 'MEDIA_ERROR', message: 'Falha interna do subsistema de midia.' } };
@@ -62,4 +90,4 @@ function createIpcRegistrar(options = {}) {
   });
 }
 
-module.exports = { createIpcRegistrar, ALLOWED_CHANNELS, CHANNEL_PREFIX };
+module.exports = { createIpcRegistrar, ALLOWED_CHANNELS, CORE_CHANNELS, PIPELINE_CHANNELS, CHANNEL_PREFIX };

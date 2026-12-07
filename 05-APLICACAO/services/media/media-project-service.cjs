@@ -202,6 +202,23 @@ class MediaProjectService {
           : cleanMoney(budget.dailyLimitUsd, 'Limite diario')
       };
     }
+    // Referencias de midia: aceita null para desvincular, valida ids conhecidos.
+    for (const [field, prefix] of [
+      ['musicAssetId', 'ast_'],
+      ['visualBibleId', 'vbs_'],
+      ['storyboardId', 'sbd_'],
+      ['timelineId', 'tl_']
+    ]) {
+      if (patch[field] === undefined) continue;
+      if (patch[field] === null) {
+        updated[field] = null;
+        continue;
+      }
+      if (typeof patch[field] !== 'string' || !patch[field].startsWith(prefix) || patch[field].length > LIMITS.id) {
+        fail('Referencia invalida para ' + field + '.', 'INVALID_FIELD');
+      }
+      updated[field] = patch[field];
+    }
     updated.updatedAt = nowIso(this.now);
     return this._persist(updated);
   }

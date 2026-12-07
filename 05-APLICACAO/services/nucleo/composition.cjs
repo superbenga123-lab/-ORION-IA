@@ -41,6 +41,10 @@ const { UiProjectStore } = require('../ui-project-store.cjs');
 const { FolderAttachmentService } = require('../folder-attachment-service.cjs');
 const { ProjectTrashService } = require('../project-trash-service.cjs');
 const { createMediaCore } = require('../media/media-core.cjs');
+const { MediaAssetStore } = require('../media/media-asset-store.cjs');
+const { RenderService } = require('../media/render-service.cjs');
+const { createEngineRegistry } = require('../media/engine-registry.cjs');
+const { createMediaProductionService } = require('../media/production-service.cjs');
 
 const REQUIRED_PATHS = [
   'PROJECT_ROOT',
@@ -233,6 +237,29 @@ function createCompositionRoot(options = {}) {
   const codeIntelligence = new CodeIntelligence({ storeRoot: runtimeContext.dataRoot, logger });
   const projectMemory = new ProjectMemory({ storeRoot: runtimeContext.dataRoot, logger });
   const mediaCore = createMediaCore({ store: jsonStore, dataRoot: runtimeContext.dataRoot, logger });
+  // Pipeline audiovisual local: biblioteca de assets, analise, storyboard,
+  // timeline, lip-sync, render FFmpeg e registro honesto de motores. A
+  // deteccao de FFmpeg e preguicosa: nao custa boot e nao instala nada.
+  const mediaAssets = new MediaAssetStore({
+    store: jsonStore,
+    root: mediaCore.root,
+    projects: mediaCore.projects,
+    logger
+  });
+  const mediaRenders = new RenderService({ store: jsonStore, root: mediaCore.root, logger });
+  const mediaEngines = createEngineRegistry({ logger });
+  const mediaPipeline = createMediaProductionService({
+    store: jsonStore,
+    root: mediaCore.root,
+    projects: mediaCore.projects,
+    assets: mediaAssets,
+    jobs: mediaCore.jobs,
+    events: mediaCore.events,
+    renderService: mediaRenders,
+    engines: mediaEngines,
+    logger
+  });
+  mediaCore.attachPipeline(mediaPipeline);
 
   const multiagentEnabled = environment.ORION_MULTIAGENT_ENABLED === '1';
   const decisionEngine = new DecisionEngine({ root: ROOT, projectMemory, logger });
@@ -516,6 +543,7 @@ function createCompositionRoot(options = {}) {
     mcpGateway,
     chatService,
     mediaCore,
+    mediaPipeline,
     modelsDir,
     modelsDirectoryView,
     multiagentEnabled,

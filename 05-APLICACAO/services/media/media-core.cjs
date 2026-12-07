@@ -13,8 +13,9 @@ const { MediaEventBus } = require('./media-event-bus.cjs');
 const { MediaProjectService } = require('./media-project-service.cjs');
 const { MediaJobService } = require('./media-job-service.cjs');
 const { MediaError, isPlainObject, safeErrorMessage, LIMITS } = require('./validation.cjs');
+const { PIPELINE_CHANNELS } = require('./production-service.cjs');
 
-const CHANNELS = Object.freeze([
+const CORE_CHANNELS = Object.freeze([
   'core.status',
   'project.create',
   'project.list',
@@ -28,6 +29,8 @@ const CHANNELS = Object.freeze([
   'job.retry',
   'job.stats'
 ]);
+
+const CHANNELS = Object.freeze([...CORE_CHANNELS, ...PIPELINE_CHANNELS]);
 
 function ok(data) {
   return { ok: true, data: data === undefined ? null : data };
@@ -66,7 +69,18 @@ class MediaCore {
       now: this.now,
       maxConcurrent: options.maxConcurrent
     });
+    this.pipeline = null;
     this._initialized = false;
+  }
+
+  // O pipeline e ligado depois da criacao porque depende de projects/jobs que
+  // pertencem a esta fachada (evita dependencia circular no construtor).
+  attachPipeline(pipeline) {
+    if (!pipeline || typeof pipeline.dispatch !== 'function') {
+      throw new MediaError('Pipeline de midia invalido.', 'INVALID_PIPELINE');
+    }
+    this.pipeline = pipeline;
+    return this;
   }
 
   initialize() {
@@ -85,6 +99,7 @@ class MediaCore {
       projects: projects.length,
       jobsQueued: this.jobs.list({ limit: 1000 }).filter((job) => job.state === 'queued' || job.state === 'running').length,
       paidOperationsEnabled: false,
+      pipeline: Boolean(this.pipeline),
       handlers: [...this.jobs.handlers.keys()]
     };
   }
@@ -95,6 +110,14 @@ class MediaCore {
       this.initialize();
       const input = payload === undefined || payload === null ? {} : payload;
       if (!isPlainObject(input)) throw new MediaError('Payload de midia invalido.', 'INVALID_PAYLOAD');
+      if (this.pipeline && PIPELINE_CHANNELS.includes(channel)) {
+        // Canais de producao sao assincronos (probe, analise, render): a IPC
+        // aguarda a promessa e recebe o mesmo envelope dos canais sincronos.
+        return Promise.resolve()
+          .then(() => this.pipeline.dispatch(channel, input))
+          .then((data) => ok(data))
+          .catch((error) => errorResult(error));
+      }
       switch (channel) {
         case 'core.status':
           return ok(this.status());
@@ -147,6 +170,7 @@ class MediaCore {
   }
 
   dispose() {
+    if (this.pipeline && typeof this.pipeline.dispose === 'function') this.pipeline.dispose();
     this.jobs.dispose();
     this.projects.dispose();
     this._initialized = false;
@@ -157,4 +181,4 @@ function createMediaCore(options = {}) {
   return new MediaCore(options);
 }
 
-module.exports = { createMediaCore, MediaCore, CHANNELS, LIMITS };
+module.exports = { createMediaCore, MediaCore, CHANNELS, CORE_CHANNELS, LIMITS };

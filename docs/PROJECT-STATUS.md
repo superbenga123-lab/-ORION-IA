@@ -498,3 +498,11 @@ Jobs pagos (`music.generate`, `image.keyframe`, `video.scene.generate`, `lipsync
 
 ### Não executado
 Electron/UI, Windows, GPU, provedores externos, FFmpeg, importação de mídia (Fase 1). A UI de mídia permanece na Fase 9.
+
+## 2026-12-07 — Pipeline audiovisual local (Fases 1, 2, 4, 7 e 8)
+
+- Branch: `feature/media-production-pipeline` (base `feature/media-core-fase-0` @ `8c63991`). A `main` e os 32 arquivos staged do pacote 1.1.0 não foram tocados.
+- Implementado: importação com magic bytes/SHA-256/dedupe/lixeira reversível; análise WAV nativa (BPM, onsets, batidas, seções, energia, vocal heurístico); letra → sílabas → visemas com pista labial contínua; storyboard com cobertura exata da música (42 s, 120 s e 1.800 s testados, sem teto artificial); timeline quantizada em quadros com SRT e desvio de corte; render FFmpeg segmentado com cache, mux da música integral e QA de duração/integridade; registro de motores com status honesto; canais IPC/preload de produção.
+- Testes: `node --test "05-APLICACAO/tests/*.test.cjs"` → **49/49 aprovados**, 0 falhas (21 preexistentes + 13 Fase 0 + 15 novos). Render real 1280×720 com vídeo e áudio de 24 s; demonstração de 30 s com vídeo e áudio de 30 s, 4 cenas/4 segmentos, SHA-256 `44c3f87…`.
+- Limitações declaradas: nenhum provedor de IA implementado/chamado (adaptadores `adapter_pending`, jobs pagos bloqueados); sem separação vocal nem alinhamento forçado (lip-sync estimado); sem geração de cenas; UI Electron não executada; FFmpeg não empacotado.
+- Relatório: `docs/MEDIA-STUDIO-PIPELINE.md`. Demonstração: `node scripts/media-demo.cjs`.
