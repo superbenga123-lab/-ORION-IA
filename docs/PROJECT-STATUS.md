@@ -9,7 +9,7 @@
 - **Desktop/Web:** o Electron foi preservado, mas a conexão IPC/Renderer com a Media API ainda não foi integrada. O estúdio web desta branch é um cliente local para validação da API; não é SaaS público.
 - **Autenticação:** Bearer estático local e identidade única são apenas para operação local controlada. SaaS exige autenticação multiusuário/JWT real injetada, TLS, quotas e revisão de tenancy antes de exposição.
 - **Escala e mídia:** Redis/BullMQ, PostgreSQL, S3/R2, workers isolados, FFmpeg/renderização e webhooks ainda não foram implementados.
-- **Validação:** testes automatizados foram adicionados, mas devem ser executados no Node exigido pelo manifesto (`>=24.2`). O ambiente disponível para esta execução reporta Node 22.16; portanto não declarar homologação completa até executar na versão suportada.
+- **Validação:** testes automatizados, `check:media`, `test:media` e workflow `.github/workflows/media-api-validation.yml` foram adicionados. O relatório `05-APLICACAO/DOCUMENTACAO/MIGRACAO/RELATORIO-VALIDACAO-PARCIAL.md` registra o escopo efetivamente verificado. O ambiente disponível reporta Node 22.16, abaixo do requisito `>=24.2`; não declarar homologação completa antes da execução no runtime suportado.
 - **Próximo gate:** rodar testes/sintaxe no runtime Node 24.2+, corrigir divergências, revisar diff e abrir PR para revisão; não fazer merge automático.
 
 ---
