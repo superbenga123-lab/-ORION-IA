@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { MediaPipelineOrchestrator } = require('../services/media-pipeline-orchestrator.cjs');
+const { MediaPipelineOrchestrator, normalizeRequest } = require('../services/media-pipeline-orchestrator.cjs');
 const { createTaskResult, updateTaskResult } = require('../../03-MOTOR-IA/freebeat-workflows/contracts/task-result-schema.cjs');
 
 function fixture(providers) {
@@ -59,4 +59,14 @@ test('bloqueia tags estruturadas românticas/melancólicas e isola jobs', async 
   assert.equal(await f.orchestrator.getJob(job.jobId, 'user-b'), null);
   await f.orchestrator.waitForIdle();
   assert.equal((await f.orchestrator.getJob(job.jobId, 'user-a')).status, 'failed');
+});
+
+test('aceita letra multilinha sem aceitar controles invisíveis perigosos', () => {
+  const request = normalizeRequest({
+    music: { mode: 'lyrics', lyrics: 'Primeira linha\\nSegunda linha\\nRefrão' }
+  });
+  assert.equal(request.music.lyrics, 'Primeira linha\\nSegunda linha\\nRefrão');
+  assert.throws(() => normalizeRequest({
+    music: { mode: 'lyrics', lyrics: 'Letra\\u0000inválida' }
+  }), /Letra inválido/);
 });
