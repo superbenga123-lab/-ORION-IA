@@ -158,7 +158,7 @@ function createMediaApiServer(options = {}) {
     }
 
     let url;
-    try { url = new URL(request.url, `http://${host}`); }
+    try { url = new URL(request.url, 'http://localhost'); }
     catch { json(response, 400, { error: { code: 'INVALID_URL', message: 'URL inválida.', requestId } }); return; }
 
     try {
