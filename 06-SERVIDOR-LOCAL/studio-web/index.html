@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10131c">
+  <title>ORION — Estúdio Multimídia</title>
+  <link rel="stylesheet" href="/studio/styles.css">
+  <script src="/studio/app.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <header><a class="brand" href="/">ORION <span>MEDIA STUDIO</span></a><span id="connection">Desconectado</span></header>
+    <main>
+      <section class="hero"><div><p>WORKSPACE CRIATIVO</p><h1>Do áudio à cena.<br><em>Um fluxo, um estúdio.</em></h1><span>Interface web local para a mesma API que poderá ser consumida pelo cliente desktop.</span></div><div class="orb" aria-hidden="true">O</div></section>
+      <section class="panel">
+        <h2>Conectar ao núcleo local</h2>
+        <div class="row"><label class="grow">Token Bearer local<input id="token" type="password" autocomplete="off" placeholder="MEDIA_API_TOKEN"></label><button id="connect">Conectar</button></div>
+        <p class="hint">O token fica apenas na memória desta aba. Não é salvo em localStorage nem enviado a provedores.</p><p id="auth-message" role="status"></p>
+      </section>
+      <div class="grid">
+        <section class="panel">
+          <h2>Criar produção</h2>
+          <form id="job-form">
+            <fieldset><legend>01 · Música</legend>
+              <label>Modo<select id="music-mode"><option value="prompt">Prompt musical</option><option value="custom_lyrics">Letra própria</option><option value="lyrics">Gerar a partir de letra</option><option value="instrumental">Instrumental</option><option value="audio">Usar áudio enviado</option></select></label>
+              <label>Descrição musical<textarea id="music-prompt" rows="3" placeholder="Estilo, ritmo, instrumentação, energia e direção vocal"></textarea></label>
+              <label>Letra<textarea id="lyrics" rows="4" placeholder="Cole sua letra aqui"></textarea></label>
+              <label class="file">Áudio de referência (MP3/WAV)<input id="audio-file" type="file" accept="audio/mpeg,audio/wav,.mp3,.wav"></label>
+            </fieldset>
+            <fieldset><legend>02 · Personagem</legend>
+              <label class="file">Imagem (PNG/JPEG/WebP)<input id="image-file" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp"></label>
+              <label>Descrição para gerar personagem<textarea id="character-prompt" rows="2" placeholder="Descrição visual do personagem"></textarea></label>
+            </fieldset>
+            <fieldset><legend>03 · Vídeo</legend>
+              <label>Formato<select id="video-mode"><option value="">Somente áudio / biblioteca</option><option value="performance">Performance — cantando</option><option value="dance">Dança</option><option value="lyric_video">Lyric video</option><option value="music_video">Videoclipe</option><option value="effects">Efeitos</option></select></label>
+              <label>Direção visual<textarea id="video-prompt" rows="2" placeholder="Cena, câmera, atmosfera e iluminação"></textarea></label>
+            </fieldset>
+            <button id="submit" type="submit">Enviar workflow <span>→</span></button>
+          </form>
+          <p id="job-message" role="status"></p>
+        </section>
+        <aside>
+          <section class="panel"><p class="eyebrow">ESTADO DOS MOTORES</p><h2>Adaptadores externos</h2><div class="engine"><b>Áudio / música</b><span>Injetável · não configurado</span></div><div class="engine"><b>Imagem / personagem</b><span>Injetável · não configurado</span></div><div class="engine"><b>Vídeo / lip-sync</b><span>Injetável · não configurado</span></div><p class="hint">A API e os testes funcionam sem chaves pagas. Geração real exige adaptadores homologados.</p></section>
+          <section class="panel"><p class="eyebrow">PIPELINE</p><h2>Etapas</h2><ol><li>Entrada e validação</li><li>Áudio e identidade visual</li><li>Performance, dança ou videoclipe</li><li>Biblioteca e resultados</li></ol></section>
+        </aside>
+      </div>
+      <section class="panel"><div class="row spread"><h2>Minha música</h2><button id="refresh" class="secondary">Atualizar</button></div><div id="library" class="library"><p class="hint">Conecte-se para listar jobs e arquivos.</p></div></section>
+    </main>
+    <footer>ORION MEDIA STUDIO <span>Local-first · API v1 · armazenamento gerenciado</span></footer>
+  </div>
+</body>
+</html>
