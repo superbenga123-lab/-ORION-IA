@@ -40,6 +40,7 @@ const { FolderAccessManager } = require('../folder-access-manager.cjs');
 const { UiProjectStore } = require('../ui-project-store.cjs');
 const { FolderAttachmentService } = require('../folder-attachment-service.cjs');
 const { ProjectTrashService } = require('../project-trash-service.cjs');
+const { createMediaCore } = require('../media/media-core.cjs');
 
 const REQUIRED_PATHS = [
   'PROJECT_ROOT',
@@ -231,6 +232,7 @@ function createCompositionRoot(options = {}) {
 
   const codeIntelligence = new CodeIntelligence({ storeRoot: runtimeContext.dataRoot, logger });
   const projectMemory = new ProjectMemory({ storeRoot: runtimeContext.dataRoot, logger });
+  const mediaCore = createMediaCore({ store: jsonStore, dataRoot: runtimeContext.dataRoot, logger });
 
   const multiagentEnabled = environment.ORION_MULTIAGENT_ENABLED === '1';
   const decisionEngine = new DecisionEngine({ root: ROOT, projectMemory, logger });
@@ -513,10 +515,12 @@ function createCompositionRoot(options = {}) {
     multiagentCoordinator,
     mcpGateway,
     chatService,
+    mediaCore,
     modelsDir,
     modelsDirectoryView,
     multiagentEnabled,
     dispose() {
+      mediaCore.dispose();
       if (multiagentCoordinator) multiagentCoordinator.dispose();
       cloudProviderService.dispose();
       filesystemTree.close();

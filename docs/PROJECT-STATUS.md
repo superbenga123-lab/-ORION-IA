@@ -474,3 +474,27 @@ Os resultados históricos documentados neste arquivo e no ADR-006 permanecem his
 Não iniciar implementação, refatoração, alteração de dependências, modelo, GPU, credenciais ou instalador nesta rodada. Não iniciar R03 antes do parecer e da autorização explícita.
 
 
+
+## Fase 0 do Media Core — primeira implementação (2026-12-06)
+
+**Branch:** feature/media-core-fase-0 (base: main @ df9511c)  
+**Natureza:** implementação da Fase 0 aprovada na arquitetura consolidada. Sem provedor, sem credencial, sem GPU, sem gasto.
+
+### Entregue
+- `05-APLICACAO/services/media/validation.cjs` — validação, ids, limites, tipos de erro e redaction de mensagem.
+- `05-APLICACAO/services/media/media-project-service.cjs` — projeto audiovisual com persistência atômica e índice derivado.
+- `05-APLICACAO/services/media/media-job-service.cjs` — fila persistente com máquina de estados, retomada no boot, retry com backoff, cancelamento e idempotência.
+- `05-APLICACAO/services/media/media-event-bus.cjs` — eventos publicados somente após persistência.
+- `05-APLICACAO/services/media/media-core.cjs` — fachada com canais validados e envelope `{ ok, data }` / `{ ok, error }`.
+- `01-INTERFACE/src/main/services/media-ipc.cjs` — registro IPC testável por injeção de `ipcMain` e verificador de janela.
+- Integração no composition root, em `main.js` (registro `orion:media:*`) e no `preload.js` (allowlist explícita).
+- `05-APLICACAO/tests/media-core.test.cjs` — 13 testes novos.
+
+### Bloqueio deliberado
+Jobs pagos (`music.generate`, `image.keyframe`, `video.scene.generate`, `lipsync.apply`) são recusados com `MEDIA_APPROVAL_REQUIRED` porque o `UserApprovalService` ainda não existe. Nenhuma chamada de rede é possível nesta fase.
+
+### Testes executados
+`node --test "05-APLICACAO/tests/*.test.cjs"` → 34/34 nesta base (21 preexistentes + 13 novos). Smoke do Media Core: projeto criado, `paidOperationsEnabled: false`, zero handlers registrados.
+
+### Não executado
+Electron/UI, Windows, GPU, provedores externos, FFmpeg, importação de mídia (Fase 1). A UI de mídia permanece na Fase 9.

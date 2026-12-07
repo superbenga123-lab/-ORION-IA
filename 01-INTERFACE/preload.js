@@ -67,6 +67,21 @@ contextBridge.exposeInMainWorld('orion', {
   trashDelete: (input) => ipcRenderer.invoke('orion:trash:delete', input),
   trashEmpty: (input) => ipcRenderer.invoke('orion:trash:empty', input),
 
+  // Media Core (Fase 0): envelope { ok, data } / { ok, error }. Nenhuma
+  // credencial, caminho absoluto ou servico interno atravessa esta ponte.
+  mediaStatus: () => ipcRenderer.invoke('orion:media:core:status'),
+  mediaProjectCreate: (input) => ipcRenderer.invoke('orion:media:project:create', input),
+  mediaProjectList: (input) => ipcRenderer.invoke('orion:media:project:list', input),
+  mediaProjectGet: (input) => ipcRenderer.invoke('orion:media:project:get', input),
+  mediaProjectUpdate: (input) => ipcRenderer.invoke('orion:media:project:update', input),
+  mediaProjectArchive: (input) => ipcRenderer.invoke('orion:media:project:archive', input),
+  mediaJobCreate: (input) => ipcRenderer.invoke('orion:media:job:create', input),
+  mediaJobList: (input) => ipcRenderer.invoke('orion:media:job:list', input),
+  mediaJobGet: (input) => ipcRenderer.invoke('orion:media:job:get', input),
+  mediaJobCancel: (input) => ipcRenderer.invoke('orion:media:job:cancel', input),
+  mediaJobRetry: (input) => ipcRenderer.invoke('orion:media:job:retry', input),
+  mediaJobStats: (input) => ipcRenderer.invoke('orion:media:job:stats', input),
+
   onStatus: (callback) => ipcRenderer.on('orion:status', (_event, data) => callback(data)),
   onModelsChanged: (callback) => ipcRenderer.on('orion:models-changed', (_event, data) => callback(data)),
   onChatDelta: (callback) => ipcRenderer.on('orion:chat-delta', (_event, data) => callback(data)),

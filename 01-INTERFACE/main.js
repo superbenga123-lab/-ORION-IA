@@ -106,6 +106,7 @@ const { LocalServerSupervisor } = require(app.isPackaged
 // Etapa 4 — modulos aditivos da interface; nenhum servico compartilhado e alterado.
 const sessionManager = require('./src/main/services/session-manager.cjs');
 const { readAgentPolicy } = require('./src/main/services/agent-policy.cjs');
+const { createIpcRegistrar: createMediaIpcRegistrar } = require('./src/main/services/media-ipc.cjs');
 const { createMcpConsole } = require('./src/main/services/mcp-console.cjs');
 const { createCompositionRoot } = require(app.isPackaged
   ? path.join(process.resourcesPath, '05-APLICACAO', 'services', 'nucleo', 'composition.cjs')
@@ -180,6 +181,15 @@ const composition = createCompositionRoot({
       }
     }
   }
+});
+
+// Media Core (Fase 0): canais orion:media:* registrados por dominio, com
+// verificacao de janela confiavel e sem expor servico interno ao renderer.
+createMediaIpcRegistrar({
+  ipcMain,
+  mediaCore: composition.mediaCore,
+  assertTrusted: assertTrustedToolManagerIpc,
+  logger: (message) => console.warn(message)
 });
 
 const {
