@@ -53,6 +53,7 @@ O executor desta primeira fatia é em processo e a persistência usa o `JsonStor
 ## Validação
 
 ```powershell
+pnpm check:media
 pnpm test:media
 ```
 
