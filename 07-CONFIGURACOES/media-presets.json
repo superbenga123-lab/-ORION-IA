@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "defaults": {
+    "music": {
+      "inputMode": "prompt",
+      "vocalMode": "provider-default",
+      "numberOfOutputs": 1
+    },
+    "video": {
+      "mode": "performance",
+      "aspectRatio": "16:9",
+      "fps": 30
+    },
+    "character": {
+      "identityRequired": true,
+      "referenceAssets": []
+    }
+  },
+  "musicInputModes": [
+    "prompt",
+    "custom_lyrics",
+    "audio_reference",
+    "lyrics_assist",
+    "instrumental"
+  ],
+  "videoModes": [
+    "performance",
+    "dance",
+    "lyric",
+    "music_video",
+    "effects"
+  ],
+  "notes": [
+    "Presets são defaults de interface e validação; não declaram capacidade de provedor.",
+    "Cada adapter deve expor capacidades e limites efetivamente homologados."
+  ]
+}
