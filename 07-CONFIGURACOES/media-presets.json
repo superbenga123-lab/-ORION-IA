@@ -72,7 +72,7 @@
       "melancolico",
       "melancholic",
       "romantico",
-      'romantic'
+      "romantic"
     ],
     "creativePolicy": {
       "blockProhibitedStructuredTags": true,
