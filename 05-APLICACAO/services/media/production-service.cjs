@@ -48,6 +48,8 @@ const PIPELINE_CHANNELS = Object.freeze([
   'timeline.srt',
   'render.start',
   'render.result',
+  'sceneMedia.attach',
+  'sceneMedia.get',
   'production.run',
   'production.status',
   'engines.status'
@@ -75,6 +77,7 @@ class MediaProductionService {
     this.jobs = options.jobs;
     this.events = options.events || null;
     this.renderService = options.renderService;
+    this.sceneMedia = options.sceneMedia || null;
     this.engines = options.engines;
     this.logger = typeof options.logger === 'function' ? options.logger : () => {};
     this.now = typeof options.now === 'function' ? options.now : () => new Date();
@@ -122,10 +125,17 @@ class MediaProductionService {
     const project = this.projects.require(projectId);
     const stages = {};
     for (const [key, file] of Object.entries(ARTIFACTS)) stages[key] = Boolean(this.readArtifact(projectId, file));
+    const sceneMedia = this.sceneMedia && typeof this.sceneMedia.get === 'function' ? this.sceneMedia.get(projectId) : null;
     return {
       project: { id: project.id, name: project.name, state: project.state },
       musicAssetId: project.musicAssetId,
       stages,
+      sceneMedia: sceneMedia ? {
+        attachedAt: sceneMedia.attachedAt,
+        folderName: sceneMedia.folderName,
+        scenes: Object.keys(sceneMedia.mapping).length,
+        warnings: sceneMedia.warnings || []
+      } : null,
       artifacts: Object.keys(ARTIFACTS).filter((key) => stages[key]),
       nextStage: Object.keys(ARTIFACTS).find((key) => !stages[key]) || 'complete'
     };
@@ -222,6 +232,7 @@ class MediaProductionService {
       storyboard: planned.storyboard,
       visualBible: planned.visualBible,
       lyricsTiming,
+      lyrics,
       brief,
       validation
     });
@@ -231,7 +242,7 @@ class MediaProductionService {
       storyboardId: planned.storyboard.id,
       visualBibleId: planned.visualBible.id
     });
-    return { storyboard: planned.storyboard, visualBible: planned.visualBible, lyricsTiming, validation };
+    return { storyboard: planned.storyboard, visualBible: planned.visualBible, lyricsTiming, lyrics, validation };
   }
 
   getStoryboard(projectId) {
@@ -292,8 +303,13 @@ class MediaProductionService {
     return toSrt(artifact.timeline);
   }
 
-  _resolveSceneSources(sceneSources) {
-    if (!isPlainObject(sceneSources)) return {};
+  _resolveSceneSources(projectId, sceneSources) {
+    const hasInput = isPlainObject(sceneSources) && Object.keys(sceneSources).length > 0;
+    if (!hasInput && this.sceneMedia) {
+      const attached = this.sceneMedia.resolveSources(projectId);
+      if (attached && Object.keys(attached).length) return attached;
+    }
+    if (!isPlainObject(sceneSources)) return null;
     const resolved = {};
     for (const [sceneId, value] of Object.entries(sceneSources)) {
       if (typeof value === 'string' && value.startsWith('ast_')) {
@@ -315,7 +331,14 @@ class MediaProductionService {
     const audioTrack = timeline.tracks.find((track) => track.id === 'audio.music');
     if (!audioTrack || !audioTrack.clips.length) fail('Timeline sem trilha de audio.', 'AUDIO_ASSET_REQUIRED');
     const audioPath = this.assets.resolvePath(audioTrack.clips[0].assetId);
-    const sceneSources = this._resolveSceneSources(input.sceneSources);
+    const sceneSources = this._resolveSceneSources(projectId, input.sceneSources);
+    if (!sceneSources || !Object.keys(sceneSources).length) {
+      fail(
+        'Nenhuma midia de cena foi associada. Anexe uma pasta com um clipe/imagem por cena antes de renderizar.',
+        'MISSING_SCENE_MEDIA',
+        { pendingScenes: this._pendingScenes(projectId) }
+      );
+    }
     const preset = input.preset || 'preview-720p';
     const renderId = safeRenderId(input.renderId);
     const outputDir = path.join(this.root, 'renders', projectId);
@@ -353,10 +376,23 @@ class MediaProductionService {
     return this.requireArtifact(projectId, ARTIFACTS.render, 'RENDER_NOT_FOUND', 'Nenhum render foi concluido.');
   }
 
+  getSceneMedia(projectId) {
+    if (!this.sceneMedia) fail('Servico de midia por cena indisponivel.', 'SCENE_MEDIA_UNAVAILABLE');
+    this.projects.require(projectId);
+    return this.sceneMedia.get(projectId);
+  }
+
+  async attachSceneFolder(projectId, folderPath) {
+    if (!this.sceneMedia) fail('Servico de midia por cena indisponivel.', 'SCENE_MEDIA_UNAVAILABLE');
+    return this.sceneMedia.attachFolder(projectId, folderPath);
+  }
+
   async startRender(projectId, input = {}) {
     this.getTimeline(projectId);
-    if (!isPlainObject(input.sceneSources) || !Object.keys(input.sceneSources).length) {
-      fail('Render exige a midia de cada cena (sceneSources).', 'MISSING_SCENE_MEDIA');
+    const hasInput = isPlainObject(input.sceneSources) && Object.keys(input.sceneSources).length > 0;
+    const attached = this.sceneMedia ? this.sceneMedia.get(projectId) : null;
+    if (!hasInput && !attached) {
+      fail('Render exige a midia de cada cena. Anexe uma pasta de cenas ou envie sceneSources.', 'MISSING_SCENE_MEDIA');
     }
     const job = this.jobs.create({
       projectId,
@@ -418,7 +454,9 @@ class MediaProductionService {
       stages.push({ stage: 'lipsync', ok: true, skipped: true, reason: 'Sem letra fornecida; nenhum plano de canto foi gerado.' });
     }
 
-    if (!input.sceneSources || !Object.keys(input.sceneSources).length) {
+    const hasSceneSources = isPlainObject(input.sceneSources) && Object.keys(input.sceneSources).length > 0;
+    const attachedScenes = this.sceneMedia ? this.sceneMedia.get(projectId) : null;
+    if (!hasSceneSources && !attachedScenes) {
       stages.push({
         stage: 'render',
         ok: false,
@@ -545,6 +583,10 @@ class MediaProductionService {
         return this.startRender(input.projectId, input);
       case 'render.result':
         return this.getRender(input.projectId);
+      case 'sceneMedia.attach':
+        return this.attachSceneFolder(input.projectId, input.folderPath);
+      case 'sceneMedia.get':
+        return this.getSceneMedia(input.projectId);
       case 'production.status':
         return this.getStatus(input.projectId);
       case 'production.run':

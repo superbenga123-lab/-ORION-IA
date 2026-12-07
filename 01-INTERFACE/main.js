@@ -88,6 +88,7 @@ const UI_SETTING_KEYS = Object.freeze([
 const activeChatControllers = new Map();
 
 let mainWindow = null;
+let studioWindow = null;
 let activeModelPath = null;
 let modelSwitchPromise = null;
 let activeChatRequests = 0;
@@ -188,8 +189,126 @@ const composition = createCompositionRoot({
 createMediaIpcRegistrar({
   ipcMain,
   mediaCore: composition.mediaCore,
-  assertTrusted: assertTrustedToolManagerIpc,
+  assertTrusted: assertTrustedMediaIpc,
   logger: (message) => console.warn(message)
+});
+
+// Estudio audiovisual: janela propria, mesmo preload e as mesmas garantias de
+// isolamento. Acoes de arquivo passam pelo main — o renderer nunca ve caminho.
+function openStudioWindow() {
+  if (studioWindow && !studioWindow.isDestroyed()) {
+    studioWindow.focus();
+    return studioWindow;
+  }
+  const iconPath = path.join(APP_DIR, 'assets', 'orion.ico');
+  studioWindow = new BrowserWindow({
+    width: 1480,
+    height: 960,
+    minWidth: 1080,
+    minHeight: 700,
+    show: false,
+    backgroundColor: '#0e1319',
+    autoHideMenuBar: true,
+    icon: iconPath,
+    title: 'ORION IA — Estúdio de Produção',
+    webPreferences: {
+      preload: path.join(APP_DIR, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      webSecurity: true
+    }
+  });
+  studioWindow.loadFile(path.join(APP_DIR, 'studio.html'));
+  studioWindow.once('ready-to-show', () => studioWindow.show());
+  const allowedStudio = pathToFileURL(path.join(APP_DIR, 'studio.html')).href;
+  studioWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  studioWindow.webContents.on('will-navigate', (event, targetUrl) => {
+    if (targetUrl !== allowedStudio) event.preventDefault();
+  });
+  studioWindow.webContents.on('will-frame-navigate', (event, targetUrl) => {
+    if ((event.frame && event.frame.parent) || targetUrl !== allowedStudio) event.preventDefault();
+  });
+  studioWindow.on('closed', () => { studioWindow = null; });
+  return studioWindow;
+}
+
+function mediaDialogParent() {
+  if (studioWindow && !studioWindow.isDestroyed()) return studioWindow;
+  return mainWindow && !mainWindow.isDestroyed() ? mainWindow : undefined;
+}
+
+ipcMain.handle('orion:studio:open', async (event) => {
+  assertTrustedMediaIpc(event);
+  openStudioWindow();
+  return { ok: true, data: { opened: true } };
+});
+
+ipcMain.handle('orion:media:assets:import-dialog', async (event, input) => {
+  assertTrustedMediaIpc(event);
+  if (!input || typeof input.projectId !== 'string') {
+    return { ok: false, error: { code: 'INVALID_PAYLOAD', message: 'Projeto ausente na importacao.' } };
+  }
+  const picked = await dialog.showOpenDialog(mediaDialogParent(), {
+    title: 'Importar música para o estúdio',
+    properties: ['openFile'],
+    filters: [
+      { name: 'Áudio', extensions: ['mp3', 'wav', 'flac', 'ogg', 'm4a', 'aac'] },
+      { name: 'Todos os arquivos', extensions: ['*'] }
+    ]
+  });
+  if (picked.canceled || !picked.filePaths.length) {
+    return { ok: false, error: { code: 'CANCELLED', message: 'Importação cancelada.' } };
+  }
+  return composition.mediaCore.dispatch('assets.import', {
+    projectId: input.projectId,
+    filePath: picked.filePaths[0]
+  });
+});
+
+ipcMain.handle('orion:media:scenes:attach-dialog', async (event, input) => {
+  assertTrustedMediaIpc(event);
+  if (!input || typeof input.projectId !== 'string') {
+    return { ok: false, error: { code: 'INVALID_PAYLOAD', message: 'Projeto ausente no anexo de cenas.' } };
+  }
+  const picked = await dialog.showOpenDialog(mediaDialogParent(), {
+    title: 'Selecionar pasta com um clipe/imagem por cena',
+    properties: ['openDirectory']
+  });
+  if (picked.canceled || !picked.filePaths.length) {
+    return { ok: false, error: { code: 'CANCELLED', message: 'Seleção cancelada.' } };
+  }
+  return composition.mediaCore.dispatch('sceneMedia.attach', {
+    projectId: input.projectId,
+    folderPath: picked.filePaths[0]
+  });
+});
+
+ipcMain.handle('orion:media:render:open-output', async (event, input) => {
+  assertTrustedMediaIpc(event);
+  if (!input || typeof input.projectId !== 'string') {
+    return { ok: false, error: { code: 'INVALID_PAYLOAD', message: 'Projeto ausente.' } };
+  }
+  const result = await composition.mediaCore.dispatch('render.result', { projectId: input.projectId });
+  if (!result || !result.ok) return result;
+  const root = composition.mediaPipeline.root;
+  const absolute = path.resolve(root, result.data.outputPath || '');
+  const relative = path.relative(root, absolute);
+  if (relative.startsWith('..') || path.isAbsolute(relative) || !fs.existsSync(absolute)) {
+    return { ok: false, error: { code: 'RENDER_FILE_MISSING', message: 'Arquivo renderizado nao encontrado.' } };
+  }
+  const openError = await shell.openPath(absolute);
+  if (openError) {
+    return { ok: false, error: { code: 'RENDER_OPEN_FAILED', message: 'Nao foi possivel abrir o arquivo: ' + openError } };
+  }
+  return { ok: true, data: { opened: true } };
+});
+
+// Eventos de job chegam as duas janelas depois da persistencia.
+composition.mediaCore.subscribe((mediaEvent) => {
+  for (const win of [mainWindow, studioWindow]) {
+    if (win && !win.isDestroyed()) win.webContents.send('orion:media:event', mediaEvent);
+  }
 });
 
 const {
@@ -946,6 +1065,26 @@ function assertTrustedToolManagerIpc(event) {
   if (!mainWindow || mainWindow.isDestroyed() || event.sender !== mainWindow.webContents ||
       !event.senderFrame || event.senderFrame !== event.sender.mainFrame ||
       event.senderFrame.url !== pathToFileURL(path.join(APP_DIR, 'index.html')).href) {
+    throw new Error('Solicitacao rejeitada: origem da interface nao autorizada.');
+  }
+}
+
+// O estudio e uma janela separada, com o mesmo preload e file:// local. Ambos
+// os documentos sao aceitos apenas no frame principal e na propria janela.
+function assertTrustedMediaIpc(event) {
+  if (!event.senderFrame || event.senderFrame !== event.sender.mainFrame) {
+    throw new Error('Solicitacao rejeitada: frame nao autorizado.');
+  }
+  const owner = BrowserWindow.fromWebContents(event.sender);
+  if (!owner || owner.isDestroyed()) {
+    throw new Error('Solicitacao rejeitada: janela nao autorizada.');
+  }
+  const url = event.senderFrame.url;
+  const allowed = [
+    pathToFileURL(path.join(APP_DIR, 'index.html')).href,
+    pathToFileURL(path.join(APP_DIR, 'studio.html')).href
+  ];
+  if (!allowed.includes(url)) {
     throw new Error('Solicitacao rejeitada: origem da interface nao autorizada.');
   }
 }

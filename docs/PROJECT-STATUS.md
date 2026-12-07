@@ -506,3 +506,13 @@ Electron/UI, Windows, GPU, provedores externos, FFmpeg, importação de mídia (
 - Testes: `node --test "05-APLICACAO/tests/*.test.cjs"` → **49/49 aprovados**, 0 falhas (21 preexistentes + 13 Fase 0 + 15 novos). Render real 1280×720 com vídeo e áudio de 24 s; demonstração de 30 s com vídeo e áudio de 30 s, 4 cenas/4 segmentos, SHA-256 `44c3f87…`.
 - Limitações declaradas: nenhum provedor de IA implementado/chamado (adaptadores `adapter_pending`, jobs pagos bloqueados); sem separação vocal nem alinhamento forçado (lip-sync estimado); sem geração de cenas; UI Electron não executada; FFmpeg não empacotado.
 - Relatório: `docs/MEDIA-STUDIO-PIPELINE.md`. Demonstração: `node scripts/media-demo.cjs`.
+
+## 2026-12-07 — Estúdio de produção operacional (interface)
+
+- Branch: `feature/media-studio-ui` (base `feature/media-production-pipeline` @ `3183f05`). `main` e o pacote staged 1.1.0 permanecem intocados.
+- Entregue: janela própria `studio.html` (1480×960, sandbox, CSP estrito) aberta pela sidebar do ORION PRO; 7 abas (Visão geral, Música, Storyboard, Lip-sync, Timeline, Render, Motores); criação de projeto, importação por diálogo nativo, análise, direção com letra/personagens, lip-sync, timeline com SRT, anexo de uma mídia por cena, render com progresso/eventos e QA, abertura do MP4.
+- Serviço `scene-media-service.cjs`: pasta → ordenação natural → import com hash → mapa `sceneId` → resolução no render; recusa contagem insuficiente, ignora extras com aviso e permite reanexar.
+- Harness `scripts/studio-preview.cjs` (`pnpm studio:preview` ou `node scripts/studio-preview.cjs --demo`): mesma API do Media Core por HTTP local com token, SSE de jobs, uploads, MP4 com `Range` e seed de demo real. Serve a interface real, não uma maquete.
+- Testes: `node --test "05-APLICACAO/tests/*.test.cjs"` → **65/65 aprovados**, 0 falhas (49 anteriores + 4 de mídia por cena + 12 do modelo da UI). Render real com cenas anexadas em 8 s; render pela interface em 24 s, 1280×720, 720 quadros, áudio AAC 48 kHz, QA aprovado.
+- Evidências: `artifacts/studio-*.png`; relatório `docs/STUDIO-INTERFACE.md`.
+- Limitações: a janela Electron não foi aberta nesta máquina (sem display/Windows/GPU); a UI foi exercitada no harness web, com o mesmo HTML/CSS/JS e o mesmo Media Core. Provedores de IA continuam bloqueados e não chamados; lip-sync permanece estimado; alinhamento forçado e separação vocal não implementados.

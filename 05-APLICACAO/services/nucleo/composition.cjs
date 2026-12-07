@@ -45,6 +45,7 @@ const { MediaAssetStore } = require('../media/media-asset-store.cjs');
 const { RenderService } = require('../media/render-service.cjs');
 const { createEngineRegistry } = require('../media/engine-registry.cjs');
 const { createMediaProductionService } = require('../media/production-service.cjs');
+const { createSceneMediaService } = require('../media/scene-media-service.cjs');
 
 const REQUIRED_PATHS = [
   'PROJECT_ROOT',
@@ -257,6 +258,16 @@ function createCompositionRoot(options = {}) {
     events: mediaCore.events,
     renderService: mediaRenders,
     engines: mediaEngines,
+    logger
+  });
+  // Dependencia circular resolvida por injecao tardia: o servico de cenas le
+  // o storyboard do pipeline, que por sua vez usa o servico no render.
+  mediaPipeline.sceneMedia = createSceneMediaService({
+    store: jsonStore,
+    root: mediaCore.root,
+    projects: mediaCore.projects,
+    assets: mediaAssets,
+    getStoryboard: (projectId) => mediaPipeline.getStoryboard(projectId),
     logger
   });
   mediaCore.attachPipeline(mediaPipeline);

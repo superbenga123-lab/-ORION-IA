@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; connect-src 'self'; media-src 'self' blob:;">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ORION IA — Estúdio de Produção</title>
+  <link rel="stylesheet" href="studio.css">
+</head>
+<body>
+  <div class="studio-app" id="studioApp" data-theme="dark">
+    <header class="studio-top">
+      <div class="studio-brand">
+        <span class="studio-brand-mark" aria-hidden="true"><img src="assets/orion.svg" alt=""></span>
+        <span class="studio-brand-copy">
+          <strong>ORION <b>IA</b> <span class="studio-brand-tag">ESTÚDIO</span></strong>
+          <small>Produção musical e audiovisual local</small>
+        </span>
+      </div>
+
+      <div class="studio-project">
+        <label for="projectSelect">Projeto</label>
+        <select id="projectSelect" aria-label="Projeto de produção"></select>
+        <button class="btn ghost" id="newProjectBtn" type="button" title="Criar um novo projeto de produção">Novo</button>
+      </div>
+
+      <div class="studio-top-actions">
+        <span class="chip" id="engineChip" title="Estado do FFmpeg/FFprobe">Verificando motores…</span>
+        <button class="btn primary" id="importBtn" type="button" title="Importar uma música (MP3, WAV, FLAC, OGG, M4A)">
+          <span aria-hidden="true">＋</span> Importar música
+        </button>
+        <button class="btn ghost icon" id="refreshBtn" type="button" title="Atualizar dados" aria-label="Atualizar dados">⟳</button>
+        <button class="btn ghost icon" id="themeBtn" type="button" title="Alternar tema claro/escuro" aria-label="Alternar tema">◐</button>
+      </div>
+    </header>
+
+    <div class="studio-body">
+      <nav class="studio-rail" aria-label="Etapas da produção">
+        <div class="rail-title">FLUXO DE PRODUÇÃO</div>
+        <ol class="rail-list" id="stageList"></ol>
+        <div class="rail-foot" id="railSummary" aria-live="polite"></div>
+      </nav>
+
+      <main class="studio-main" id="studioMain">
+        <div class="notice" id="notice" role="alert" hidden>
+          <span id="noticeText"></span>
+          <button class="notice-close" id="noticeClose" type="button" aria-label="Fechar aviso">×</button>
+        </div>
+
+        <div class="studio-tabs" role="tablist" aria-label="Seções do estúdio">
+          <button class="tab" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" data-tab="overview" type="button">Visão geral</button>
+          <button class="tab" role="tab" id="tab-music" aria-controls="panel-music" aria-selected="false" tabindex="-1" data-tab="music" type="button">Música</button>
+          <button class="tab" role="tab" id="tab-storyboard" aria-controls="panel-storyboard" aria-selected="false" tabindex="-1" data-tab="storyboard" type="button">Storyboard</button>
+          <button class="tab" role="tab" id="tab-lipsync" aria-controls="panel-lipsync" aria-selected="false" tabindex="-1" data-tab="lipsync" type="button">Lip-sync</button>
+          <button class="tab" role="tab" id="tab-timeline" aria-controls="panel-timeline" aria-selected="false" tabindex="-1" data-tab="timeline" type="button">Timeline</button>
+          <button class="tab" role="tab" id="tab-render" aria-controls="panel-render" aria-selected="false" tabindex="-1" data-tab="render" type="button">Render</button>
+          <button class="tab" role="tab" id="tab-engines" aria-controls="panel-engines" aria-selected="false" tabindex="-1" data-tab="engines" type="button">Motores</button>
+        </div>
+
+        <div class="studio-panels" id="panels">
+          <section class="panel" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" tabindex="0">
+            <div class="hero" id="overviewHero"></div>
+            <div class="stage-cards" id="stageCards"></div>
+            <div class="warnings" id="overviewWarnings"></div>
+          </section>
+
+          <section class="panel" id="panel-music" role="tabpanel" aria-labelledby="tab-music" tabindex="0" hidden>
+            <div class="panel-head">
+              <div>
+                <h2>Música</h2>
+                <p>A faixa é a referência temporal de todo o clipe.</p>
+              </div>
+              <button class="btn" id="analyzeBtn" type="button">Analisar faixa</button>
+            </div>
+            <div class="facts" id="musicFacts"></div>
+            <div class="card">
+              <div class="card-head"><h3>Estrutura musical</h3><span class="muted" id="sectionHint"></span></div>
+              <div class="section-bar" id="sectionBar" role="img" aria-label="Estrutura da música"></div>
+              <div class="section-legend" id="sectionLegend"></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h3>Energia</h3><span class="muted">0 a 1 por janela de tempo</span></div>
+              <svg class="spark" id="energyChart" viewBox="0 0 640 120" preserveAspectRatio="none" role="img" aria-label="Curva de energia da faixa"></svg>
+            </div>
+            <div class="card">
+              <div class="card-head"><h3>Atividade vocal estimada</h3><span class="badge warn">heurística</span></div>
+              <div id="vocalList" class="vocal-list"></div>
+            </div>
+            <div class="warnings" id="musicWarnings"></div>
+          </section>
+
+          <section class="panel" id="panel-storyboard" role="tabpanel" aria-labelledby="tab-storyboard" tabindex="0" hidden>
+            <div class="panel-head">
+              <div>
+                <h2>Storyboard</h2>
+                <p id="storyboardSubtitle">Cenas derivadas da estrutura musical, cobrindo a faixa inteira.</p>
+              </div>
+              <button class="btn" id="planBtn" type="button">Planejar direção</button>
+            </div>
+            <div class="toolbar">
+              <input class="input" id="sceneSearch" type="search" placeholder="Buscar cena, ação ou letra" aria-label="Buscar cena">
+              <select class="input" id="sceneSectionFilter" aria-label="Filtrar por seção"><option value="">Todas as seções</option></select>
+              <select class="input" id="sceneShotFilter" aria-label="Filtrar por plano">
+                <option value="">Todos os planos</option>
+                <option value="wide">Plano aberto</option>
+                <option value="medium">Plano médio</option>
+                <option value="close">Close-up</option>
+                <option value="close-up">Close-up detalhe</option>
+              </select>
+              <span class="muted" id="sceneCount"></span>
+            </div>
+            <div class="scene-grid" id="sceneGrid"></div>
+            <div class="pager" id="scenePager"></div>
+          </section>
+
+          <section class="panel" id="panel-lipsync" role="tabpanel" aria-labelledby="tab-lipsync" tabindex="0" hidden>
+            <div class="panel-head">
+              <div>
+                <h2>Lip-sync e performance</h2>
+                <p>Plano de visemas, expressões e gestos por quadro.</p>
+              </div>
+              <button class="btn" id="lipsyncBtn" type="button">Gerar plano</button>
+            </div>
+            <div class="stats" id="lipsyncStats"></div>
+            <div class="card">
+              <div class="card-head"><h3>Pistas labiais</h3><span class="muted" id="mouthHint"></span></div>
+              <div id="mouthTracks" class="mouth-tracks"></div>
+            </div>
+            <div class="callout" id="lipsyncNote"></div>
+          </section>
+
+          <section class="panel" id="panel-timeline" role="tabpanel" aria-labelledby="tab-timeline" tabindex="0" hidden>
+            <div class="panel-head">
+              <div>
+                <h2>Timeline</h2>
+                <p>Cortes quantizados em quadros e alinhados à batida.</p>
+              </div>
+              <div class="row-actions">
+                <button class="btn" id="timelineBtn" type="button">Montar timeline</button>
+                <button class="btn ghost" id="srtBtn" type="button">Copiar SRT</button>
+              </div>
+            </div>
+            <div class="stats" id="timelineStats"></div>
+            <div class="card timeline-card">
+              <div class="ruler" id="timelineRuler"></div>
+              <div class="clip-strip" id="clipStrip" role="list" aria-label="Clipes da timeline"></div>
+              <div class="timeline-legend" id="timelineLegend"></div>
+            </div>
+            <div class="callout" id="syncNote"></div>
+          </section>
+
+          <section class="panel" id="panel-render" role="tabpanel" aria-labelledby="tab-render" tabindex="0" hidden>
+            <div class="panel-head">
+              <div>
+                <h2>Renderização</h2>
+                <p>O vídeo termina exatamente junto com a música.</p>
+              </div>
+              <div class="row-actions">
+                <button class="btn ghost" id="attachBtn" type="button">Anexar pasta de cenas</button>
+                <button class="btn primary" id="renderBtn" type="button">Renderizar</button>
+              </div>
+            </div>
+            <div class="render-grid">
+              <div class="card">
+                <div class="card-head"><h3>Configuração</h3></div>
+                <label class="field">
+                  <span>Preset</span>
+                  <select class="input" id="presetSelect">
+                    <option value="preview-720p">Prévia 720p · rápido</option>
+                    <option value="master-1080p">Master 1080p · entrega</option>
+                    <option value="social-vertical">Vertical 1080×1920 · redes</option>
+                    <option value="master-4k">Master 4K · premium</option>
+                  </select>
+                </label>
+                <div class="scenes-status" id="scenesStatus"></div>
+                <p class="muted small">Anexe uma pasta com um clipe (mp4/mov/webm) ou imagem (png/jpg/webp) por cena, na ordem do storyboard.</p>
+              </div>
+              <div class="card">
+                <div class="card-head"><h3>Andamento</h3><span class="muted" id="renderJobLabel"></span></div>
+                <div class="progress large" id="renderProgress" hidden><div class="progress-bar" id="renderProgressBar"></div><span id="renderProgressText"></span></div>
+                <div id="renderStatus" class="render-status"></div>
+                <div class="row-actions">
+                  <button class="btn ghost" id="openOutputBtn" type="button" hidden>Abrir arquivo</button>
+                </div>
+              </div>
+            </div>
+            <div class="card" id="renderResultCard" hidden>
+              <div class="card-head"><h3>Controle de qualidade</h3><span class="badge" id="renderQaBadge"></span></div>
+              <div id="renderQa" class="qa-list"></div>
+            </div>
+          </section>
+
+          <section class="panel" id="panel-engines" role="tabpanel" aria-labelledby="tab-engines" tabindex="0" hidden>
+            <div class="panel-head">
+              <div>
+                <h2>Motores e dependências</h2>
+                <p>Somente o que está realmente disponível é apresentado como ativo.</p>
+              </div>
+            </div>
+            <div class="engine-table" id="engineTable"></div>
+            <div class="callout" id="engineNote"></div>
+          </section>
+        </div>
+      </main>
+
+      <aside class="studio-side" aria-label="Contexto da produção">
+        <div class="side-card" id="sideProject"></div>
+        <div class="side-card" id="sideWarnings"></div>
+        <div class="side-card">
+          <h3>Custos</h3>
+          <p class="muted small">Geração paga por provedor externo continua bloqueada até existir aprovação financeira explícita. Todo o fluxo abaixo é local.</p>
+          <div class="chip lock">Aprovação financeira desativada</div>
+        </div>
+        <div class="side-card">
+          <h3>Atalhos</h3>
+          <ul class="shortcuts">
+            <li><kbd>1</kbd>–<kbd>7</kbd> seções</li>
+            <li><kbd>Esc</kbd> fecha detalhes</li>
+            <li><kbd>R</kbd> atualiza dados</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="studio-foot">
+      <div class="activity" id="activity" role="status" aria-live="polite">Pronto. Escolha ou crie um projeto para começar.</div>
+      <div class="progress" id="progressWrap" hidden>
+        <div class="progress-bar" id="progressBar"></div>
+        <span id="progressText"></span>
+      </div>
+    </footer>
+  </div>
+
+  <dialog class="studio-dialog" id="formDialog" aria-labelledby="formDialogTitle">
+    <form method="dialog" id="formDialogForm">
+      <header>
+        <h2 id="formDialogTitle">Novo projeto</h2>
+        <button class="btn ghost icon" id="formDialogClose" type="button" aria-label="Fechar">×</button>
+      </header>
+      <div class="dialog-body" id="formDialogBody"></div>
+      <footer>
+        <button class="btn ghost" id="formDialogCancel" value="cancel" type="button">Cancelar</button>
+        <button class="btn primary" value="confirm" type="submit" id="formDialogConfirm">Confirmar</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="studio-dialog wide" id="sceneDialog" aria-labelledby="sceneDialogTitle">
+    <div class="dialog-inner">
+      <header>
+        <h2 id="sceneDialogTitle">Cena</h2>
+        <button class="btn ghost icon" id="sceneDialogClose" type="button" aria-label="Fechar">×</button>
+      </header>
+      <div class="dialog-body" id="sceneDialogBody"></div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="src/renderer/studio-model.js"></script>
+  <script src="src/renderer/media-studio.js"></script>
+</body>
+</html>

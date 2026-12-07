@@ -44,6 +44,8 @@ const PIPELINE_CHANNELS = Object.freeze([
   'timeline.srt',
   'render.start',
   'render.result',
+  'sceneMedia.attach',
+  'sceneMedia.get',
   'production.run',
   'production.status',
   'engines.status'

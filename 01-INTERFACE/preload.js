@@ -106,6 +106,20 @@ contextBridge.exposeInMainWorld('orion', {
   mediaProductionRun: (input) => ipcRenderer.invoke('orion:media:production:run', input),
   mediaProductionStatus: (input) => ipcRenderer.invoke('orion:media:production:status', input),
   mediaEnginesStatus: (input) => ipcRenderer.invoke('orion:media:engines:status', input),
+  mediaSceneMediaGet: (input) => ipcRenderer.invoke('orion:media:sceneMedia:get', input),
+
+  // Acoes de produto do estudio: selecao de arquivos/pasta e abertura do
+  // resultado acontecem no processo main; o renderer nunca recebe caminho
+  // absoluto nem toca no disco.
+  mediaStudioOpen: () => ipcRenderer.invoke('orion:studio:open'),
+  mediaImportAudioDialog: (input) => ipcRenderer.invoke('orion:media:assets:import-dialog', input),
+  mediaAttachSceneFolderDialog: (input) => ipcRenderer.invoke('orion:media:scenes:attach-dialog', input),
+  mediaOpenRenderOutput: (input) => ipcRenderer.invoke('orion:media:render:open-output', input),
+  onMediaEvent: (callback) => {
+    const listener = (_event, data) => callback(data);
+    ipcRenderer.on('orion:media:event', listener);
+    return () => ipcRenderer.removeListener('orion:media:event', listener);
+  },
 
   onStatus: (callback) => ipcRenderer.on('orion:status', (_event, data) => callback(data)),
   onModelsChanged: (callback) => ipcRenderer.on('orion:models-changed', (_event, data) => callback(data)),

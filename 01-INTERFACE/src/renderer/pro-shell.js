@@ -78,6 +78,7 @@ globalThis.__ORION_PRO_SHELL_ACTIVE__ = true;
     refresh: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6v5h-5M4 18v-5h5"/><path d="M6.3 9A7 7 0 0 1 18 7l2 4M17.7 15A7 7 0 0 1 6 17l-2-4"/></svg>',
     copy: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></svg>',
     download: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14"/></svg>',
+    studio: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M8 5v4M16 5v4M8 13h3M8 16h7"/></svg>',
     settings: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06-2.1 2.1-.06-.06A1.7 1.7 0 0 0 15.8 18.6a1.7 1.7 0 0 0-1 1.56V21h-3v-.84A1.7 1.7 0 0 0 10.8 18.6a1.7 1.7 0 0 0-1.87.34l-.06.06-2.1-2.1.06-.06A1.7 1.7 0 0 0 7.17 15a1.7 1.7 0 0 0-1.56-1H4.8v-3h.81A1.7 1.7 0 0 0 7.17 10a1.7 1.7 0 0 0-.34-1.87l-.06-.06 2.1-2.1.06.06A1.7 1.7 0 0 0 10.8 6.3a1.7 1.7 0 0 0 1-1.56V3.9h3v.84a1.7 1.7 0 0 0 1 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06 2.1 2.1-.06.06A1.7 1.7 0 0 0 19.4 10c.34.6.97 1 1.66 1H21v3h-.94a1.7 1.7 0 0 0-1.66 1Z"/></svg>',
     more: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>',
     attach: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5 12.3 19a5 5 0 0 1-7-7L14 3.3a3.4 3.4 0 0 1 4.8 4.8l-8.7 8.7a1.8 1.8 0 0 1-2.5-2.5L15.8 6"/></svg>',
@@ -699,6 +700,7 @@ globalThis.__ORION_PRO_SHELL_ACTIVE__ = true;
             <span class="pro-profile-copy"><strong id="proProfileName">ORION IA</strong><small id="proStatusText">Verificando conexão…</small></span>
             <span class="pro-dot" id="proStatusDot" role="img" aria-label="Verificando conexão" title="Verificando conexão"></span>
           </div>
+          <button class="pro-side-link pro-side-link-studio" id="proOpenStudio" type="button" title="Abrir o Estúdio de produção musical e audiovisual" aria-label="Abrir Estúdio">${icon('studio')}<span>Estúdio de produção</span></button>
           <button class="pro-side-link" id="proOpenSettingsSide" type="button" title="Configurações (Ctrl+,)" aria-label="Configurações">${icon('settings')}<span>Configurações</span><kbd>Ctrl ,</kbd></button>
         </div>
       </aside>
@@ -919,7 +921,7 @@ globalThis.__ORION_PRO_SHELL_ACTIVE__ = true;
     [
       'proApp', 'proSidebar', 'proSidebarModeBtn', 'proNewChat', 'proAddProject', 'proProjectChip', 'proProjectsLabel',
       'proNewProject', 'proProjectList', 'proChatsLabel', 'proNewChatSection', 'proHistory',
-      'proOpenSettingsSide', 'proStatusText', 'proStatusDot', 'proProfileName',
+      'proOpenSettingsSide', 'proOpenStudio', 'proStatusText', 'proStatusDot', 'proProfileName',
       'proTitle', 'proAgentButton', 'proStatusPill', 'proHeaderDot',
       'proStatusShort', 'proChatMenuBtn', 'proChatMenu', 'proExport',
       'proMain', 'proSplitter', 'proPreview', 'proPreviewRefresh', 'proPreviewExpand',
@@ -5141,6 +5143,21 @@ globalThis.__ORION_PRO_SHELL_ACTIVE__ = true;
     refs.proSettingsNavCollapse.title = collapsed ? 'Expandir navegação' : 'Recolher navegação';
   }
 
+  async function openStudio() {
+    if (!bridge || typeof bridge.mediaStudioOpen !== 'function') {
+      showToast('O Estúdio de produção não está disponível nesta versão.', 5000);
+      return;
+    }
+    try {
+      const result = await bridge.mediaStudioOpen();
+      if (result && result.ok === false) {
+        throw new Error((result.error && result.error.message) || 'Falha ao abrir o estúdio.');
+      }
+    } catch (error) {
+      showToast('Não foi possível abrir o Estúdio: ' + friendlyError(error), 5000);
+    }
+  }
+
   function openSettings(category) {
     if (!refs.proSettingsPanel) return;
     if (refs.proPlanBackdrop && !refs.proPlanBackdrop.hidden) closePlanModal();
@@ -5350,6 +5367,7 @@ globalThis.__ORION_PRO_SHELL_ACTIVE__ = true;
       const button = event.target.closest('[data-project-select]');
       if (button) selectProject(button.dataset.projectSelect);
     });
+    if (refs.proOpenStudio) refs.proOpenStudio.addEventListener('click', openStudio);
     if (refs.proOpenSettingsSide) refs.proOpenSettingsSide.addEventListener('click', () => openSettings());
     if (refs.proSettingsClose) refs.proSettingsClose.addEventListener('click', () => closeSettings(false));
     if (refs.proSettingsSave) refs.proSettingsSave.addEventListener('click', saveSettings);
