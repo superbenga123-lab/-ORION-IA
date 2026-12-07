@@ -53,7 +53,7 @@ O perfil desktop/local começa com JsonStore e diretório de dados gerenciado, c
 - Upload exige limite de tamanho, extensão, MIME, inspeção do conteúdo, hash e destino gerenciado.
 - URLs de provedores e callbacks pertencem aos adaptadores configurados; o cliente não escolhe endpoint arbitrário.
 - Segredos não entram em payload de jobs, logs, histórico, resultados ou respostas destinadas ao Renderer.
-- Aprovação de custo deve ser verificada no backend confiável; um booleano vindo do Renderer não é prova suficiente.
+- Aprovação de custo deve ser verificada e consumida atomicamente no backend confiável; o orquestrador exige approvalId, consumed=true, approvalDigest e correspondência de provedor/modelo. Um booleano vindo do Renderer não é prova suficiente. A persistência e o consumo durável do grant serão responsabilidade do UserApprovalService, a integrar antes de expor a operação a clientes.
 
 ## Alternativas consideradas
 
